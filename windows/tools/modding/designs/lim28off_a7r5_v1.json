@@ -1,0 +1,31 @@
+{
+ "design": "lim28off_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "kind": "ram_words",
+ "title": "High-ISO LIM28 spatial clamping limiter bypass in video",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/build_nroff_a7r5.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x37e7a0",
+   "old": "012801d1",
+   "new": "012800bf",
+   "what": "LIM28_ONOFF clamp gate: cmp r0,#1; bne #0x37e7a8 -> cmp r0,#1; nop (forces *r5 = 0)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x37e790",
+   "bytes": "000003e000241de70020286091f87b01",
+   "what": "LIM28 pre-site [r1, #0x17b] load guard"
+  },
+  {
+   "ram_address": "0x37e7a4",
+   "bytes": "0020286091f88201a146012801d10020",
+   "what": "LIM28 post-site zero store & adjacent #0x182 guard"
+  }
+ ],
+ "restore": "put back (U17), or cold boot (battery out for 10 seconds)"
+}

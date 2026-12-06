@@ -149,6 +149,23 @@ WRITE_STEPS = {
             "apply brightmag_a7r5_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "F38": ("libJit_a7r5_F38.so", "7599e25ea668c950d5668ba17373208eb5690406e3ed038fa65b50c20e50446c",
             "put back brightmag_a7r5_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x37273a0 in appFw.so)"),
+    # Video Noise Reduction Off suite (nroff_a7r5_v1: all sites & guards < 0xbf0000 in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
+    "W16": ("libJit_a7r5_W16.so", "9fc0db31a5c4cd3561eed0ab75aab5223edfcd82c56627df770c78122183b89e",
+            "apply temporal 3DNR bypass nrvoff_a7r5_v1 (CamNrv mode 1 in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "W17": ("libJit_a7r5_W17.so", "bcf9dda430976f151b4c34fa8bb872da00e91e9e498dafed75701f8b0d21046e",
+            "put back temporal 3DNR bypass nrvoff_a7r5_v1"),
+    "Y16": ("libJit_a7r5_Y16.so", "eba4e22ad0aca4732935a2ea0f25997afa2e860ad892c40e2cdcc2a132bca2a9",
+            "apply spatial NR bypass nrsoff_a7r5_v1 (CAMNRS in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Y17": ("libJit_a7r5_Y17.so", "c427355612e78db3ab4de64bef203eb0400fedf6f42c5ef189e1ef1c1aab3f1e",
+            "put back spatial NR bypass nrsoff_a7r5_v1"),
+    "U16": ("libJit_a7r5_U16.so", "a3772b1b6e03c106ea2c6db34d28c6ae55768a4dd9f37806f61b3d6b4aa3dcf3",
+            "apply high-ISO LIM28 limiter bypass lim28off_a7r5_v1 (in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "U17": ("libJit_a7r5_U17.so", "c26074c00b48b94eee185316cd9905f93904ad77df9e1d16d2ec656ceeab0f18",
+            "put back high-ISO LIM28 limiter bypass lim28off_a7r5_v1"),
+    "Z16": ("libJit_a7r5_Z16.so", "fa95eb9d06516fe6b8182445296047691eca5f1da7a7546a2e1cf865441c190e",
+            "apply spatial NR + LIM28 bypass nrslim28off_a7r5_v1 (in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Z17": ("libJit_a7r5_Z17.so", "7b072dfb30252a6d15a8625d667c91d4c44db567fafe9eb975f9325ca424e9c9",
+            "put back spatial NR + LIM28 bypass nrslim28off_a7r5_v1"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -170,9 +187,10 @@ SAYS = what_it_says.camera(
 # this runner reads the result itself
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, P (battpct) as 3936-3938:
 # G (Big 6) runs as 1236/1237/1238, A/O (De-Squeeze) as 2936-2938 and 3136-3138, P (battpct) as 3936-3938, F (brightmag) as 4036-4038:
+# G (Big 6) runs as 1236/1237/1238, W/Y/U/Z (nroff) as 2516..2817, A/O (De-Squeeze) as 2936-2938 and 3136-3138, P (battpct) as 3936-3938, F (brightmag) as 4036-4038:
 # the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "P": 3900, "F": 4000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "W": 2500, "Y": 2600, "U": 2700, "Z": 2800, "A": 2900, "C": 3000, "O": 3100, "P": 3900, "F": 4000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

@@ -130,11 +130,14 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # Non-InfoLITHIUM battery % + caution bypass (battpct_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "battpct": ("P37",), "battpct-putback": ("P38",), "battpct-check": ("P36",),
          # Focus Magnifier during Bright Monitoring (brightmag_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "brightmag": ("F37",), "brightmag-putback": ("F38",), "brightmag-check": ("F36",)}
+         "brightmag": ("F37",), "brightmag-putback": ("F38",), "brightmag-check": ("F36",),
+         # Video Noise Reduction Off suite (nroff_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "nr-off": ("W16", "Y16"), "nr-putback": ("Y17", "W17")}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 BATTPCT = ("battpct", "battpct-putback", "battpct-check")
 BRIGHTMAG = ("brightmag", "brightmag-putback", "brightmag-check")
+NR_STATES = ("nr-off", "nr-putback")
 BATTPCT_NOTES = [
     "Non-InfoLITHIUM battery percentage display + caution #0x462 bypass (16 sites + 8 guards in appFw.so; P37).",
     "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
@@ -143,6 +146,22 @@ BRIGHTMAG_NOTES = [
     "Focus Magnifier enabled during Bright Monitoring (A7R V model_idx=2 table entry 0x37273a0 + 6 guards in appFw.so; F37).",
     "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
 ]
+NR_NOTES = [
+    "Video NR Off levers in cpapp-b.bin .text (< 0xbf0000): temporal 3DNR (W16/W17), spatial NR (Y16/Y17), LIM28 (U16/U17), spatial+LIM28 (Z16/Z17).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
+]
+
+
+def nr_steps(applying, nr_off, nrv_off, nrs_off, lim28_off, standalone=False):
+    """Noise-reduction steps in apply (16) or put-back (17, reversed) order; spatial + LIM28 share Z16/Z17."""
+    any_flag = nr_off or nrv_off or nrs_off or lim28_off
+    nrv = nrv_off or nr_off or (standalone and not any_flag)
+    nrs = nrs_off or nr_off or (standalone and not any_flag)
+    lim = lim28_off
+    seq = (("W16",) if nrv else ()) + (("Z16",) if (nrs and lim) else ("Y16",) if nrs else ("U16",) if lim else ())
+    return seq if applying else tuple(k[:-2] + "17" for k in reversed(seq))
+
+
 PB_ALONE = BIG6 + DSQ + BATTPCT + BRIGHTMAG      # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "battpct-check", "brightmag-check")
 PB_APPLY = ("big6", "dsq", "dsq-og", "battpct", "brightmag")
@@ -429,6 +448,12 @@ def plan(a):
         steps = steps + STEPS["battpct"] if a.what == "apply" else STEPS["battpct-putback"] + steps
     if getattr(a, "bright_mag", False) and a.what in WHOLE:
         steps = steps + STEPS["brightmag"] if a.what == "apply" else STEPS["brightmag-putback"] + steps
+    any_nr = getattr(a, "nr_off", False) or getattr(a, "nrv_off", False) or getattr(a, "nrs_off", False) or getattr(a, "lim28_off", False)
+    if a.what in NR_STATES:
+        steps = nr_steps(a.what == "nr-off", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=True)
+    elif any_nr and a.what in WHOLE:
+        extra_nr = nr_steps(a.what == "apply", a.nr_off, a.nrv_off, a.nrs_off, a.lim28_off, standalone=False)
+        steps = steps + extra_nr if a.what == "apply" else extra_nr + steps
     return steps
 
 
@@ -593,6 +618,10 @@ def main():
     ap.add_argument("--bright-mag", action="store_true", help="with apply: unlock Focus Magnifier during Bright Monitoring (F37, brightmag_a7r5_v1); with putback: put it back first (F38)")
     ap.add_argument("--brightmag-only", action="store_true", help="apply only the Bright Monitoring Focus Magnifier step (F37; standalone or on top of an open-gate state)")
     ap.add_argument("--brightmag-putback", action="store_true", help="put back only the Bright Monitoring Focus Magnifier step (F38)")
+    ap.add_argument("--nr-off", action="store_true", help="disable temporal 3DNR (W16/W17) and spatial NR (Y16/Y17) in video")
+    ap.add_argument("--nrv-off", action="store_true", help="disable temporal 3DNR (W16/W17) in video")
+    ap.add_argument("--nrs-off", action="store_true", help="disable spatial NR (Y16/Y17, or Z16/Z17 with --lim28-off) in video")
+    ap.add_argument("--lim28-off", action="store_true", help="disable high-ISO LIM28 spatial clamping (U16/U17, or Z16/Z17 with --nrs-off/--nr-off)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -633,6 +662,9 @@ def main():
         raise SystemExit("--batt-pct goes with apply or putback (alone: battpct / battpct-putback). Nothing was sent.")
     if a.bright_mag and a.what not in WHOLE + ("brightmag", "brightmag-putback"):
         raise SystemExit("--bright-mag goes with apply or putback (alone: brightmag / brightmag-putback). Nothing was sent.")
+    any_nr = a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off
+    if any_nr and a.what not in WHOLE + NR_STATES:
+        raise SystemExit("NR flags (--nr-off/--nrv-off/--nrs-off/--lim28-off) go with apply, putback, nr-off or nr-putback. Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -676,6 +708,9 @@ def main():
             say("     " + line)
     if a.what == "brightmag" or (a.bright_mag and a.what == "apply"):
         for line in BRIGHTMAG_NOTES:
+            say("     " + line)
+    if a.what == "nr-off" or ((a.nr_off or a.nrv_off or a.nrs_off or a.lim28_off) and a.what == "apply"):
+        for line in NR_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -761,7 +796,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE:
+    elif a.what not in PB_ALONE + NR_STATES:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -881,6 +916,9 @@ def main():
     if a.what == "brightmag-check":
         f = step_outcome()[1] or {}
         say("The Bright Monitoring Focus Magnifier site: %s." % (f.get("outcome_line") or "see the lines above"))
+    if any(k[0] in "WYUZ" for k in steps):
+        say("Video NR Off levers %s: %s (OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE; cold boot restores stock)."
+            % ("applied" if any(k.endswith("16") for k in steps if k[0] in "WYUZ") else "put back", ", ".join(k for k in steps if k[0] in "WYUZ")))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

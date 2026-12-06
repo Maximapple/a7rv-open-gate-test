@@ -1,0 +1,31 @@
+{
+ "design": "nrsoff_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "kind": "ram_words",
+ "title": "Spatial NR bypass (CAMNRS::job_YC_CalcParam) in video",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/build_nroff_a7r5.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x374370",
+   "old": "7911f1b1",
+   "new": "7911f6e7",
+   "what": "CAMNRS::job_YC_CalcParam: ldrb.w r1,[sb,#0x179]; cbz r1,#0x3743b2 -> b #0x374362 (forces spatial NR zero output)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x374360",
+   "bytes": "05d100207082c6e90000b060f1e099f8",
+   "what": "CAMNRS::job_YC_CalcParam pre-site zero-output block guard"
+  },
+  {
+   "ram_address": "0x374374",
+   "bytes": "02291cd00129f2d00ff6407099f387f5",
+   "what": "CAMNRS::job_YC_CalcParam post-site branch guard"
+  }
+ ],
+ "restore": "put back (Y17), or cold boot (battery out for 10 seconds)"
+}

@@ -1,0 +1,31 @@
+{
+ "design": "nrvoff_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "kind": "ram_words",
+ "title": "Temporal 3DNR bypass (CamNrv mode 1) in video",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/build_nroff_a7r5.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0x4a16f8",
+   "old": "032a1fd0",
+   "new": "05e000bf",
+   "what": "ImageParam_Sync CamNrv bypass: cmp r2,#3; beq +0x42 -> b #0x4a1706; nop (forces acm=0, dnr2=0, dnr3=0 -> CamNrv mode 1)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x4a16e8",
+   "bytes": "0010c0f2911258440beb040192f8ad20",
+   "what": "ImageParam_Sync pre-site guard reading [0x1915d94 + 0xad]"
+  },
+  {
+   "ram_address": "0x4a16fc",
+   "bytes": "022a21d0012a7ff4edae00223270e6e6",
+   "what": "ImageParam_Sync post-site switch & zero-NR case 1 guard"
+  }
+ ],
+ "restore": "put back (W17), or cold boot (battery out for 10 seconds)"
+}
