@@ -168,6 +168,14 @@ Safety rules the scripts keep: each library is checked against its pinned hash b
 bytes with the stock firmware's and writes nothing if anything differs; a step that fails half way puts back what it wrote; the camera's
 identity is checked by four code pages unique to A7R V 4.00 (another camera, or another firmware version, is refused).
 
+## Tiered card-speed cap (`cardspeed400_a7r5_v1`)
+
+**OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+- `c36` (`cardspeed400-check`): read-only check of `libmpr.so` (`RateCheck::GetMediaTransferRateInh`, `Normal_AVC_Intra_4K`, `Normal_AVC_Intra_FHD`).
+- `c37` (`cardspeed400` / `--cardspeed400-only` / `cardspeed400_apply`): lowers `rateClass 3` threshold from `400 -> 120 Mbps` (V30, accepting UHS-I as well as UHS-II) and reclassifies single-slot `<= 400 Mbps` All-Intra modes (4K 24p/25p/30p 240M-300M, FHD 89M-222M) from `rateClass 4` to `rateClass 3`. `8K XAVC HS 260M/400M` are already `rateClass 3` in stock tables; `8K 520M`, `4K S-I 500M/600M`, `S&Q 120p (1000M-1200M)`, and all `dual=1` modes remain blocked on V30/V60.
+- `c38` (`cardspeed400-putback` / `cardspeed400_putback`): restores stock bytes.
+
 ## Licence and credit
 
 Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern

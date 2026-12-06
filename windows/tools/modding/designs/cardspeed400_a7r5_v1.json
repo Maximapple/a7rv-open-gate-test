@@ -1,0 +1,88 @@
+{
+  "name": "cardspeed400_a7r5_v1",
+  "title": "Tiered safe V30/V60 card-speed cap (<= 400 Mbps allowed on slower cards; >= 500M remain blocked by RateCheck::GetMediaTransferRateInh)",
+  "target_file": "libmpr.so",
+  "lib_sha256": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af",
+  "notes": [
+    "Derived from A7R V 4.00 libmpr.so RateCheck::GetMediaTransferRateInh (0x105d54) and GetVideoBitrate (0x2c760c).",
+    "8K XAVC HS 260M (vq=38) and 400M (vq=39) are already rateClass 3 in Normal_HEVC_Long_8K, while 520M (vq=40) stays rateClass 4 (> 400 Mbps).",
+    "All 10 byte sites are in PT_LOAD[0] (code) and PT_LOAD[1] (RW data tables); offline-emulated only - not yet run on physical hardware."
+  ],
+  "code_sites": [
+    {
+      "va": "0x105f14",
+      "old": "00328052",
+      "new": "000f8052",
+      "desc": "mov w0, #0x190 -> mov w0, #0x78 (rateClass 3: 400 -> 120 Mbps V30 threshold)"
+    },
+    {
+      "va": "0x105f24",
+      "old": "e1179f1a",
+      "new": "21008052",
+      "desc": "cset w1, eq -> mov w1, #1 (rateClass 3: accept V30 UHS-I as well as UHS-II)"
+    }
+  ],
+  "data_sites": [
+    {
+      "va": "0x30d8f1",
+      "foff": "0x2fd8f1",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_4K 24p 240M (vq=15, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30d909",
+      "foff": "0x2fd909",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_4K 30p 300M (vq=16, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30d921",
+      "foff": "0x2fd921",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_4K 25p 250M (vq=20, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30dba9",
+      "foff": "0x2fdba9",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_FHD 60p 222M (vq=51, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30dbc1",
+      "foff": "0x2fdbc1",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_FHD 50p 185M (vq=50, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30dbd9",
+      "foff": "0x2fdbd9",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_FHD 24p  89M (vq=47, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30dbf1",
+      "foff": "0x2fdbf1",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_FHD 30p 111M (vq=49, dual=0): rateClass 4 -> 3"
+    },
+    {
+      "va": "0x30dc09",
+      "foff": "0x2fdc09",
+      "old": "04",
+      "new": "03",
+      "desc": "Normal_AVC_Intra_FHD 25p  93M (vq=48, dual=0): rateClass 4 -> 3"
+    }
+  ],
+  "pb_counts": {
+    "s0": 43,
+    "ds": 27
+  },
+  "build_id": "7934c5ec4245d4744aaf08e01e9a1f21"
+}
