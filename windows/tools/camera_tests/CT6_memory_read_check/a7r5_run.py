@@ -103,15 +103,19 @@ WRITE_STEPS = {
             "apply the Big 6 Home Screen key big6_a7r5_v1 (Sony's HOME function on the movie custom keys: 3 key-type bytes of appFw.so)"),
     "G38": ("libJit_a7r5_G38.so", "a2d9445b5e87e22b94111fbc779f3f02c9a2349b50feb738f8fe7cbdfd03d036",
             "put back the Big 6 Home Screen key big6_a7r5_v1 (HOME leaves the movie custom-key lists)"),
+    "V16": ("libJit_a7r5_ibis16.so", "39038eb7fedafea36e23e0297e067d67702097f739a979cd1733400664820f50",
+            "apply 4-Axis Anamorphic IBIS Roll Lock ibisroll_a7r5_v1 (5 words in cpapp-b.bin; disables Roll, preserves Pitch/Yaw/X/Y)"),
+    "V17": ("libJit_a7r5_ibis17.so", "1335e3b0613942f346b49174b82ab23b0a72c705dd7a84b33b4fb26ebd15a156",
+            "put back 4-Axis Anamorphic IBIS Roll Lock ibisroll_a7r5_v1 (restores Roll IBIS words in cpapp-b.bin)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 READ_ONLY_STEPS = ("G36",)                      # in WRITE_STEPS for the pins and the session flow, but it writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
+# G (Big 6) runs as 1236/1237/1238, V (IBIS Roll Lock) runs as 2416/2417: this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "V": 2400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

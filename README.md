@@ -168,6 +168,13 @@ Safety rules the scripts keep: each library is checked against its pinned hash b
 bytes with the stock firmware's and writes nothing if anything differs; a step that fails half way puts back what it wrote; the camera's
 identity is checked by four code pages unique to A7R V 4.00 (another camera, or another firmware version, is refused).
 
+## 4-Axis Anamorphic IBIS Roll Lock (`ibisroll_a7r5_v1`)
+
+**OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+- `V16` (`ibis-roll-lock` / `--ibis-roll-lock-only` / `ibis_roll_lock_apply`): writes 5 aligned words in `cpapp-b.bin` (with 7 surrounding guards) so the Roll IBIS filter (`0x00a8c08c`) always runs its reset path and `get_roll_xy` (`0x00a8cb7c`, `0x00a8cb88`) and `get_roll_angle_{1,2}` (`0x00a8cb94`, `0x00a8cba4`) return `0`, preserving Pitch/Yaw and X/Y stabilization.
+- `V17` (`ibis-roll-lock-putback` / `ibis_roll_lock_putback`): restores the 5 Roll IBIS words to stock.
+
 ## Licence and credit
 
 Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern

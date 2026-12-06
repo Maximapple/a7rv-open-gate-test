@@ -108,8 +108,14 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the diagnostics (README.md): the sensor window alone, the bottom band, the squeezed sensor step alone, the real-rows sensor step alone
          "test0": ("B5",), "putback-test0": ("B6",), "test5": ("T5",), "putback-test5": ("T6",), "test1": ("L5",), "test2": ("R5",),
          # the Big 6 Home Screen step (kit 0.3): --big6-only, --big6-putback, and its read-only check
-         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",)}
+         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",),
+         # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_a7r5_v1)
+         "ibis-roll-lock": ("V16",), "ibis-roll-lock-putback": ("V17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
+IBIS_ROLL = ("ibis-roll-lock", "ibis-roll-lock-putback")
+IBIS_ROLL_NOTES = ["4-Axis Anamorphic IBIS Roll Lock (ibisroll_a7r5_v1): locks Roll IBIS to 0 while keeping Pitch/Yaw & X/Y active.",
+                   "Intended for external anamorphic adapters / gimbal workflows where Roll stabilization distorts squeeze orientation.",
+                   "OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."]
 BIG6_STATUS = ("Built and emulated (30/30 on the A7R V's own firmware); NOT RUN ON AN A7R V yet. The same three bytes work on an A7 IV "
                "(confirmed in full). The A7R V's Home opener is the A7 IV's code byte for byte.")
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key to HOME. Any movie custom key will do, C3 as well: this kit has no C-key",
@@ -293,6 +299,8 @@ def plan(a):
         steps = steps + STEPS["screen"] if a.what == "apply" else STEPS["screen-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "ibis_roll_lock", False) and a.what in WHOLE:
+        steps = steps + STEPS["ibis-roll-lock"] if a.what == "apply" else STEPS["ibis-roll-lock-putback"] + steps
     return steps
 
 
@@ -439,22 +447,37 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--ibis-roll-lock", action="store_true", help="with apply/putback: also apply/put back ibisroll_a7r5_v1 (V16/V17)")
+    ap.add_argument("--ibis-roll-lock-only", action="store_true", help="apply only ibisroll_a7r5_v1 (V16; 4-axis IBIS Roll Lock)")
+    ap.add_argument("--ibis-roll-lock-putback", action="store_true", help="put back only ibisroll_a7r5_v1 (V17)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     if a.big6_only and a.big6_putback:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    if a.ibis_roll_lock_only and a.ibis_roll_lock_putback:
+        raise SystemExit("--ibis-roll-lock-only and --ibis-roll-lock-putback do not go together. Nothing was sent.")
+    if (a.big6_only or a.big6_putback) and (a.ibis_roll_lock_only or a.ibis_roll_lock_putback):
+        raise SystemExit("--big6-* and --ibis-roll-lock-* standalone flags do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
             raise SystemExit("--%s runs the Big 6 step alone: it does not go with %s (use --big6 with apply or putback). Nothing was sent."
                              % ("big6-only" if a.big6_only else "big6-putback", a.what))
         a.what = alone
+    if a.ibis_roll_lock_only or a.ibis_roll_lock_putback:
+        alone = "ibis-roll-lock" if a.ibis_roll_lock_only else "ibis-roll-lock-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs ibis-roll-lock alone: it does not go with %s (use --ibis-roll-lock with apply or putback). Nothing was sent."
+                             % ("ibis-roll-lock-only" if a.ibis_roll_lock_only else "ibis-roll-lock-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --ibis-roll-lock-only / --ibis-roll-lock-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
+    if a.ibis_roll_lock and a.what not in WHOLE + IBIS_ROLL:
+        raise SystemExit("--ibis-roll-lock goes with apply or putback (--ibis-roll-lock-only or --ibis-roll-lock-putback alone). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -484,6 +507,9 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, a7r5_run.WRITE_STEPS[k][2], a7r5_run.WRITE_STEPS[k][1][:16]))
     if a.what == "big6" or (a.big6 and a.what == "apply"):
         for line in BIG6_NOTES:
+            say("     " + line)
+    if a.what == "ibis-roll-lock" or (a.ibis_roll_lock and a.what == "apply"):
+        for line in IBIS_ROLL_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -536,7 +562,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Untested like everything else here.")
-    elif a.what not in BIG6:
+    elif a.what not in BIG6 + IBIS_ROLL:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does is not known on the A7R V:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -623,6 +649,11 @@ def main():
     if a.what == "big6-check":
         f = step_outcome()[1] or {}
         say("The Big 6 sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "V16" in steps:
+        say("The IBIS Roll Lock step is applied (V16): Roll IBIS compensation is locked at 0 while Pitch/Yaw and X/Y stay active.")
+        say("  OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE.")
+    if "V17" in steps:
+        say("The IBIS Roll Lock step is put back (V17): stock Roll IBIS compensation words restored.")
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

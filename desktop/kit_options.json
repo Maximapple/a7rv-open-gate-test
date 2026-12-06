@@ -208,6 +208,20 @@
     "big6-check"
    ],
    "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+  },
+  {
+   "name": "IBIS Roll Lock",
+   "args": [
+    "ibis-roll-lock"
+   ],
+   "text": "4-Axis Anamorphic IBIS Roll Lock (V16, ibisroll_a7r5_v1): locks Roll IBIS to 0 in cpapp-b.bin while keeping Pitch/Yaw & X/Y active. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "IBIS Roll Lock put back",
+   "args": [
+    "ibis-roll-lock-putback"
+   ],
+   "text": "Put back ibisroll_a7r5_v1 (V17): restores the 5 Roll IBIS words in cpapp-b.bin."
   }
  ]
 }
