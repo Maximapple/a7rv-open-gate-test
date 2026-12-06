@@ -108,8 +108,11 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the diagnostics (README.md): the sensor window alone, the bottom band, the squeezed sensor step alone, the real-rows sensor step alone
          "test0": ("B5",), "putback-test0": ("B6",), "test5": ("T5",), "putback-test5": ("T6",), "test1": ("L5",), "test2": ("R5",),
          # the Big 6 Home Screen step (kit 0.3): --big6-only, --big6-putback, and its read-only check
-         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",)}
+         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
+XML3X2 = ("xml3x2", "xml3x2-putback")
 BIG6_STATUS = ("Built and emulated (30/30 on the A7R V's own firmware); NOT RUN ON AN A7R V yet. The same three bytes work on an A7 IV "
                "(confirmed in full). The A7R V's Home opener is the A7 IV's code byte for byte.")
 BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key to HOME. Any movie custom key will do, C3 as well: this kit has no C-key",
@@ -536,7 +539,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Untested like everything else here.")
-    elif a.what not in BIG6:
+    elif a.what not in BIG6 + XML3X2:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does is not known on the A7R V:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -613,6 +616,10 @@ def main():
         say("  back, or restart the camera from a cold boot, for 8K.")
         say("In-camera playback of the 3840x2560 clips is EXPECTED to work (the A7R V's playback code is the A7 IV's, which plays them), but")
         say("  it was never shown on an A7R V: try ONE clip, and if the camera says it cannot display it, do not retry; check clips on a computer.")
+    if a.what in XML3X2:
+        say("Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  libmpr.so .rela.dyn cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40.")
+        say("  Put back restores hook 0x252e40 FIRST (X20), then AVC level and cave. A cold boot (battery out for 10 seconds) also restores stock.")
     if "G37" in steps:
         say("The Big 6 step: MENU > Setup > Custom Key (movie), set a key (any; C3 is free on this kit) to HOME. In movie that key opens")
         say("  Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. It has NOT RUN ON AN A7R V yet: please report whether")

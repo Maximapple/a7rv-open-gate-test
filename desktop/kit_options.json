@@ -208,6 +208,20 @@
     "big6-check"
    ],
    "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+  },
+  {
+   "name": "3:2 XML sidecar & AVC level fix (offline-emulated)",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Scoped libmpr.so patch (X19: .rela.dyn cave 0x69fb8, AVC level 0x2225f4, NrtMetaWrapper::Init hook 0x252e40) so open-gate 3840x2560 XML sidecars report 3840x2560 without bogus 16:9 AspectRatio and Long-GOP AVC clips carry level 5.1/5.2/6.0. Stock resolutions untouched."
+  },
+  {
+   "name": "Put back 3:2 XML sidecar & AVC level",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "Puts back xml3x2_a7r5_v1 (X20: hook 0x252e40 FIRST, then AVC level and cave). A cold boot (battery out for 10 seconds) does the same."
   }
  ]
 }

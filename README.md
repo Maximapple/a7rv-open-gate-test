@@ -118,6 +118,12 @@ then send the folder (see below). The dump copies the camera's own logs, which n
   `open_gate_apply_rate30` sets it up as well (untested like everything else).
 - **8K (7680x4320) cannot record** while the encoder step is applied (it gives the 8K memory class to the 4K modes): do not try it. Put
   the kit back, or restart the camera from a cold boot, for 8K.
+
+## Optional: `xml3x2_a7r5_v1` (scoped 3:2 NRT XML sidecar & AVC level fix)
+
+**Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+`xml3x2_apply` / `xml3x2_putback` (steps `X19` apply, `X20` putback) apply a scoped RAM-only patch in `libmpr.so` (`.rela.dyn` cave `0x69fb8..0x6a00c`, Long-GOP AVC level `0x2225f4`, and `NrtMetaWrapper::Init` hook `0x252e40`) so open-gate `3840x2560` NRT XML sidecars report real `ImageSize` (`3840x2560`) and clear `AspectRatio="16:9"`, while Long-GOP XAVC S clips write AVC level `5.1`/`5.2`/`6.0` instead of `4.0`. Stock `1080p`, `720p`, `4096x2160`, `8K`, and stock `3840x2160` remain untouched. A cold boot returns it to stock.
 - Do not record 50p/60p, 100p/120p, S&Q, with APS-C S35 Shooting or with Proxy Recording.
 - Keep the camera switched on between the steps. A cold boot clears the patch, and so does a restart of the camera core; whether the
   power switch alone does is not known on the A7R V.
