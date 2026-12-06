@@ -119,12 +119,15 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+XML3X2 = ("xml3x2", "xml3x2-putback")
+PB_ALONE = BIG6 + DSQ + XML3X2                   # steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+PB_APPLY = ("big6", "dsq", "dsq-og", "xml3x2")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -693,6 +696,10 @@ def main():
         say("  back, or restart the camera from a cold boot, for 8K.")
         say("In-camera playback of the 3840x2560 clips is EXPECTED to work (the A7R V's playback code is the A7 IV's, which plays them), but")
         say("  it was never shown on an A7R V: try ONE clip, and if the camera says it cannot display it, do not retry; check clips on a computer.")
+    if a.what in XML3X2:
+        say("Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  libmpr.so .rela.dyn cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40.")
+        say("  Put back restores hook 0x252e40 FIRST (X20), then AVC level and cave. A cold boot (battery out for 10 seconds) also restores stock.")
     if "G37" in steps:
         say("The Big 6 step: MENU > Setup > Custom Key (movie), set a key (any; C3 is free on this kit) to HOME. In movie that key opens")
         say("  Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Ran on an A7R V: works.")

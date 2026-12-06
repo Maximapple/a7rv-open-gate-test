@@ -1,0 +1,112 @@
+{
+ "design": "xml3x2_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "A7R V (ILCE-7RM5), firmware 4.00",
+ "title": "Scoped 3:2 NRT XML sidecar (AspectRatio/ImageSize) + Long-GOP XAVC S AVC level fix for open gate",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "artifact_sha256": {
+  "libmpr.so": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af",
+  "av-cam.bin": "640740f3bbd7e20cf49be3288f496415b1d045020c5b9a46ea77fb187699ab04"
+ },
+ "cave_range": [
+  "0x69fb8",
+  "0x6a00c"
+ ],
+ "rela_window": [
+  "0x69fb8",
+  "0x6a018"
+ ],
+ "hooks": [
+  "0x252e40"
+ ],
+ "hook_ret": "0x252e58",
+ "comb_row0": "0x2d165c",
+ "site_lvl_avc": "0x2225f4",
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69fb8",
+   "va": "0x69fb8",
+   "old": "10a42f000000000001010000560b0000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69fc8",
+   "va": "0x69fc8",
+   "old": "000000000000000028a42f0000000000",
+   "new": "88ba40791f013c71410100544a130090",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69fd8",
+   "va": "0x69fd8",
+   "old": "010100002e0400000000000000000000",
+   "new": "485d46b90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69fe8",
+   "va": "0x69fe8",
+   "old": "30a42f000000000001010000c40a0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69ff8",
+   "va": "0x69ff8",
+   "old": "000000000000000038a42f0000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x6a008",
+   "va": "0x6a008",
+   "old": "01010000",
+   "new": "94a30714",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x2225f4",
+   "va": "0x2225f4",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x252e40",
+   "va": "0x252e40",
+   "old": "80be4079",
+   "new": "5e5cf817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x69fb8 (COMMIT LAST)"
+  }
+ ],
+ "avcam_guards": [
+  "0x38ae28",
+  "0x38ced4"
+ ],
+ "restore": "put back X20 (hook 0x252e40 FIRST, AVC level SECOND, cave LAST) or cold boot (battery out for 10 seconds)"
+}
