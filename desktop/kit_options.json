@@ -76,6 +76,14 @@
    ],
    "default": false,
    "text": "With apply, putback, screen or screen-putback: also apply or put back 3:2 Cinema OSD preservation on HDMI (o47/o48, hdmi32_pro_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
+  },
+  {
+   "name": "AF / Tracking box fix",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "With apply, putback, screen or screen-putback: also apply or put back AF / RemoteSend / Tracking box bounds fix (Q50/Q51, desqueeze_af_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
   }
  ],
  "extra": [
@@ -91,7 +99,8 @@
   "--hbr",
   "--cardspeed",
   "--hdmi32",
-  "--hdmi32-pro"
+  "--hdmi32-pro",
+  "--desqueeze-af"
  ],
  "modes": [
   {
@@ -393,6 +402,27 @@
     "hdmi32-pro-putback"
    ],
    "text": "Put back hdmi32_pro_a7r5_v1 (o48): restores stock VDF HDMI OSD and chunk 0x17 in cpapp-b.bin."
+  },
+  {
+   "name": "AF / Tracking box fix check (read-only)",
+   "args": [
+    "desqueeze-af-check"
+   ],
+   "text": "Read-only (Q49, desqueeze_af_a7r5_v1): check the 117 sites and 10 guards in cpapp-b.bin (READY / APPLIED / NOT READY). Nothing is written."
+  },
+  {
+   "name": "AF / Tracking box fix apply (offline-emulated)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00). Standalone RAM-only step Q50 (desqueeze_af_a7r5_v1): updates cpActAfWindow, cpActAfWindowRemoteSend, and cpActTrackingFrame bounds for 3:2 HDMI and Cinema 2b overlays. Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "AF / Tracking box fix putback",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put back desqueeze_af_a7r5_v1 (Q51): restores stock cpActAfWindow, cpActAfWindowRemoteSend, and cpActTrackingFrame in cpapp-b.bin."
   }
  ]
 }

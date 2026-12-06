@@ -154,6 +154,13 @@ WRITE_STEPS = {
             "apply hdmi32_pro_a7r5_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation in cpapp-b.bin)"),
     "o48": ("libJit_a7r5_hdmi48.so", "2ffa587dc96696a5820f1ce6744a8f485b6130d024ec29c42bb56406a6578130",
             "put back hdmi32_pro_a7r5_v1 (restores stock VDF HDMI OSD & chunk 0x17 in cpapp-b.bin)"),
+    # AF / RemoteSend / Tracking box fix (desqueeze_af_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+    "Q49": ("libJit_a7r5_dsq49.so", "f1b3dde073792247459ef4a621ebf509ada918e0317c43b68dd72be760482bc9",
+            "check (read-only) desqueeze_af_a7r5_v1: 117 words + 10 guards in cpapp-b.bin; nothing is written"),
+    "Q50": ("libJit_a7r5_dsq50.so", "7ed0d7299367d1920f4596c517145b70a95cf6e0c67c3aa1293c271c575fc221",
+            "apply desqueeze_af_a7r5_v1 (AF / RemoteSend / Tracking Box Fix + HDMI 3:2 Overlays in cpapp-b.bin)"),
+    "Q51": ("libJit_a7r5_dsq51.so", "bb0f1403e387de4326db5ed4aa09829650a8edd8ff852ae909aa36a732fa40fe",
+            "put back desqueeze_af_a7r5_v1 (restores stock cpActAfWindow / cpActAfWindowRemoteSend / cpActTrackingFrame)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -163,12 +170,12 @@ DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36,
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "K": "cardspeed_off_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
 DESIGN_LIB = {"K": "libmpr.so"}
-READ_ONLY_STEPS = ("G36", "A36", "O36", "K36", "h43", "o46")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+READ_ONLY_STEPS = ("G36", "A36", "O36", "K36", "h43", "o46", "Q49")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120, K (cardspeed_off) as 4236/4237/4238,
-# h (hdmi32) as 4343/44/45, o (hdmi32_pro) as 4446/47/48: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
+# h (hdmi32) as 4343/44/45, o (hdmi32_pro) as 4446/47/48, Q (desqueeze_af) as 4549/50/51: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100, "K": 4200, "h": 4300, "o": 4400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100, "K": 4200, "h": 4300, "o": 4400, "Q": 4500}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
