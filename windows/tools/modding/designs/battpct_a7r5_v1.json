@@ -1,0 +1,275 @@
+{
+ "schema_version": 1,
+ "design": "battpct_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "title": "Non-InfoLITHIUM battery percentage and caution bypass (volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "scope": "Local NG-dependent percentage suppression and four accepted-caution #0x462 reads only. No authentication, charging, temperature or shutdown patch.",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7"
+ },
+ "patches": [
+  {
+   "id": "PCT-using-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_using::translate",
+   "file_off": "0x23daf2c",
+   "va": "0x23daf2c",
+   "length": 4,
+   "old": "75804639",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x3, #0x1a0] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-using-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_using::translate",
+   "file_off": "0x23dafbc",
+   "va": "0x23dafbc",
+   "length": 4,
+   "old": "95224139",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x20, #0x48] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-sub-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_sub::translate",
+   "file_off": "0x23db17c",
+   "va": "0x23db17c",
+   "length": 4,
+   "old": "75804639",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x3, #0x1a0] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-sub-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_sub::translate",
+   "file_off": "0x23db1e8",
+   "va": "0x23db1e8",
+   "length": 4,
+   "old": "75204139",
+   "new": "15008052",
+   "note": "percentage_display: ldrb w21, [x3, #0x48] -> mov w21, #0"
+  },
+  {
+   "id": "PCT-tot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db44c",
+   "va": "0x23db44c",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db454",
+   "va": "0x23db454",
+   "length": 4,
+   "old": "80c24239",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0xb0] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-3",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db470",
+   "va": "0x23db470",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-4",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db478",
+   "va": "0x23db478",
+   "length": 4,
+   "old": "81c24239",
+   "new": "01008052",
+   "note": "percentage_display: ldrb w1, [x20, #0xb0] -> mov w1, #0"
+  },
+  {
+   "id": "PCT-tot-5",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db4d4",
+   "va": "0x23db4d4",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-6",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db538",
+   "va": "0x23db538",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-7",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db634",
+   "va": "0x23db634",
+   "length": 4,
+   "old": "80224139",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0x48] -> mov w0, #0"
+  },
+  {
+   "id": "PCT-tot-8",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "translator_battery_total_amount::translate",
+   "file_off": "0x23db644",
+   "va": "0x23db644",
+   "length": 4,
+   "old": "80c24239",
+   "new": "00008052",
+   "note": "percentage_display: ldrb w0, [x20, #0xb0] -> mov w0, #0"
+  },
+  {
+   "id": "CTN-using",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1b6f2cc",
+   "file_off": "0x1b6f2f8",
+   "va": "0x1b6f2f8",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "using battery caution: ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-sub",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x1b6f340",
+   "file_off": "0x1b6f36c",
+   "va": "0x1b6f36c",
+   "length": 4,
+   "old": "00004039",
+   "new": "20008052",
+   "note": "secondary battery caution: ldrb w0, [x0] -> mov w0, #1"
+  },
+  {
+   "id": "CTN-start-A",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x20c9698",
+   "file_off": "0x20c96b8",
+   "va": "0x20c96b8",
+   "length": 4,
+   "old": "1c004039",
+   "new": "3c008052",
+   "note": "startup caution path A: ldrb w28, [x0] -> mov w28, #1"
+  },
+  {
+   "id": "CTN-start-B",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "0x20c9b58",
+   "file_off": "0x20c9b74",
+   "va": "0x20c9b74",
+   "length": 4,
+   "old": "1b004039",
+   "new": "3b008052",
+   "note": "startup caution path B: ldrb w27, [x0] -> mov w27, #1"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1b6f2d4",
+   "va": "0x1b6f2d4",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "using battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x1b6f348",
+   "va": "0x1b6f348",
+   "length": 16,
+   "bytes": "f35301a9b3830091f40300aae00313aa",
+   "note": "secondary battery caution pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c96a0",
+   "va": "0x20c96a0",
+   "length": 16,
+   "bytes": "e0d41f941c0040397c010034e00313aa",
+   "note": "startup caution path A pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x20c9b5c",
+   "va": "0x20c9b5c",
+   "length": 16,
+   "bytes": "b1d31f941b0040391b010034e00313aa",
+   "note": "startup caution path B pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23daf18",
+   "va": "0x23daf18",
+   "length": 16,
+   "bytes": "f40303aae1040054607841b9e0030035",
+   "note": "translator_battery_using pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23db158",
+   "va": "0x23db158",
+   "length": 16,
+   "bytes": "607841b9f35301a9f30301aaf51300f9",
+   "note": "translator_battery_sub pre-site guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23db438",
+   "va": "0x23db438",
+   "length": 16,
+   "bytes": "816a40b90000010b604a00b980008052",
+   "note": "translator_battery_total_amount pre-site guard"
+  }
+ ],
+ "build_id": "b488550eff49511b1d89a0bb167e0881"
+}
