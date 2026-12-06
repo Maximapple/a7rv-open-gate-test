@@ -280,6 +280,27 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "cardspeed400",
+   "args": [
+    "cardspeed400"
+   ],
+   "text": "Tiered <=400 Mbps card-speed cap (c37, cardspeed400_a7r5_v1): allows <=400 Mbps modes on V30/V60 while keeping >=500M blocked. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "cardspeed400 put back",
+   "args": [
+    "cardspeed400-putback"
+   ],
+   "text": "Put back cardspeed400_a7r5_v1 (c38): restores stock RateCheck::GetMediaTransferRateInh speed checks."
+  },
+  {
+   "name": "cardspeed400 check",
+   "args": [
+    "cardspeed400-check"
+   ],
+   "text": "Read-only (c36, cardspeed400_a7r5_v1): report whether libmpr.so sites and guards hold stock or applied bytes."
   }
  ]
 }

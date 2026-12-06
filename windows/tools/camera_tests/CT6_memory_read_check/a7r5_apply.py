@@ -119,12 +119,19 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # V30/V60 <= 400 Mbps card-speed step (cardspeed400_a7r5_v1)
+         "cardspeed400": ("c37",), "cardspeed400-putback": ("c38",), "cardspeed400-check": ("c36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+CARDSPEED400 = ("cardspeed400", "cardspeed400-putback", "cardspeed400-check")
+CARDSPEED400_NOTES = ["Tiered safe V30/V60 card-speed cap (cardspeed400_a7r5_v1): allows <= 400 Mbps on V30/V60 cards.",
+                      "XAVC S-I 4K 24p/25p/30p (240M-300M), XAVC S-I HD (89M-222M), and 8K XAVC HS 260M/400M run on V30/V60;",
+                      "  >= 500M profiles (500M/600M S-I 4K, 520M 8K, 1000M-1200M S&Q 120p, dual-slot) stay blocked.",
+                      "OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."]
+PB_ALONE = BIG6 + DSQ + CARDSPEED400             # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "cardspeed400-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "cardspeed400")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -329,6 +336,8 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "cardspeed400", False) and a.what in WHOLE:
+        steps = steps + STEPS["cardspeed400"] if a.what == "apply" else STEPS["cardspeed400-putback"] + steps
     return steps
 
 
@@ -481,22 +490,37 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--cardspeed400", action="store_true", help="with apply/putback: also apply/put back cardspeed400_a7r5_v1 (c37/c38)")
+    ap.add_argument("--cardspeed400-only", action="store_true", help="apply only cardspeed400_a7r5_v1 (c37; V30/V60 <=400 Mbps)")
+    ap.add_argument("--cardspeed400-putback", action="store_true", help="put back only cardspeed400_a7r5_v1 (c38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     if a.big6_only and a.big6_putback:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    if a.cardspeed400_only and a.cardspeed400_putback:
+        raise SystemExit("--cardspeed400-only and --cardspeed400-putback do not go together. Nothing was sent.")
+    if (a.big6_only or a.big6_putback) and (a.cardspeed400_only or a.cardspeed400_putback):
+        raise SystemExit("--big6-* and --cardspeed400-* standalone flags do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
             raise SystemExit("--%s runs the Big 6 step alone: it does not go with %s (use --big6 with apply or putback). Nothing was sent."
                              % ("big6-only" if a.big6_only else "big6-putback", a.what))
         a.what = alone
+    if a.cardspeed400_only or a.cardspeed400_putback:
+        alone = "cardspeed400" if a.cardspeed400_only else "cardspeed400-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs cardspeed400 alone: it does not go with %s (use --cardspeed400 with apply or putback). Nothing was sent."
+                             % ("cardspeed400-only" if a.cardspeed400_only else "cardspeed400-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --cardspeed400-only / --cardspeed400-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
+    if a.cardspeed400 and a.what not in WHOLE + ("cardspeed400", "cardspeed400-putback"):
+        raise SystemExit("--cardspeed400 goes with apply or putback (--cardspeed400-only or --cardspeed400-putback alone). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -535,6 +559,9 @@ def main():
     if a.what == "big6" or (a.big6 and a.what == "apply"):
         for line in BIG6_NOTES:
             say("     " + line)
+    if a.what == "cardspeed400" or (a.cardspeed400 and a.what == "apply"):
+        for line in CARDSPEED400_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
     elif a.movie_check:
@@ -567,10 +594,16 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "cardspeed400-check":
+        say("This only READS: c36 reports what the cardspeed400_a7r5_v1 sites and guards in libmpr.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("cardspeed400", "cardspeed400-putback"):
+        say("The cardspeed400 step alone (%s): no open-gate check first; c37/c38 checks its own sites and guards in libmpr.so before writing."
+            % ("c37" if a.what == "cardspeed400" else "c38"))
+        say("  OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
             % ("G37" if a.what == "big6" else "G38"))
@@ -714,6 +747,14 @@ def main():
     if a.what in ("dsq-check", "dsq-og-check"):
         f = step_outcome()[1] or {}
         say("The De-Squeeze sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "c37" in steps:
+        say("The cardspeed400 step is applied (c37): <= 400 Mbps single-slot recording is enabled on V30/V60; >= 500M profiles stay blocked.")
+        say("  OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE.")
+    if "c38" in steps:
+        say("The cardspeed400 step is put back (c38): stock RateCheck::GetMediaTransferRateInh speed limits restored.")
+    if a.what == "cardspeed400-check":
+        f = step_outcome()[1] or {}
+        say("The cardspeed400 sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
