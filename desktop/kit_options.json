@@ -60,6 +60,22 @@
    ],
    "default": false,
    "text": "With apply or putback: also disable or restore libmpr.so card-speed class check (K37/K38; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
+  },
+  {
+   "name": "HDMI 3:2 pillarbox",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "With apply, putback, screen or screen-putback: also apply or put back clean 3:2 pillarboxed HDMI (h44/h45, hdmi32_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
+  },
+  {
+   "name": "HDMI Cinema OSD",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "With apply, putback, screen or screen-putback: also apply or put back 3:2 Cinema OSD preservation on HDMI (o47/o48, hdmi32_pro_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
   }
  ],
  "extra": [
@@ -73,7 +89,9 @@
   "--no-real-rows",
   "--dsq",
   "--hbr",
-  "--cardspeed"
+  "--cardspeed",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {
@@ -333,6 +351,48 @@
     "cardspeed-putback"
    ],
    "text": "Put back cardspeed_off_a7r5_v1 (K38): restores stock RateCheck::GetMediaTransferRateInh speed checks in libmpr.so."
+  },
+  {
+   "name": "HDMI 3:2 check (read-only)",
+   "args": [
+    "hdmi32-check"
+   ],
+   "text": "Read-only (h43, hdmi32_a7r5_v1): check the 15 sites and 7 guards in cpapp-b.bin (READY / APPLIED / NOT READY). Nothing is written."
+  },
+  {
+   "name": "HDMI 3:2 apply (offline-emulated)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00). Standalone RAM-only step h44 (hdmi32_a7r5_v1): clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160). Zero overlap with S16. Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "HDMI 3:2 putback",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put back hdmi32_a7r5_v1 (h45): restores stock fit_fn callers and calc_rect in cpapp-b.bin."
+  },
+  {
+   "name": "HDMI Cinema OSD check (read-only)",
+   "args": [
+    "hdmi32-pro-check"
+   ],
+   "text": "Read-only (o46, hdmi32_pro_a7r5_v1): check the 63 sites and 6 guards in cpapp-b.bin (READY / APPLIED / NOT READY). Nothing is written."
+  },
+  {
+   "name": "HDMI Cinema OSD apply (offline-emulated)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00). Standalone RAM-only step o47 (hdmi32_pro_a7r5_v1): preserves 3:2 Cinema OSD rects on VDF HDMI OSD and chunk 0x17. Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "HDMI Cinema OSD putback",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put back hdmi32_pro_a7r5_v1 (o48): restores stock VDF HDMI OSD and chunk 0x17 in cpapp-b.bin."
   }
  ]
 }

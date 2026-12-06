@@ -141,6 +141,19 @@ WRITE_STEPS = {
             "apply full card-speed check off cardspeed_off_a7r5_v1 (0x105e94, 0x105f34 -> nop in libmpr.so; 0x400 unknown block kept)"),
     "K38": ("libJit_a7r5_K38.so", "844cdb21f526b7784e8cb56fde14235c68c9cbe728dddf8dcd3f3af3c3d92996",
             "put back cardspeed_off_a7r5_v1 (restores stock RateCheck::GetMediaTransferRateInh in libmpr.so)"),
+    # Clean 3:2 HDMI & Cinema OSD (hdmi32_a7r5_v1 / hdmi32_pro_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+    "h43": ("libJit_a7r5_hdmi43.so", "295dc1bdaea9bbadb248399361e6c68dbb7d75f8e19f6d44b472cf086085b48f",
+            "check (read-only) hdmi32_a7r5_v1: 15 words + 7 guards in cpapp-b.bin; nothing is written"),
+    "h44": ("libJit_a7r5_hdmi44.so", "2a090f94264c97f097b3696bd9aab6fde4e421baa216d52ca94a3ce8e59f4fec",
+            "apply hdmi32_a7r5_v1 (clean 3:2 pillarboxed HDMI 1620x1080 / 3240x2160 in cpapp-b.bin)"),
+    "h45": ("libJit_a7r5_hdmi45.so", "c696c32a82e1878cf87cbb51f4db5bf4e355c2184aae753c930e46fca6cbe165",
+            "put back hdmi32_a7r5_v1 (restores stock fit_fn callers & calc_rect in cpapp-b.bin)"),
+    "o46": ("libJit_a7r5_hdmi46.so", "fce31ac8d2e5b343a3d84c3c1f0e8533fd7b0b60346a220fb25c84cd0bedfa33",
+            "check (read-only) hdmi32_pro_a7r5_v1: 63 words + 6 guards in cpapp-b.bin; nothing is written"),
+    "o47": ("libJit_a7r5_hdmi47.so", "87b840ca734b7caba15b02b79d9b6e61b5320a86e1461eae476c469d866ae6d6",
+            "apply hdmi32_pro_a7r5_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation in cpapp-b.bin)"),
+    "o48": ("libJit_a7r5_hdmi48.so", "2ffa587dc96696a5820f1ce6744a8f485b6130d024ec29c42bb56406a6578130",
+            "put back hdmi32_pro_a7r5_v1 (restores stock VDF HDMI OSD & chunk 0x17 in cpapp-b.bin)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -150,12 +163,12 @@ DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36,
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "K": "cardspeed_off_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
 DESIGN_LIB = {"K": "libmpr.so"}
-READ_ONLY_STEPS = ("G36", "A36", "O36", "K36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+READ_ONLY_STEPS = ("G36", "A36", "O36", "K36", "h43", "o46")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120, K (cardspeed_off) as 4236/4237/4238:
-# the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120, K (cardspeed_off) as 4236/4237/4238,
+# h (hdmi32) as 4343/44/45, o (hdmi32_pro) as 4446/47/48: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100, "K": 4200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100, "K": 4200, "h": 4300, "o": 4400}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -172,7 +185,7 @@ def write_result(data):
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
-    verdict = pick("== level 36 verdict: ")
+    verdict = pick("== level %s verdict: " % WHICH[1:])
     if WHICH in READ_ONLY_STEPS:                    # level 36: its verdict line is the outcome (READY: stock; APPLIED: the design's bytes)
         outcome = verdict.split(": ")[1] if verdict else "UNKNOWN"
     want_build = DESIGN_BUILD.get(WHICH)
@@ -564,6 +577,9 @@ def run_helper(data):
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
                     else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
+        if WHICH in READ_ONLY_STEPS:
+            text = "readcheck 1 level %s\neuid 0\n== level %s\n== level %s verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:], WHICH[1:])
+            return text.encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"
     try:

@@ -1,0 +1,169 @@
+{
+ "schema_version": 1,
+ "design": "hdmi32_a7r5_v1",
+ "build": "a7r5_400",
+ "kind": "ram_words",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "title": "Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) via fit_fn callers & calc_rect (volatile cpapp RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical ILCE-7RM5 (4.00), volatile RAM only",
+ "target_binary": "cpapp-b.bin",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/gen_a7r5_hdmi32.py",
+ "persistent_writes": false,
+ "ordered": true,
+ "compatible_with": [
+  "ogsq_a7r5_v1",
+  "ogsq_a7r5_v2",
+  "outsz2560_a7r5_v1",
+  "ogfile2560_hs_s_a7r5_v2",
+  "ogfile2560_hs_s_a7r5_v3",
+  "ogfilesi2560_a7r5_v1",
+  "ogfilesi2560_a7r5_v2",
+  "lcdfill_a7r5_v1",
+  "ddxbase_a7r5_v1",
+  "hdmi32_pro_a7r5_v1",
+  "desqueeze_af_a7r5_v1"
+ ],
+ "summary": {
+  "sites": 15,
+  "bytes": 60,
+  "guards": 7,
+  "cave_range": [
+   "0xbef200",
+   "0xbef228"
+  ],
+  "cave_bytes": 40,
+  "desqueeze_present": false,
+  "all_words_4byte_aligned": true,
+  "zero_torn_thumb2_halfwords": true
+ },
+ "sites": [
+  {
+   "ram_address": "0xbef200",
+   "old": "00000000",
+   "new": "31460228",
+   "note": "hdmi32_a7r5_v1 cave word +0x0"
+  },
+  {
+   "ram_address": "0xbef204",
+   "old": "00000000",
+   "new": "08bf0229",
+   "note": "hdmi32_a7r5_v1 cave word +0x4"
+  },
+  {
+   "ram_address": "0xbef208",
+   "old": "00000000",
+   "new": "01d10220",
+   "note": "hdmi32_a7r5_v1 cave word +0x8"
+  },
+  {
+   "ram_address": "0xbef20c",
+   "old": "00000000",
+   "new": "704701f6",
+   "note": "hdmi32_a7r5_v1 cave word +0xc"
+  },
+  {
+   "ram_address": "0xbef210",
+   "old": "00000000",
+   "new": "219ed7f8",
+   "note": "hdmi32_a7r5_v1 cave word +0x10"
+  },
+  {
+   "ram_address": "0xbef214",
+   "old": "00000000",
+   "new": "0cc0022a",
+   "note": "hdmi32_a7r5_v1 cave word +0x14"
+  },
+  {
+   "ram_address": "0xbef218",
+   "old": "00000000",
+   "new": "04d1022b",
+   "note": "hdmi32_a7r5_v1 cave word +0x18"
+  },
+  {
+   "ram_address": "0xbef21c",
+   "old": "00000000",
+   "new": "02d10123",
+   "note": "hdmi32_a7r5_v1 cave word +0x1c"
+  },
+  {
+   "ram_address": "0xbef220",
+   "old": "00000000",
+   "new": "0220b860",
+   "note": "hdmi32_a7r5_v1 cave word +0x20"
+  },
+  {
+   "ram_address": "0xbef224",
+   "old": "00000000",
+   "new": "704700bf",
+   "note": "hdmi32_a7r5_v1 cave word +0x24"
+  },
+  {
+   "ram_address": "0x1f1380",
+   "old": "fff768fd",
+   "new": "fdf13fdf",
+   "note": "VDF HDMI OSD: bl fit_fn -> fit_32 @ 0x1f1380"
+  },
+  {
+   "ram_address": "0x6a0b04",
+   "old": "314650f7",
+   "new": "4ef17cf3",
+   "note": "chunk 0x17: mov r1,r6 + bl fit_fn -> fit_32_ch17 @ 0x6a0b04"
+  },
+  {
+   "ram_address": "0x6a0b08",
+   "old": "a5f108a9",
+   "new": "00bf08a9",
+   "note": "chunk 0x17: mov r1,r6 + bl fit_fn -> fit_32_ch17 @ 0x6a0b08"
+  },
+  {
+   "ram_address": "0x6a2120",
+   "old": "4ef798f6",
+   "new": "4df16ff0",
+   "note": "output framing: bl fit_fn -> fit_32 @ 0x6a2120"
+  },
+  {
+   "ram_address": "0x1f1080",
+   "old": "d7f80cc0",
+   "new": "fef1c7d8",
+   "note": "calc_rect 0x1f107c: hook rect_32 for 3:2 pillarbox on 16:9 HDMI @ 0x1f1080"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xbef1f0",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero guard immediately before hdmi32 cave"
+  },
+  {
+   "ram_address": "0xbef228",
+   "bytes": "00000000000000000000000000000000",
+   "note": "zero guard immediately after hdmi32 cave"
+  },
+  {
+   "ram_address": "0x1f0e54",
+   "bytes": "02468a4201d1002070470020052918d8",
+   "note": "fit_fn prologue called by fit_32"
+  },
+  {
+   "ram_address": "0x1f1084",
+   "bytes": "052b2fd84ff0030e0420dfe803f01303",
+   "note": "calc_rect aspect switch immediately after 0x1f1080 hook"
+  },
+  {
+   "ram_address": "0x1f1370",
+   "bytes": "081450468847064600e0012628463146",
+   "note": "VDF HDMI OSD before 0x1f1380"
+  },
+  {
+   "ram_address": "0x6a0af4",
+   "bytes": "05462068d0f808142046884706462846",
+   "note": "chunk 0x17 before 0x6a0b04"
+  },
+  {
+   "ram_address": "0x6a2110",
+   "bytes": "e08008b0bde8000bf0bd002628463146",
+   "note": "output framing before 0x6a2120"
+  }
+ ]
+}

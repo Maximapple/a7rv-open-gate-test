@@ -123,11 +123,23 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a7r5_v1 / og_highbitrate_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
          "hbr": ("H19",), "hbr-putback": ("H20",),
          # Full card-speed check off (cardspeed_off_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
-         "cardspeed": ("K37",), "cardspeed-putback": ("K38",), "cardspeed-check": ("K36",)}
+         "cardspeed": ("K37",), "cardspeed-putback": ("K38",), "cardspeed-check": ("K36",),
+         # Clean 3:2 HDMI & Cinema OSD (hdmi32_a7r5_v1 / hdmi32_pro_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+         "hdmi32-check": ("h43",), "hdmi32": ("h44",), "hdmi32-putback": ("h45",),
+         "hdmi32-pro-check": ("o46",), "hdmi32-pro": ("o47",), "hdmi32-pro-putback": ("o48",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 HBR = ("hbr", "hbr-putback")
 CARDSPEED = ("cardspeed", "cardspeed-putback", "cardspeed-check")
+HDMI32 = ("hdmi32", "hdmi32-putback", "hdmi32-check", "hdmi32-pro", "hdmi32-pro-putback", "hdmi32-pro-check")
+HDMI32_NOTES = [
+    "Clean 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) via fit_fn callers & calc_rect (h44; A7R V 4.00 has no native de-squeeze ratio).",
+    "Zero overlap with lcdfill_a7r5_v1 (S16/S17); OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); volatile RAM only.",
+]
+HDMI32_PRO_NOTES = [
+    "HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD rect preservation (o47; 0x1f12b0 + 0x6a0c0c hooks, XN=0 cave).",
+    "Works standalone (open-gate drive modes 0x820/0x880/0x8c0) or stacked with hdmi32; OFFLINE-EMULATED ONLY — volatile RAM only.",
+]
 HBR_NOTES = [
     "Higher bitrates 200/300 Mbps for 40 4K Long-GOP profiles (XAVC HS 4K and XAVC S 4K at 23.98p, 25p, 29.97p; H19).",
     "16 high-tier profiles raised to 300.0M (Level 6.1); 24 mid/low-tier profiles raised to 200.0M (Level 6.0). Use a V60/V90 card.",
@@ -139,8 +151,8 @@ CARDSPEED_NOTES = [
     "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); volatile RAM only. Cold boot (battery out 10s) restores stock.",
 ]
 PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "cardspeed-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "cardspeed")
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "cardspeed-check", "hdmi32-check", "hdmi32-pro-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "cardspeed", "hdmi32", "hdmi32-pro")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -349,6 +361,10 @@ def plan(a):
         steps = steps + STEPS["hbr"] if a.what == "apply" else STEPS["hbr-putback"] + steps
     if getattr(a, "cardspeed", False) and a.what in WHOLE:
         steps = steps + STEPS["cardspeed"] if a.what == "apply" else STEPS["cardspeed-putback"] + steps
+    if getattr(a, "hdmi32", False) and a.what in WHOLE + ("screen", "screen-putback"):
+        steps = steps + STEPS["hdmi32"] if a.what in ("apply", "screen") else STEPS["hdmi32-putback"] + steps
+    if getattr(a, "hdmi32_pro", False) and a.what in WHOLE + ("screen", "screen-putback"):
+        steps = steps + STEPS["hdmi32-pro"] if a.what in ("apply", "screen") else STEPS["hdmi32-pro-putback"] + steps
     return steps
 
 
@@ -503,6 +519,8 @@ def main():
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
     ap.add_argument("--hbr", action="store_true", help="with apply or putback: also apply or put back higher bitrates (H19/H20, 200/300 Mbps 4K Long-GOP)")
     ap.add_argument("--cardspeed", action="store_true", help="with apply or putback: also apply or put back full card-speed check off (K37/K38)")
+    ap.add_argument("--hdmi32", action="store_true", help="with apply/putback or screen/screen-putback: also apply or put back clean 3:2 HDMI (h44/h45)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="with apply/putback or screen/screen-putback: also apply or put back Cinema HDMI OSD (o47/o48)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -542,6 +560,8 @@ def main():
         raise SystemExit("--hbr goes with apply or putback. Nothing was sent.")
     if a.cardspeed and a.what not in WHOLE:
         raise SystemExit("--cardspeed goes with apply or putback. Nothing was sent.")
+    if (a.hdmi32 or a.hdmi32_pro) and a.what not in WHOLE + ("screen", "screen-putback"):
+        raise SystemExit("--hdmi32 / --hdmi32-pro go with apply, putback, screen or screen-putback. Nothing was sent.")
     steps = plan(a)
     applying = a.what in APPLYING
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -566,6 +586,12 @@ def main():
             say("     " + line)
     if a.what == "cardspeed" or (a.cardspeed and a.what == "apply"):
         for line in CARDSPEED_NOTES:
+            say("     " + line)
+    if a.what == "hdmi32" or (a.hdmi32 and a.what in ("apply", "screen")):
+        for line in HDMI32_NOTES:
+            say("     " + line)
+    if a.what == "hdmi32-pro" or (a.hdmi32_pro and a.what in ("apply", "screen")):
+        for line in HDMI32_PRO_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -601,6 +627,10 @@ def main():
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
     elif a.what == "cardspeed-check":
         say("This only READS: K36 reports what the two card-speed sites and 636 B guard in libmpr.so hold now. Nothing is written.")
+    elif a.what == "hdmi32-check":
+        say("This only READS: h43 reports what hdmi32_a7r5_v1 sites and guards in cpapp-b.bin hold now. Nothing is written.")
+    elif a.what == "hdmi32-pro-check":
+        say("This only READS: o46 reports what hdmi32_pro_a7r5_v1 sites and guards in cpapp-b.bin hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -647,7 +677,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE + HBR + CARDSPEED:
+    elif a.what not in PB_ALONE + HBR + CARDSPEED + HDMI32:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -759,6 +789,20 @@ def main():
     if a.what == "cardspeed-check":
         f = step_outcome()[1] or {}
         say("The card-speed sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "h44" in steps:
+        say("HDMI 3:2 (h44, hdmi32_a7r5_v1) applied: clean 3:2 pillarboxed HDMI 1620x1080 / 3240x2160 (OFFLINE-EMULATED ONLY — cold boot restores stock).")
+    if "h45" in steps:
+        say("HDMI 3:2 (h45, hdmi32_a7r5_v1) put back: stock fit_fn callers & calc_rect restored.")
+    if a.what == "hdmi32-check":
+        f = step_outcome()[1] or {}
+        say("The HDMI 3:2 sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "o47" in steps:
+        say("HDMI Cinema OSD (o47, hdmi32_pro_a7r5_v1) applied: VDF & chunk 0x17 3:2 OSD preservation active (OFFLINE-EMULATED ONLY — cold boot restores stock).")
+    if "o48" in steps:
+        say("HDMI Cinema OSD (o48, hdmi32_pro_a7r5_v1) put back: stock VDF HDMI OSD & chunk 0x17 restored.")
+    if a.what == "hdmi32-pro-check":
+        f = step_outcome()[1] or {}
+        say("The HDMI Cinema OSD sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
