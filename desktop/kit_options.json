@@ -44,6 +44,14 @@
    ],
    "default": false,
    "text": "With apply: one more step at the end, G37: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, any key > HOME; C3 is free on this kit). In movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. With putback: its put back first (G38). Three bytes of the custom-key table; not with screen or the tests. Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps (4K Long-GOP)",
+   "args": [
+    "--hbr"
+   ],
+   "default": false,
+   "text": "With apply or putback: also apply or put back higher bitrates hbr_a7r5_v1 (H19/H20; 200/300 Mbps for 40 4K Long-GOP profiles; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00)). Use a V60/V90 SD card."
   }
  ],
  "extra": [
@@ -55,7 +63,8 @@
   "--big6",
   "--full-window",
   "--no-real-rows",
-  "--dsq"
+  "--dsq",
+  "--hbr"
  ],
  "modes": [
   {
@@ -280,6 +289,20 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps (offline-emulated)",
+   "args": [
+    "hbr"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00). Standalone RAM-only step H19 (hbr_a7r5_v1): raises 40 4K Long-GOP profiles to 200/300 Mbps and Level 6.0/6.1 in av-cam.bin. Works standalone or on top of 3840x2560 open gate. Use a V60/V90 card. Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "Put back higher bitrates",
+   "args": [
+    "hbr-putback"
+   ],
+   "text": "Put back higher bitrates H20 (hbr_a7r5_v1): restores stock Long-GOP bitrates and codec levels in av-cam.bin."
   }
  ]
 }

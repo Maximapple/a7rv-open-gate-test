@@ -129,6 +129,11 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a7r5_v1 / og_highbitrate_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+    "H19": ("libJit_a7r5_H19.so", "36ce44eb1f6f43d393bb13268804c0709b5d9799040f5f7ab39ed7411d9dc1a1",
+            "apply higher bitrates hbr_a7r5_v1 (200/300 Mbps and Level 6.0/6.1 for 40 4K Long-GOP profiles at 23.98p/25p/29.97p in av-cam.bin)"),
+    "H20": ("libJit_a7r5_H20.so", "685fcf0073a13c370e2c710790975a19675ca2a1bb952aaf297d6400c6ffb411",
+            "put back higher bitrates hbr_a7r5_v1"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -138,10 +143,10 @@ DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36,
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
 READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
-# this runner reads the result itself
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120:
+# the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

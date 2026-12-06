@@ -119,9 +119,17 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a7r5_v1 / og_highbitrate_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+         "hbr": ("H19",), "hbr-putback": ("H20",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
+HBR = ("hbr", "hbr-putback")
+HBR_NOTES = [
+    "Higher bitrates 200/300 Mbps for 40 4K Long-GOP profiles (XAVC HS 4K and XAVC S 4K at 23.98p, 25p, 29.97p; H19).",
+    "16 high-tier profiles raised to 300.0M (Level 6.1); 24 mid/low-tier profiles raised to 200.0M (Level 6.0). Use a V60/V90 card.",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); volatile RAM only. Cold boot (battery out 10s) restores stock.",
+]
 PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
 PB_APPLY = ("big6", "dsq", "dsq-og")
@@ -329,6 +337,8 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "hbr", False) and a.what in WHOLE:
+        steps = steps + STEPS["hbr"] if a.what == "apply" else STEPS["hbr-putback"] + steps
     return steps
 
 
@@ -481,6 +491,7 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--hbr", action="store_true", help="with apply or putback: also apply or put back higher bitrates (H19/H20, 200/300 Mbps 4K Long-GOP)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -516,6 +527,8 @@ def main():
         raise SystemExit("--no-meta and --rate30 go with apply (the put back puts back every encoder version). Nothing was sent.")
     if a.no_meta and a.rate30:
         raise SystemExit("--no-meta and --rate30 do not go together (the 29.97p encoder step has the MP4 header heights). Nothing was sent.")
+    if a.hbr and a.what not in WHOLE:
+        raise SystemExit("--hbr goes with apply or putback. Nothing was sent.")
     steps = plan(a)
     applying = a.what in APPLYING
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -534,6 +547,9 @@ def main():
         say("  %d. %s  %s  (library %s...)" % (n, k, a7r5_run.WRITE_STEPS[k][2], a7r5_run.WRITE_STEPS[k][1][:16]))
     if a.what == "big6" or (a.big6 and a.what == "apply"):
         for line in BIG6_NOTES:
+            say("     " + line)
+    if a.what == "hbr" or (a.hbr and a.what == "apply"):
+        for line in HBR_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -613,7 +629,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE:
+    elif a.what not in PB_ALONE + HBR:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -714,6 +730,10 @@ def main():
     if a.what in ("dsq-check", "dsq-og-check"):
         f = step_outcome()[1] or {}
         say("The De-Squeeze sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "H19" in steps:
+        say("Higher bitrates (H19, hbr_a7r5_v1) applied: 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); cold boot restores stock).")
+    if "H20" in steps:
+        say("Higher bitrates (H20, hbr_a7r5_v1) put back: stock Long-GOP bitrates and levels restored.")
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
