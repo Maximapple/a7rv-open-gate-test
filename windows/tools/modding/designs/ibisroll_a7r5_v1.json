@@ -1,0 +1,80 @@
+{
+ "design": "ibisroll_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "A7R V (ILCE-7RM5), firmware 4.00",
+ "kind": "ram_words",
+ "title": "4-Axis Anamorphic IBIS Roll Lock (disable Roll axis compensation, preserve Pitch/Yaw/X/Y)",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/build_ibisroll_a7r5.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "sites": [
+  {
+   "ram_address": "0xa8c08c",
+   "old": "00285ed0",
+   "new": "002800bf",
+   "what": "0x00a8c08c: cmp r0,#0; beq #0xa8c14e (5ed0) -> nop (00bf); force Roll IBIS filter to run reset block"
+  },
+  {
+   "ram_address": "0xa8cb7c",
+   "old": "12880280",
+   "new": "00220280",
+   "what": "0x00a8cb7c: ldrh r2,[r2]; strh r2,[r0] -> movs r2,#0; strh r2,[r0] in get_roll_xy (0x01985632)"
+  },
+  {
+   "ram_address": "0xa8cb88",
+   "old": "00880880",
+   "new": "00200880",
+   "what": "0x00a8cb88: ldrh r0,[r0]; strh r0,[r1] -> movs r0,#0; strh r0,[r1] in get_roll_xy (0x01985634)"
+  },
+  {
+   "ram_address": "0xa8cb94",
+   "old": "9810b0f9",
+   "new": "98104ff0",
+   "what": "0x00a8cb96: ldrsh.w r0,[r0] (b0f90000) -> mov.w r0,#0 (4ff00000) in get_roll_angle_1 (aligned word at 0x00a8cb94)"
+  },
+  {
+   "ram_address": "0xa8cba4",
+   "old": "b0f90000",
+   "new": "4ff00000",
+   "what": "0x00a8cba4: ldrsh.w r0,[r0] (b0f90000) -> mov.w r0,#0 (4ff00000) in get_roll_angle_2 (0x01985636)"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xa8c07a",
+   "bytes": "f0b503af2de9000f89b00d46044606f0",
+   "what": "16-byte prologue guard before 0x00a8c08c (0x00a8c07a..0x00a8c08a)"
+  },
+  {
+   "ram_address": "0xa8c090",
+   "bytes": "45f2326100204df67002c0f29811c0f2",
+   "what": "16-byte reset-block guard after 0x00a8c08c (zeroes 0x01985632 and 0x018cd870)"
+  },
+  {
+   "ram_address": "0xa8cb70",
+   "bytes": "0870704745f23262c0f29812",
+   "what": "12-byte guard before 0x00a8cb7c (0x00a8cb70..0x00a8cb7c)"
+  },
+  {
+   "ram_address": "0xa8cb80",
+   "bytes": "45f23460c0f29810",
+   "what": "8-byte guard between 0x00a8cb7c and 0x00a8cb88 (movw/movt 0x01985634)"
+  },
+  {
+   "ram_address": "0xa8cb8c",
+   "bytes": "704745f23660c0f2",
+   "what": "8-byte guard between 0x00a8cb88 and 0x00a8cb94 (bx lr; movw/movt 0x01985636)"
+  },
+  {
+   "ram_address": "0xa8cb98",
+   "bytes": "0000704745f23660c0f29810",
+   "what": "12-byte guard between 0x00a8cb94 and 0x00a8cba4 (0000 bx lr; movw/movt 0x01985636)"
+  },
+  {
+   "ram_address": "0xa8cba8",
+   "bytes": "70474ff2a601c0f29c110870704700f0",
+   "what": "16-byte epilogue guard after 0x00a8cba4 (bx lr + next helper)"
+  }
+ ],
+ "restore": "put back all 5 words to stock (V17 / ibis-roll-lock-putback), or cold boot (battery out for 10 seconds)"
+}

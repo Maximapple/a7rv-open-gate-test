@@ -132,7 +132,9 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "xml3x2": ("X19",), "xml3x2-putback": ("X20",),
          # V30/V60 <= 400 Mbps card-speed step (cardspeed400_a7r5_v1)
-         "cardspeed400": ("c37",), "cardspeed400-putback": ("c38",), "cardspeed400-check": ("c36",)}
+         "cardspeed400": ("c37",), "cardspeed400-putback": ("c38",), "cardspeed400-check": ("c36",),
+         # 4-Axis Anamorphic IBIS Roll Lock (ibisroll_a7r5_v1)
+         "ibis-roll-lock": ("V16",), "ibis-roll-lock-putback": ("V17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 DDXBASE = ("ddxbase", "ddxbase-putback")
@@ -142,6 +144,10 @@ CARDSPEED400_NOTES = ["Tiered safe V30/V60 card-speed cap (cardspeed400_a7r5_v1)
                       "XAVC S-I 4K 24p/25p/30p (240M-300M), XAVC S-I HD (89M-222M), and 8K XAVC HS 260M/400M run on V30/V60;",
                       "  >= 500M profiles (500M/600M S-I 4K, 520M 8K, 1000M-1200M S&Q 120p, dual-slot) stay blocked.",
                       "OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."]
+IBIS_ROLL = ("ibis-roll-lock", "ibis-roll-lock-putback")
+IBIS_ROLL_NOTES = ["4-Axis Anamorphic IBIS Roll Lock (ibisroll_a7r5_v1): locks Roll IBIS to 0 while keeping Pitch/Yaw & X/Y active.",
+                   "Intended for external anamorphic adapters / gimbal workflows where Roll stabilization distorts squeeze orientation.",
+                   "OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."]
 PB_ALONE = BIG6 + DSQ + CARDSPEED400              # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "cardspeed400-check")
 PB_APPLY = ("big6", "dsq", "dsq-og", "cardspeed400")
@@ -426,6 +432,8 @@ def plan(a):
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
     if getattr(a, "cardspeed400", False) and a.what in WHOLE:
         steps = steps + STEPS["cardspeed400"] if a.what == "apply" else STEPS["cardspeed400-putback"] + steps
+    if getattr(a, "ibis_roll_lock", False) and a.what in WHOLE:
+        steps = steps + STEPS["ibis-roll-lock"] if a.what == "apply" else STEPS["ibis-roll-lock-putback"] + steps
     return steps
 
 
@@ -583,6 +591,9 @@ def main():
     ap.add_argument("--cardspeed400", action="store_true", help="with apply/putback: also apply/put back cardspeed400_a7r5_v1 (c37/c38)")
     ap.add_argument("--cardspeed400-only", action="store_true", help="apply only cardspeed400_a7r5_v1 (c37; V30/V60 <=400 Mbps)")
     ap.add_argument("--cardspeed400-putback", action="store_true", help="put back only cardspeed400_a7r5_v1 (c38)")
+    ap.add_argument("--ibis-roll-lock", action="store_true", help="with apply/putback: also apply/put back ibisroll_a7r5_v1 (V16/V17)")
+    ap.add_argument("--ibis-roll-lock-only", action="store_true", help="apply only ibisroll_a7r5_v1 (V16; 4-axis IBIS Roll Lock)")
+    ap.add_argument("--ibis-roll-lock-putback", action="store_true", help="put back only ibisroll_a7r5_v1 (V17)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -591,8 +602,10 @@ def main():
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
     if a.cardspeed400_only and a.cardspeed400_putback:
         raise SystemExit("--cardspeed400-only and --cardspeed400-putback do not go together. Nothing was sent.")
-    if (a.big6_only or a.big6_putback) and (a.cardspeed400_only or a.cardspeed400_putback):
-        raise SystemExit("--big6-* and --cardspeed400-* standalone flags do not go together. Nothing was sent.")
+    if a.ibis_roll_lock_only and a.ibis_roll_lock_putback:
+        raise SystemExit("--ibis-roll-lock-only and --ibis-roll-lock-putback do not go together. Nothing was sent.")
+    if sum(bool(x) for x in (a.big6_only or a.big6_putback, a.cardspeed400_only or a.cardspeed400_putback, a.ibis_roll_lock_only or a.ibis_roll_lock_putback)) > 1:
+        raise SystemExit("--big6-*, --cardspeed400-*, and --ibis-roll-lock-* standalone flags do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
@@ -605,12 +618,20 @@ def main():
             raise SystemExit("--%s runs cardspeed400 alone: it does not go with %s (use --cardspeed400 with apply or putback). Nothing was sent."
                              % ("cardspeed400-only" if a.cardspeed400_only else "cardspeed400-putback", a.what))
         a.what = alone
+    if a.ibis_roll_lock_only or a.ibis_roll_lock_putback:
+        alone = "ibis-roll-lock" if a.ibis_roll_lock_only else "ibis-roll-lock-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs ibis-roll-lock alone: it does not go with %s (use --ibis-roll-lock with apply or putback). Nothing was sent."
+                             % ("ibis-roll-lock-only" if a.ibis_roll_lock_only else "ibis-roll-lock-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --cardspeed400-only / --cardspeed400-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --cardspeed400-only / --cardspeed400-putback / --ibis-roll-lock-only / --ibis-roll-lock-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
     if a.cardspeed400 and a.what not in WHOLE + ("cardspeed400", "cardspeed400-putback"):
         raise SystemExit("--cardspeed400 goes with apply or putback (--cardspeed400-only or --cardspeed400-putback alone). Nothing was sent.")
+    if a.ibis_roll_lock and a.what not in WHOLE + IBIS_ROLL:
+        raise SystemExit("--ibis-roll-lock goes with apply or putback (--ibis-roll-lock-only or --ibis-roll-lock-putback alone). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -651,6 +672,9 @@ def main():
             say("     " + line)
     if a.what == "cardspeed400" or (a.cardspeed400 and a.what == "apply"):
         for line in CARDSPEED400_NOTES:
+            say("     " + line)
+    if a.what == "ibis-roll-lock" or (a.ibis_roll_lock and a.what == "apply"):
+        for line in IBIS_ROLL_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -738,7 +762,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE + DDXBASE + XML3X2:
+    elif a.what not in PB_ALONE + DDXBASE + XML3X2 + IBIS_ROLL:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -860,6 +884,11 @@ def main():
     if a.what == "cardspeed400-check":
         f = step_outcome()[1] or {}
         say("The cardspeed400 sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "V16" in steps:
+        say("The IBIS Roll Lock step is applied (V16): Roll IBIS compensation is locked at 0 while Pitch/Yaw and X/Y stay active.")
+        say("  OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE.")
+    if "V17" in steps:
+        say("The IBIS Roll Lock step is put back (V17): stock Roll IBIS compensation words restored.")
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

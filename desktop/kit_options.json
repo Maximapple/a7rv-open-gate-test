@@ -330,6 +330,20 @@
     "cardspeed400-check"
    ],
    "text": "Read-only (c36, cardspeed400_a7r5_v1): report whether libmpr.so sites and guards hold stock or applied bytes."
+  },
+  {
+   "name": "IBIS Roll Lock",
+   "args": [
+    "ibis-roll-lock"
+   ],
+   "text": "4-Axis Anamorphic IBIS Roll Lock (V16, ibisroll_a7r5_v1): locks Roll IBIS to 0 in cpapp-b.bin while keeping Pitch/Yaw & X/Y active. OFFLINE-EMULATED ONLY - NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "IBIS Roll Lock put back",
+   "args": [
+    "ibis-roll-lock-putback"
+   ],
+   "text": "Put back ibisroll_a7r5_v1 (V17): restores the 5 Roll IBIS words in cpapp-b.bin."
   }
  ]
 }

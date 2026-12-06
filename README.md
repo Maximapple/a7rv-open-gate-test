@@ -253,6 +253,13 @@ identity is checked by four code pages unique to A7R V 4.00 (another camera, or 
 - `c37` (`cardspeed400` / `--cardspeed400-only` / `cardspeed400_apply`): lowers `rateClass 3` threshold from `400 -> 120 Mbps` (V30, accepting UHS-I as well as UHS-II) and reclassifies single-slot `<= 400 Mbps` All-Intra modes (4K 24p/25p/30p 240M-300M, FHD 89M-222M) from `rateClass 4` to `rateClass 3`. `8K XAVC HS 260M/400M` are already `rateClass 3` in stock tables; `8K 520M`, `4K S-I 500M/600M`, `S&Q 120p (1000M-1200M)`, and all `dual=1` modes remain blocked on V30/V60.
 - `c38` (`cardspeed400-putback` / `cardspeed400_putback`): restores stock bytes.
 
+## 4-Axis Anamorphic IBIS Roll Lock (`ibisroll_a7r5_v1`)
+
+**OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+- `V16` (`ibis-roll-lock` / `--ibis-roll-lock-only` / `ibis_roll_lock_apply`): writes 5 aligned words in `cpapp-b.bin` (with 7 surrounding guards) so the Roll IBIS filter (`0x00a8c08c`) always runs its reset path and `get_roll_xy` (`0x00a8cb7c`, `0x00a8cb88`) and `get_roll_angle_{1,2}` (`0x00a8cb94`, `0x00a8cba4`) return `0`, preserving Pitch/Yaw and X/Y stabilization.
+- `V17` (`ibis-roll-lock-putback` / `ibis_roll_lock_putback`): restores the 5 Roll IBIS words to stock.
+
 ## Licence and credit
 
 Copyright (C) 2026 Arcane Lantern — https://github.com/ArcaneLantern
