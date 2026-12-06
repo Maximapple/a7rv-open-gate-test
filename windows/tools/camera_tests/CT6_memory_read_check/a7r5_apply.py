@@ -128,10 +128,13 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Open-gate BASE defect-map redirect (ddxbase_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17")}
+         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17"),
+         # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "xml3x2": ("X19",), "xml3x2-putback": ("X20",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 DDXBASE = ("ddxbase", "ddxbase-putback")
+XML3X2 = ("xml3x2", "xml3x2-putback")
 PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
 PB_APPLY = ("big6", "dsq", "dsq-og")
@@ -702,7 +705,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE + DDXBASE:
+    elif a.what not in PB_ALONE + DDXBASE + XML3X2:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -791,6 +794,10 @@ def main():
         say("Open-gate BASE defect-map redirect (ddxbase_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
         say("  2-step atomic RAM patch in cpapp-b.bin: cave D16 (0xbeff40..0xbeffdc < 0xbf0000) then commit E16 (0x89d30c).")
         say("  Put back restores 0x89d30c FIRST (E17), then zeroes the cave (D17). A cold boot (battery out for 10 seconds) also restores stock.")
+    if a.what in XML3X2:
+        say("Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  libmpr.so .rela.dyn cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40.")
+        say("  Put back restores hook 0x252e40 FIRST (X20), then AVC level and cave. A cold boot (battery out for 10 seconds) also restores stock.")
     if "G37" in steps:
         say("The Big 6 step: MENU > Setup > Custom Key (movie), set a key (any; C3 is free on this kit) to HOME. In movie that key opens")
         say("  Sony's Big 6 Home Screen; the same key, or the dial on stills, leaves it. Ran on an A7R V: works.")

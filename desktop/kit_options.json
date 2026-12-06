@@ -295,6 +295,20 @@
     "ddxbase-putback"
    ],
    "text": "Puts back ddxbase_a7r5_v1 (E17 commit word FIRST, then D17 cave). A cold boot (battery out for 10 seconds) does the same."
+  },
+  {
+   "name": "3:2 XML sidecar & AVC level fix (offline-emulated)",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Scoped libmpr.so patch (X19: .rela.dyn cave 0x69fb8, AVC level 0x2225f4, NrtMetaWrapper::Init hook 0x252e40) so open-gate 3840x2560 XML sidecars report 3840x2560 without bogus 16:9 AspectRatio and Long-GOP AVC clips carry level 5.1/5.2/6.0. Stock resolutions untouched."
+  },
+  {
+   "name": "Put back 3:2 XML sidecar & AVC level",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "Puts back xml3x2_a7r5_v1 (X20: hook 0x252e40 FIRST, then AVC level and cave). A cold boot (battery out for 10 seconds) does the same."
   }
  ]
 }

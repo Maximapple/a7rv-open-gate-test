@@ -144,6 +144,12 @@ WRITE_STEPS = {
             "apply ddxbase_a7r5_v1 step 2 (atomic commit word at 0x89d30c -> 0xbeff40; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "E17": ("libJit_a7r5_ddxc17.so", "60e0aadf3ebb468ff7fea899191c876f230104ebed5e0d24b63adf576068a0a5",
             "put back ddxbase_a7r5_v1 step 1 (restore 0x89d30c FIRST)"),
+    # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
+    # libmpr.so .rela.dyn ABS64 cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40 (MP_LM_ORDERED=1).
+    "X19": ("libJit_a7r5_xml19.so", "68668542f3321df65d8779677569a36c10526f79cc5dbdf4d72a2dee452a62c9",
+            "apply xml3x2_a7r5_v1 (3:2 NRT XML AspectRatio/ImageSize + AVC level in libmpr.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "X20": ("libJit_a7r5_xml20.so", "70cadf84130f4a2b1b581062525937948da0fd9296dcdf7edf4fe4cec602dd69",
+            "put back xml3x2_a7r5_v1 (hook 0x252e40 FIRST, AVC level 0x2225f4 SECOND, cave 0x69fb8 LAST)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -162,7 +168,7 @@ SAYS = what_it_says.camera(
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "D": 2100, "E": 2200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "D": 2100, "E": 2200, "X": 2300, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

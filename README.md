@@ -165,6 +165,12 @@ folder. `PORT_NOTES.md` has the technical side.
 
 `ddxbase_apply` / `ddxbase_putback` (steps `D16`/`E16` apply, `E17`/`D17` putback) apply a two-step atomic Thumb-2 patch in `cpapp-b.bin` RAM (cave `0xbeff40..0xbeffdc` strictly `< 0xbf0000`, commit word `0x89d30c`) so open-gate `0x880`/`0x8c0` (`rect_h > 2692`) looks up Sony's full-sensor `0x8000` BASE defect map instead of the cropped 16:9 entry. Stock modes pass through untouched. Works standalone or on top of an open-gate state; a cold boot returns it to stock.
 
+## Optional: `xml3x2_a7r5_v1` (scoped 3:2 NRT XML sidecar & AVC level fix)
+
+**Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+`xml3x2_apply` / `xml3x2_putback` (steps `X19` apply, `X20` putback) apply a scoped RAM-only patch in `libmpr.so` (`.rela.dyn` cave `0x69fb8..0x6a00c`, Long-GOP AVC level `0x2225f4`, and `NrtMetaWrapper::Init` hook `0x252e40`) so open-gate `3840x2560` NRT XML sidecars report real `ImageSize` (`3840x2560`) and clear `AspectRatio="16:9"`, while Long-GOP XAVC S clips write AVC level `5.1`/`5.2`/`6.0` instead of `4.0`. Stock `1080p`, `720p`, `4096x2160`, `8K`, and stock `3840x2160` remain untouched. A cold boot returns it to stock.
+
 ## Big 6 Home Screen (optional, kit 0.3, works on an A7R V)
 
 Sony's **Big 6 Home Screen** (the FX2's: frame rate, shutter, ISO, white balance, iris and the picture look on one screen) on a movie
