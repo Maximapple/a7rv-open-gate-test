@@ -134,19 +134,28 @@ WRITE_STEPS = {
             "apply higher bitrates hbr_a7r5_v1 (200/300 Mbps and Level 6.0/6.1 for 40 4K Long-GOP profiles at 23.98p/25p/29.97p in av-cam.bin)"),
     "H20": ("libJit_a7r5_H20.so", "685fcf0073a13c370e2c710790975a19675ca2a1bb952aaf297d6400c6ffb411",
             "put back higher bitrates hbr_a7r5_v1"),
+    # Full card-speed check off (cardspeed_off_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+    "K36": ("libJit_a7r5_K36.so", "cb719e02de2bc8a7741f13282be6e486b301bc4267867cec8dde40fe29470f91",
+            "check (read-only) cardspeed_off_a7r5_v1: 636 B guard (0x105d34..0x105fb0) + 2 sites in libmpr.so; nothing is written"),
+    "K37": ("libJit_a7r5_K37.so", "2265aef72161b0ff952ee7f324d56cb904c6414ca59f3731222b0b8b6423baf9",
+            "apply full card-speed check off cardspeed_off_a7r5_v1 (0x105e94, 0x105f34 -> nop in libmpr.so; 0x400 unknown block kept)"),
+    "K38": ("libJit_a7r5_K38.so", "844cdb21f526b7784e8cb56fde14235c68c9cbe728dddf8dcd3f3af3c3d92996",
+            "put back cardspeed_off_a7r5_v1 (restores stock RateCheck::GetMediaTransferRateInh in libmpr.so)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
-DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
+DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76",
+                "K36": "82e929feccfd00558aa28f634a37c1e0", "K37": "82e929feccfd00558aa28f634a37c1e0", "K38": "82e929feccfd00558aa28f634a37c1e0"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "K": "cardspeed_off_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
+DESIGN_LIB = {"K": "libmpr.so"}
+READ_ONLY_STEPS = ("G36", "A36", "O36", "K36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120:
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (hbr) as 4119/4120, K (cardspeed_off) as 4236/4237/4238:
 # the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 4100, "K": 4200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -549,8 +558,9 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7R V: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
-            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in %s\nbuild %s\n" % (
+                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]],
+                DESIGN_NAME[WHICH[0]], DESIGN_LIB.get(WHICH[0], "appFw.so"), DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
                     else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"

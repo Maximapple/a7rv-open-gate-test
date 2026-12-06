@@ -607,7 +607,8 @@ DESIGN_LIBS["dsqmenu_v7"] = {36: ("libJit_level36_dsqmenu_v7.so", "7963e1ac4afd7
 # The build id each level 36/37/38 library of a design prints after its first line (designs from 2026-12-05 on). A library that ran and printed
 # another id, or none, is not the one this kit pins: its result is reported as a problem. big6_a7r5_v1 (kit 0.3): the A7R V's Big 6 Home
 # Screen step (a7r5_run.py G36/G37/G38).
-DESIGN_BUILD = {"big6_a7r5_v1": "85df5c95d7bd6633f4fa3a799930af76"}
+DESIGN_BUILD = {"big6_a7r5_v1": "85df5c95d7bd6633f4fa3a799930af76",
+                "cardspeed_off_a7r5_v1": "82e929feccfd00558aa28f634a37c1e0"}
 LEVEL = 1
 LIB = HERE / "helper" / LIBS[1][0]
 LIB_SHA256 = LIBS[1][1]

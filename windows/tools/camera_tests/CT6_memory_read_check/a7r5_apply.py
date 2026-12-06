@@ -121,18 +121,26 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Higher bitrates 200/300 Mbps for 4K Long-GOP (hbr_a7r5_v1 / og_highbitrate_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
-         "hbr": ("H19",), "hbr-putback": ("H20",)}
+         "hbr": ("H19",), "hbr-putback": ("H20",),
+         # Full card-speed check off (cardspeed_off_a7r5_v1; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))
+         "cardspeed": ("K37",), "cardspeed-putback": ("K38",), "cardspeed-check": ("K36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 HBR = ("hbr", "hbr-putback")
+CARDSPEED = ("cardspeed", "cardspeed-putback", "cardspeed-check")
 HBR_NOTES = [
     "Higher bitrates 200/300 Mbps for 40 4K Long-GOP profiles (XAVC HS 4K and XAVC S 4K at 23.98p, 25p, 29.97p; H19).",
     "16 high-tier profiles raised to 300.0M (Level 6.1); 24 mid/low-tier profiles raised to 200.0M (Level 6.0). Use a V60/V90 card.",
     "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); volatile RAM only. Cold boot (battery out 10s) restores stock.",
 ]
+CARDSPEED_NOTES = [
+    "Full card-speed class check off (cardspeed_off_a7r5_v1, K37): NOPs both inhibit stores (0x105e94, 0x105f34) in libmpr.so.",
+    "Settings missing from Sony's tables still return 0x400; disjoint from Wave 1 cardspeed400_a7r5_v1 (refuses if applied).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); volatile RAM only. Cold boot (battery out 10s) restores stock.",
+]
 PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "cardspeed-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "cardspeed")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -339,6 +347,8 @@ def plan(a):
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
     if getattr(a, "hbr", False) and a.what in WHOLE:
         steps = steps + STEPS["hbr"] if a.what == "apply" else STEPS["hbr-putback"] + steps
+    if getattr(a, "cardspeed", False) and a.what in WHOLE:
+        steps = steps + STEPS["cardspeed"] if a.what == "apply" else STEPS["cardspeed-putback"] + steps
     return steps
 
 
@@ -492,6 +502,7 @@ def main():
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
     ap.add_argument("--hbr", action="store_true", help="with apply or putback: also apply or put back higher bitrates (H19/H20, 200/300 Mbps 4K Long-GOP)")
+    ap.add_argument("--cardspeed", action="store_true", help="with apply or putback: also apply or put back full card-speed check off (K37/K38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -529,6 +540,8 @@ def main():
         raise SystemExit("--no-meta and --rate30 do not go together (the 29.97p encoder step has the MP4 header heights). Nothing was sent.")
     if a.hbr and a.what not in WHOLE:
         raise SystemExit("--hbr goes with apply or putback. Nothing was sent.")
+    if a.cardspeed and a.what not in WHOLE:
+        raise SystemExit("--cardspeed goes with apply or putback. Nothing was sent.")
     steps = plan(a)
     applying = a.what in APPLYING
     for k in steps:                                  # every library must be the pinned one before anything starts
@@ -550,6 +563,9 @@ def main():
             say("     " + line)
     if a.what == "hbr" or (a.hbr and a.what == "apply"):
         for line in HBR_NOTES:
+            say("     " + line)
+    if a.what == "cardspeed" or (a.cardspeed and a.what == "apply"):
+        for line in CARDSPEED_NOTES:
             say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
@@ -583,6 +599,8 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "cardspeed-check":
+        say("This only READS: K36 reports what the two card-speed sites and 636 B guard in libmpr.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -629,7 +647,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Not run on an A7R V yet (only 23.98p has).")
-    elif a.what not in PB_ALONE + HBR:
+    elif a.what not in PB_ALONE + HBR + CARDSPEED:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
         if a.full_window:
             say("  With --full-window this puts back C17 and %s (an apply made with --no-real-rows needs --no-real-rows here too)."
@@ -734,6 +752,13 @@ def main():
         say("Higher bitrates (H19, hbr_a7r5_v1) applied: 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); cold boot restores stock).")
     if "H20" in steps:
         say("Higher bitrates (H20, hbr_a7r5_v1) put back: stock Long-GOP bitrates and levels restored.")
+    if "K37" in steps:
+        say("Full card-speed check off (K37, cardspeed_off_a7r5_v1) applied (OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00); cold boot restores stock).")
+    if "K38" in steps:
+        say("Full card-speed check off (K38, cardspeed_off_a7r5_v1) put back: stock RateCheck::GetMediaTransferRateInh restored.")
+    if a.what == "cardspeed-check":
+        f = step_outcome()[1] or {}
+        say("The card-speed sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

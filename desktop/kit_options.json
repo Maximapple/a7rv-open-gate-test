@@ -52,6 +52,14 @@
    ],
    "default": false,
    "text": "With apply or putback: also apply or put back higher bitrates hbr_a7r5_v1 (H19/H20; 200/300 Mbps for 40 4K Long-GOP profiles; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00)). Use a V60/V90 SD card."
+  },
+  {
+   "name": "Card speed check off",
+   "args": [
+    "--cardspeed"
+   ],
+   "default": false,
+   "text": "With apply or putback: also disable or restore libmpr.so card-speed class check (K37/K38; OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00))."
   }
  ],
  "extra": [
@@ -64,7 +72,8 @@
   "--full-window",
   "--no-real-rows",
   "--dsq",
-  "--hbr"
+  "--hbr",
+  "--cardspeed"
  ],
  "modes": [
   {
@@ -303,6 +312,27 @@
     "hbr-putback"
    ],
    "text": "Put back higher bitrates H20 (hbr_a7r5_v1): restores stock Long-GOP bitrates and codec levels in av-cam.bin."
+  },
+  {
+   "name": "Card speed check (read-only)",
+   "args": [
+    "cardspeed-check"
+   ],
+   "text": "Read-only (K36, cardspeed_off_a7r5_v1): check RateCheck::GetMediaTransferRateInh in libmpr.so (READY / APPLIED / NOT READY). Nothing is written."
+  },
+  {
+   "name": "Card speed check off (offline-emulated)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILCE-7RM5 (4.00). Standalone RAM-only step K37 (cardspeed_off_a7r5_v1): disables Class 10/V30/V60/V90/VPG speed blocks in libmpr.so (0x400 unknown block kept; mutually exclusive with cardspeed400). Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "Put back card speed check",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put back cardspeed_off_a7r5_v1 (K38): restores stock RateCheck::GetMediaTransferRateInh speed checks in libmpr.so."
   }
  ]
 }

@@ -1,0 +1,10 @@
+=== Emulation of cardspeed_off_a7r5_v1 (K36/K37/K38) — OFFLINE-EMULATED ONLY ===
+PASS C1: K36 check on stock -> READY (0 writes)
+PASS C2: K37 apply -> 2 NOP sites in order, re-apply -> NOTHING TO DO
+PASS C3: K36 check while applied -> APPLIED
+PASS C4: K38 putback reverse order -> exact stock restore, re-putback -> NOTHING TO DO
+PASS C5: all 8 guard/env/cardspeed400 conflict refusals -> 0 writes
+PASS C6: pwrite64 failure on site 2 -> bit-exact rollback to stock
+PASS C7: partial state handled cleanly (K36 NOT READY, K37 completes remaining site)
+PASS C8: end-to-end RateCheck::GetMediaTransferRateInh on K37-applied libmpr.so (V10..VPG400 pass, missing setting -> 0x400)
+ALL PASS
