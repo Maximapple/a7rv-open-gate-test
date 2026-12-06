@@ -103,6 +103,17 @@ WRITE_STEPS = {
             "apply the Big 6 Home Screen key big6_a7r5_v1 (Sony's HOME function on the movie custom keys: 3 key-type bytes of appFw.so)"),
     "G38": ("libJit_a7r5_G38.so", "a2d9445b5e87e22b94111fbc779f3f02c9a2349b50feb738f8fe7cbdfd03d036",
             "put back the Big 6 Home Screen key big6_a7r5_v1 (HOME leaves the movie custom-key lists)"),
+    # Open-gate BASE defect-map redirect (ddxbase_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
+    # Step 1 (D16/D17): Thumb-2 cave in dead-zero .text tail 0xbeff40..0xbeffdc (< 0xbf0000 .rodata);
+    # Step 2 (E16/E17): single atomic commit word at 0x89d30c redirecting open-gate 0x880/0x8c0 (> 2692 rows) to 0x8000 BASE DDX table.
+    "D16": ("libJit_a7r5_ddx16.so", "b800fb4a5424e73215f0c0b6b51d4e7bb16b651727ad683ed1b08b90378a6db4",
+            "apply ddxbase_a7r5_v1 step 1 (Thumb-2 cave 0xbeff40..0xbeffdc < 0xbf0000; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "D17": ("libJit_a7r5_ddx17.so", "80fc1d1af50643296fc68315f4f0c361e51fba4b60464a7801e64dcbc8d83494",
+            "put back ddxbase_a7r5_v1 step 2 (zero Thumb-2 cave at 0xbeff40..0xbeffdc)"),
+    "E16": ("libJit_a7r5_ddxc16.so", "a27673d5ac3863c5765d52fc129739326810891d1fb6e0f08ea1049fba2ce183",
+            "apply ddxbase_a7r5_v1 step 2 (atomic commit word at 0x89d30c -> 0xbeff40; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "E17": ("libJit_a7r5_ddxc17.so", "60e0aadf3ebb468ff7fea899191c876f230104ebed5e0d24b63adf576068a0a5",
+            "put back ddxbase_a7r5_v1 step 1 (restore 0x89d30c FIRST)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -111,7 +122,7 @@ READ_ONLY_STEPS = ("G36",)                      # in WRITE_STEPS for the pins an
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "D": 2100, "E": 2200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

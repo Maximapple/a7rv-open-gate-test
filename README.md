@@ -118,6 +118,12 @@ then send the folder (see below). The dump copies the camera's own logs, which n
   `open_gate_apply_rate30` sets it up as well (untested like everything else).
 - **8K (7680x4320) cannot record** while the encoder step is applied (it gives the 8K memory class to the 4K modes): do not try it. Put
   the kit back, or restart the camera from a cold boot, for 8K.
+
+## Optional: `ddxbase_a7r5_v1` (open-gate BASE defect-map redirect)
+
+**Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
+
+`ddxbase_apply` / `ddxbase_putback` (steps `D16`/`E16` apply, `E17`/`D17` putback) apply a two-step atomic Thumb-2 patch in `cpapp-b.bin` RAM (cave `0xbeff40..0xbeffdc` strictly `< 0xbf0000`, commit word `0x89d30c`) so open-gate `0x880`/`0x8c0` (`rect_h > 2692`) looks up Sony's full-sensor `0x8000` BASE defect map instead of the cropped 16:9 entry. Stock modes pass through untouched. Works standalone or on top of an open-gate state; a cold boot returns it to stock.
 - Do not record 50p/60p, 100p/120p, S&Q, with APS-C S35 Shooting or with Proxy Recording.
 - Keep the camera switched on between the steps. A cold boot clears the patch, and so does a restart of the camera core; whether the
   power switch alone does is not known on the A7R V.

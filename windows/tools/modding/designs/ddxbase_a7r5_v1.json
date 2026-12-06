@@ -1,0 +1,284 @@
+{
+ "design": "ddxbase_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "A7R V (ILCE-7RM5), firmware 4.00",
+ "kind": "ram_words_2step",
+ "title": "Open-gate BASE defect-map redirect (0x8000 full-sensor DDX table for open-gate 0x880/0x8c0)",
+ "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+ "generated_by": "windows/tools/modding/a7r5/build_ddxbase_a7r5.py",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "cave_range": [
+  "0xbeff40",
+  "0xbeffdc"
+ ],
+ "rodata_start": "0xbf0000",
+ "live_commit_site": "0x89d30c",
+ "resume_site": "0x89d312",
+ "fn_lookup_desc": "0x89d442",
+ "fn_load_ddx": "0x89c886",
+ "cave_sites": [
+  {
+   "ram_address": "0xbeff40",
+   "old": "00000000",
+   "new": "2b46d6f8",
+   "what": "cave word 0"
+  },
+  {
+   "ram_address": "0xbeff44",
+   "old": "00000000",
+   "new": "00c02cf4",
+   "what": "cave word 1"
+  },
+  {
+   "ram_address": "0xbeff48",
+   "old": "00000000",
+   "new": "005cbcf5",
+   "what": "cave word 2"
+  },
+  {
+   "ram_address": "0xbeff4c",
+   "old": "00000000",
+   "new": "086f02d0",
+   "what": "cave word 3"
+  },
+  {
+   "ram_address": "0xbeff50",
+   "old": "00000000",
+   "new": "bcf50c6f",
+   "what": "cave word 4"
+  },
+  {
+   "ram_address": "0xbeff54",
+   "old": "00000000",
+   "new": "3ed1d2f8",
+   "what": "cave word 5"
+  },
+  {
+   "ram_address": "0xbeff58",
+   "old": "00000000",
+   "new": "00c04ff6",
+   "what": "cave word 6"
+  },
+  {
+   "ram_address": "0xbeff5c",
+   "old": "00000000",
+   "new": "ff7ef445",
+   "what": "cave word 7"
+  },
+  {
+   "ram_address": "0xbeff60",
+   "old": "00000000",
+   "new": "38d092f8",
+   "what": "cave word 8"
+  },
+  {
+   "ram_address": "0xbeff64",
+   "old": "00000000",
+   "new": "14c01cf0",
+   "what": "cave word 9"
+  },
+  {
+   "ram_address": "0xbeff68",
+   "old": "00000000",
+   "new": "020f33d1",
+   "what": "cave word 10"
+  },
+  {
+   "ram_address": "0xbeff6c",
+   "old": "00000000",
+   "new": "b3f800c0",
+   "what": "cave word 11"
+  },
+  {
+   "ram_address": "0xbeff70",
+   "old": "00000000",
+   "new": "40f6842e",
+   "what": "cave word 12"
+  },
+  {
+   "ram_address": "0xbeff74",
+   "old": "00000000",
+   "new": "f4452dd9",
+   "what": "cave word 13"
+  },
+  {
+   "ram_address": "0xbeff78",
+   "old": "00000000",
+   "new": "b2f81ce0",
+   "what": "cave word 14"
+  },
+  {
+   "ram_address": "0xbeff7c",
+   "old": "00000000",
+   "new": "f44529d0",
+   "what": "cave word 15"
+  },
+  {
+   "ram_address": "0xbeff80",
+   "old": "00000000",
+   "new": "0fb48ab0",
+   "what": "cave word 16"
+  },
+  {
+   "ram_address": "0xbeff84",
+   "old": "00000000",
+   "new": "00200021",
+   "what": "cave word 17"
+  },
+  {
+   "ram_address": "0xbeff88",
+   "old": "00000000",
+   "new": "cde90001",
+   "what": "cave word 18"
+  },
+  {
+   "ram_address": "0xbeff8c",
+   "old": "00000000",
+   "new": "cde90201",
+   "what": "cave word 19"
+  },
+  {
+   "ram_address": "0xbeff90",
+   "old": "00000000",
+   "new": "cde90401",
+   "what": "cave word 20"
+  },
+  {
+   "ram_address": "0xbeff94",
+   "old": "00000000",
+   "new": "cde90601",
+   "what": "cave word 21"
+  },
+  {
+   "ram_address": "0xbeff98",
+   "old": "00000000",
+   "new": "4ff40040",
+   "what": "cave word 22"
+  },
+  {
+   "ram_address": "0xbeff9c",
+   "old": "00000000",
+   "new": "08903079",
+   "what": "cave word 23"
+  },
+  {
+   "ram_address": "0xbeffa0",
+   "old": "00000000",
+   "new": "00f06000",
+   "what": "cave word 24"
+  },
+  {
+   "ram_address": "0xbeffa4",
+   "old": "00000000",
+   "new": "40f01000",
+   "what": "cave word 25"
+  },
+  {
+   "ram_address": "0xbeffa8",
+   "old": "00000000",
+   "new": "8df82400",
+   "what": "cave word 26"
+  },
+  {
+   "ram_address": "0xbeffac",
+   "old": "00000000",
+   "new": "684608a9",
+   "what": "cave word 27"
+  },
+  {
+   "ram_address": "0xbeffb0",
+   "old": "00000000",
+   "new": "4a46adf4",
+   "what": "cave word 28"
+  },
+  {
+   "ram_address": "0xbeffb4",
+   "old": "00000000",
+   "new": "46fa9df8",
+   "what": "cave word 29"
+  },
+  {
+   "ram_address": "0xbeffb8",
+   "old": "00000000",
+   "new": "14c00df1",
+   "what": "cave word 30"
+  },
+  {
+   "ram_address": "0xbeffbc",
+   "old": "00000000",
+   "new": "280e9ee8",
+   "what": "cave word 31"
+  },
+  {
+   "ram_address": "0xbeffc0",
+   "old": "00000000",
+   "new": "0f001cf0",
+   "what": "cave word 32"
+  },
+  {
+   "ram_address": "0xbeffc4",
+   "old": "00000000",
+   "new": "020f18bf",
+   "what": "cave word 33"
+  },
+  {
+   "ram_address": "0xbeffc8",
+   "old": "00000000",
+   "new": "6a46acf4",
+   "what": "cave word 34"
+  },
+  {
+   "ram_address": "0xbeffcc",
+   "old": "00000000",
+   "new": "5cfc0eb0",
+   "what": "cave word 35"
+  },
+  {
+   "ram_address": "0xbeffd0",
+   "old": "00000000",
+   "new": "adf49fb9",
+   "what": "cave word 36"
+  },
+  {
+   "ram_address": "0xbeffd4",
+   "old": "00000000",
+   "new": "acf457fc",
+   "what": "cave word 37"
+  },
+  {
+   "ram_address": "0xbeffd8",
+   "old": "00000000",
+   "new": "adf49bb9",
+   "what": "cave word 38"
+  }
+ ],
+ "cave_guards": [
+  {
+   "ram_address": "0xbeff30",
+   "bytes": "00000000000000000000000000000000"
+  },
+  {
+   "ram_address": "0xbeffdc",
+   "bytes": "00000000000000000000000000000000"
+  }
+ ],
+ "commit_sites": [
+  {
+   "ram_address": "0x89d30c",
+   "old": "2b46fff7",
+   "new": "52f318be",
+   "what": "COMMIT: mov r3,r5 + bl.hi -> b.w 0xbeff40"
+  }
+ ],
+ "commit_guards": [
+  {
+   "ram_address": "0x89d2fc",
+   "bytes": "0ef84046bcf6e6f8fff74bf941465a46"
+  },
+  {
+   "ram_address": "0x89d310",
+   "bytes": "bafa0fb0bde8000ff0bdf0b503af4df8"
+  }
+ ],
+ "restore": "put back commit word E17 FIRST then cave D17 (ddxbase-putback), or cold boot (battery out for 10 seconds)"
+}
