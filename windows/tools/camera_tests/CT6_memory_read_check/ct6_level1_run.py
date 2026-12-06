@@ -608,7 +608,8 @@ DESIGN_LIBS["dsqmenu_v7"] = {36: ("libJit_level36_dsqmenu_v7.so", "7963e1ac4afd7
 # another id, or none, is not the one this kit pins: its result is reported as a problem. big6_a7r5_v1 (kit 0.3): the A7R V's Big 6 Home
 # Screen step (a7r5_run.py G36/G37/G38).
 DESIGN_BUILD = {"big6_a7r5_v1": "85df5c95d7bd6633f4fa3a799930af76",
-                "battpct_a7r5_v1": "b488550eff49511b1d89a0bb167e0881"}
+                "battpct_a7r5_v1": "b488550eff49511b1d89a0bb167e0881",
+                "brightmag_a7r5_v1": "53cea62f3931b97173cc9544cfeeded2"}
 LEVEL = 1
 LIB = HERE / "helper" / LIBS[1][0]
 LIB_SHA256 = LIBS[1][1]

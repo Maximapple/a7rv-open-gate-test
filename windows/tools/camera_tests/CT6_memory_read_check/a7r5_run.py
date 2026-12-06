@@ -141,15 +141,24 @@ WRITE_STEPS = {
             "apply battpct_a7r5_v1 (non-InfoLITHIUM battery % display + #0x462 caution bypass in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "P38": ("libJit_a7r5_P38.so", "9816691426bec577be56e316a58f35d42565717db8eda0adde7e5391e0339a38",
             "put back battpct_a7r5_v1 (restores stock battery % suppression and #0x462 caution reads in appFw.so)"),
+    # Unlock Focus Magnifier during Bright Monitoring (brightmag_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
+    # Clears A7R V (model_idx=2) table entry 0x37273a0 (1 -> 0) in appFw.so PT_LOAD[0] (6 guards).
+    "F36": ("libJit_a7r5_F36.so", "0d55ff6645e088306de38739fd7e33461c924234779474b44b77879a6fd28857",
+            "check (read-only) brightmag_a7r5_v1: table entry 0x37273a0 + 6 guards in appFw.so; nothing is written"),
+    "F37": ("libJit_a7r5_F37.so", "646d8e3f316af151859a999f022f98a274d48bb07d4291a1743ed0041b08861e",
+            "apply brightmag_a7r5_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "F38": ("libJit_a7r5_F38.so", "7599e25ea668c950d5668ba17373208eb5690406e3ed038fa65b50c20e50446c",
+            "put back brightmag_a7r5_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x37273a0 in appFw.so)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76",
-                "P36": "b488550eff49511b1d89a0bb167e0881", "P37": "b488550eff49511b1d89a0bb167e0881", "P38": "b488550eff49511b1d89a0bb167e0881"}
+                "P36": "b488550eff49511b1d89a0bb167e0881", "P37": "b488550eff49511b1d89a0bb167e0881", "P38": "b488550eff49511b1d89a0bb167e0881",
+                "F36": "53cea62f3931b97173cc9544cfeeded2", "F37": "53cea62f3931b97173cc9544cfeeded2", "F38": "53cea62f3931b97173cc9544cfeeded2"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "P": "battpct_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36", "P36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "P": "battpct_a7r5_v1", "F": "brightmag_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "P36", "F36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
 # exception") is the function at 0x4a2238 of this firmware's cpapp-b.bin: read from the file only, no A7R V's crash record has been seen yet.
@@ -160,9 +169,10 @@ SAYS = what_it_says.camera(
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, P (battpct) as 3936-3938:
+# G (Big 6) runs as 1236/1237/1238, A/O (De-Squeeze) as 2936-2938 and 3136-3138, P (battpct) as 3936-3938, F (brightmag) as 4036-4038:
 # the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "P": 3900}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "A": 2900, "C": 3000, "O": 3100, "P": 3900, "F": 4000}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

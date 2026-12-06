@@ -52,6 +52,14 @@
    ],
    "default": false,
    "text": "With apply: add P37 (battpct_a7r5_v1), showing battery percentage and skipping repeated caution #0x462 for non-InfoLITHIUM batteries (16 sites in appFw.so). With putback: put back P38 first. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
+  },
+  {
+   "name": "Focus Magnifier during Bright Monitoring",
+   "args": [
+    "--bright-mag"
+   ],
+   "default": false,
+   "text": "With apply: add F37 (brightmag_a7r5_v1), unlocking Focus Magnifier during Bright Monitoring (0x37273a0 in appFw.so). With putback: put back F38 first. OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE."
   }
  ],
  "extra": [
@@ -64,7 +72,8 @@
   "--full-window",
   "--no-real-rows",
   "--dsq",
-  "--batt-pct"
+  "--batt-pct",
+  "--bright-mag"
  ],
  "modes": [
   {
@@ -311,6 +320,27 @@
     "battpct-check"
    ],
    "text": "Read-only (P36, battpct_a7r5_v1): report whether the 16 battpct sites and 8 guards in appFw.so hold stock or applied bytes."
+  },
+  {
+   "name": "Bright Monitoring Focus Magnifier (offline-emulated)",
+   "args": [
+    "brightmag"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Standalone RAM-only step F37 (brightmag_a7r5_v1): unlocks Focus Magnifier during Bright Monitoring by clearing 0x37273a0 in appFw.so (6 guards). Cold boot (battery out 10s) restores stock."
+  },
+  {
+   "name": "Put back Bright Monitoring Focus Magnifier",
+   "args": [
+    "brightmag-putback"
+   ],
+   "text": "Put back brightmag_a7r5_v1 (F38): restores stock Bright Monitoring focus-magnifier exclusion at 0x37273a0 in appFw.so."
+  },
+  {
+   "name": "Bright Monitoring Focus Magnifier check",
+   "args": [
+    "brightmag-check"
+   ],
+   "text": "Read-only (F36, brightmag_a7r5_v1): report whether 0x37273a0 and 6 guards in appFw.so hold stock or applied bytes."
   }
  ]
 }

@@ -128,17 +128,24 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Non-InfoLITHIUM battery % + caution bypass (battpct_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "battpct": ("P37",), "battpct-putback": ("P38",), "battpct-check": ("P36",)}
+         "battpct": ("P37",), "battpct-putback": ("P38",), "battpct-check": ("P36",),
+         # Focus Magnifier during Bright Monitoring (brightmag_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "brightmag": ("F37",), "brightmag-putback": ("F38",), "brightmag-check": ("F36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 BATTPCT = ("battpct", "battpct-putback", "battpct-check")
+BRIGHTMAG = ("brightmag", "brightmag-putback", "brightmag-check")
 BATTPCT_NOTES = [
     "Non-InfoLITHIUM battery percentage display + caution #0x462 bypass (16 sites + 8 guards in appFw.so; P37).",
     "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
 ]
-PB_ALONE = BIG6 + DSQ + BATTPCT                  # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "battpct-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "battpct")
+BRIGHTMAG_NOTES = [
+    "Focus Magnifier enabled during Bright Monitoring (A7R V model_idx=2 table entry 0x37273a0 + 6 guards in appFw.so; F37).",
+    "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. A cold boot (battery out for 10 seconds) restores stock.",
+]
+PB_ALONE = BIG6 + DSQ + BATTPCT + BRIGHTMAG      # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "battpct-check", "brightmag-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "battpct", "brightmag")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -420,6 +427,8 @@ def plan(a):
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
     if getattr(a, "batt_pct", False) and a.what in WHOLE:
         steps = steps + STEPS["battpct"] if a.what == "apply" else STEPS["battpct-putback"] + steps
+    if getattr(a, "bright_mag", False) and a.what in WHOLE:
+        steps = steps + STEPS["brightmag"] if a.what == "apply" else STEPS["brightmag-putback"] + steps
     return steps
 
 
@@ -534,6 +543,8 @@ def one_session_apply(what, plan, shown, applying):
         say("If it says the rear panel is not type 3: run the same launcher's no-screen form (--no-screen), and report the panel line.")
     elif what == "battpct-check":
         say("The battery % check (P36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+    elif what == "brightmag-check":
+        say("The Bright Monitoring check (F36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
     elif what in PB_CHECKS:
         say("The check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % plan[0])
     elif written == 0:
@@ -579,6 +590,9 @@ def main():
     ap.add_argument("--batt-pct", action="store_true", help="with apply: add third-party battery % display & caution bypass (P37, battpct_a7r5_v1); with putback: put it back first (P38)")
     ap.add_argument("--battpct-only", action="store_true", help="apply only the battery % step (P37; standalone or on top of an open-gate state)")
     ap.add_argument("--battpct-putback", action="store_true", help="put back only the battery % step (P38)")
+    ap.add_argument("--bright-mag", action="store_true", help="with apply: unlock Focus Magnifier during Bright Monitoring (F37, brightmag_a7r5_v1); with putback: put it back first (F38)")
+    ap.add_argument("--brightmag-only", action="store_true", help="apply only the Bright Monitoring Focus Magnifier step (F37; standalone or on top of an open-gate state)")
+    ap.add_argument("--brightmag-putback", action="store_true", help="put back only the Bright Monitoring Focus Magnifier step (F38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -601,12 +615,24 @@ def main():
             raise SystemExit("--%s runs the battery %% step alone: it does not go with %s (use --batt-pct with apply or putback). Nothing was sent."
                              % ("battpct-only" if a.battpct_only else "battpct-putback", a.what))
         a.what = alone
+    if a.brightmag_only and a.brightmag_putback:
+        raise SystemExit("--brightmag-only and --brightmag-putback do not go together. Nothing was sent.")
+    if a.brightmag_only or a.brightmag_putback:
+        if a.big6_only or a.big6_putback or a.battpct_only or a.battpct_putback:
+            raise SystemExit("--brightmag-only/--brightmag-putback cannot combine with another standalone flag. Nothing was sent.")
+        alone = "brightmag" if a.brightmag_only else "brightmag-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the Bright Monitoring step alone: it does not go with %s (use --bright-mag with apply or putback). Nothing was sent."
+                             % ("brightmag-only" if a.brightmag_only else "brightmag-putback", a.what))
+        a.what = alone
     if a.what is None:
         ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
     if a.batt_pct and a.what not in WHOLE + ("battpct", "battpct-putback"):
         raise SystemExit("--batt-pct goes with apply or putback (alone: battpct / battpct-putback). Nothing was sent.")
+    if a.bright_mag and a.what not in WHOLE + ("brightmag", "brightmag-putback"):
+        raise SystemExit("--bright-mag goes with apply or putback (alone: brightmag / brightmag-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -648,6 +674,9 @@ def main():
     if a.what == "battpct" or (a.batt_pct and a.what == "apply"):
         for line in BATTPCT_NOTES:
             say("     " + line)
+    if a.what == "brightmag" or (a.bright_mag and a.what == "apply"):
+        for line in BRIGHTMAG_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
     elif a.movie_check:
@@ -684,6 +713,8 @@ def main():
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
     elif a.what == "battpct-check":
         say("This only READS: P36 reports what the 16 battpct sites and 8 guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "brightmag-check":
+        say("This only READS: F36 reports what the Bright Monitoring site and 6 guards in appFw.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -843,6 +874,13 @@ def main():
     if a.what == "battpct-check":
         f = step_outcome()[1] or {}
         say("The battery %% sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "F37" in steps:
+        say("The Bright Monitoring Focus Magnifier step (F37, brightmag_a7r5_v1) is applied: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+    if "F38" in steps:
+        say("The Bright Monitoring Focus Magnifier step (F38, brightmag_a7r5_v1) is put back: stock exclusion at 0x37273a0 restored.")
+    if a.what == "brightmag-check":
+        f = step_outcome()[1] or {}
+        say("The Bright Monitoring Focus Magnifier site: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
