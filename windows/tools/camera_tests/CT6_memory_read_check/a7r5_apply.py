@@ -108,7 +108,15 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the diagnostics (README.md): the sensor window alone, the bottom band, the squeezed sensor step alone, the real-rows sensor step alone
          "test0": ("B5",), "putback-test0": ("B6",), "test5": ("T5",), "putback-test5": ("T6",), "test1": ("L5",), "test2": ("R5",),
          # the Big 6 Home Screen step (kit 0.3): --big6-only, --big6-putback, and its read-only check
-         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",)}
+         "big6": ("G37",), "big6-putback": ("G38",), "big6-check": ("G36",),
+         # 9-ratio De-Squeeze Display native menu (dsqmenu_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE; 100% volatile RAM-only)
+         "dsqmenu": ("D36", "D37"), "dsqmenu-putback": ("D38",), "dsqmenu-check": ("D36",)}
+DSQ_STATES = ("dsqmenu", "dsqmenu-putback", "dsqmenu-check")
+DSQ_NOTES = [
+    "9-ratio De-Squeeze Display native menu on leaf 1085 (rows 3273..3275 + borrowed Angle rows 1646..1641, movie & stills).",
+    "OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE. 100% volatile RAM-only; cold boot (battery out 10s) returns to stock.",
+    "Movie de-squeeze preview lines require S16 (open_gate_apply); stills lines work standalone.",
+]
 BIG6 = ("big6", "big6-putback", "big6-check")
 BIG6_STATUS = ("Built and emulated (30/30 on the A7R V's own firmware); NOT RUN ON AN A7R V yet. The same three bytes work on an A7 IV "
                "(confirmed in full). The A7R V's Home opener is the A7 IV's code byte for byte.")
@@ -407,11 +415,13 @@ def one_session_apply(what, plan, shown, applying):
         say("If it says the rear panel is not type 3: run the same launcher's no-screen form (--no-screen), and report the panel line.")
     elif what == "big6-check":
         say("The Big 6 check (G36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
+    elif what == "dsqmenu-check":
+        say("The De-Squeeze menu check (D36) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above.")
     elif written == 0:
-        say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying or what == "big6" else "put back"))
+        say("No step of this run was %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying or what in ("big6", "dsqmenu") else "put back"))
     else:
         say("Steps before it are %s, the rest are not. To be sure of the camera's state: cold boot it (battery out for 10 seconds)."
-            % ("applied" if applying or what == "big6" else "put back"))
+            % ("applied" if applying or what in ("big6", "dsqmenu") else "put back"))
         say("If the camera does not take a second library in one session, run this again after a cold boot with --replug.")
     ct6 = (rec.get("steps") or [{}])[-1].get("ct6") or {}
     if ct6.get("library_sent") and ct6.get("library_on_camera_after") is not False:
@@ -517,8 +527,17 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "dsqmenu-check":
+        say("This only READS: D36 reports what the dsqmenu_a7r5_v1 sites, guards, label slots, pointers and RB-trees in appFw.so hold now. Nothing is written.")
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what == "dsqmenu":
+        say("The De-Squeeze Display menu step (D36 check + D37 apply): checks appFw.so sites, guards, rows 3273..3275 / 1646..1641, pointers and")
+        say("  RB-trees before writing; refuses without writing unless every guard matches the firmware file.")
+        for line in DSQ_NOTES:
+            say("  " + line)
+    elif a.what == "dsqmenu-putback":
+        say("Puts back dsqmenu_a7r5_v1 (D38): removes the De-Squeeze Display menu hooks and restores appFw.so sites, pointers and RB-trees.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
             % ("G37" if a.what == "big6" else "G38"))
@@ -536,7 +555,7 @@ def main():
             say("  --real-rows: the first scaler makes a 4336x2560 picture. Try it only after the default (squeezed) apply has worked on your camera.")
         if a.rate30:
             say("  --rate30: the encoder steps cover 29.97p as well as 23.98p and 25p. Untested like everything else here.")
-    elif a.what not in BIG6:
+    elif a.what not in BIG6 and a.what not in DSQ_STATES:
         say("It has to follow an apply or a test of this kit (with the same --real-rows choice; the encoder and screen steps put back whatever was applied).")
     say("A cold boot (battery out for 10 seconds) returns the camera to stock. Whether the power switch alone does is not known on the A7R V:")
     say("so KEEP THE CAMERA SWITCHED ON from now until the script says it is finished.")
@@ -550,7 +569,7 @@ def main():
         say("Before you go on: a charged battery, and %s." % STILL)
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to %s: " % ("run the read-only check" if a.what == "big6-check" else "write to the camera's memory")).strip() != "YES":
+    if input("Type YES to %s: " % ("run the read-only check" if a.what in ("big6-check", "dsqmenu-check") else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, oplan, FIRMWARE, applying)
@@ -560,7 +579,10 @@ def main():
         say()
         say("=" * 78)
         say("Step %d of %d: %s, %s" % (n, len(steps), k, a7r5_run.WRITE_STEPS[k][2]))
-        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go", "--writes-memory", "--firmware-shown", FIRMWARE]
+        cmd = [sys.executable, "-I", "-B", str(RUNNER), k, "--go"]
+        if k not in a7r5_run.READ_ONLY_STEPS:
+            cmd.append("--writes-memory")
+        cmd += ["--firmware-shown", FIRMWARE]
         clear = last_result_sha()
         if clear:
             cmd += ["--clear-result", clear]
@@ -623,6 +645,13 @@ def main():
     if a.what == "big6-check":
         f = step_outcome()[1] or {}
         say("The Big 6 sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "D37" in steps:
+        say("The De-Squeeze Display menu step (D37, dsqmenu_a7r5_v1) is applied: OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE (volatile RAM only).")
+    if "D38" in steps:
+        say("The De-Squeeze Display menu step (D38, dsqmenu_a7r5_v1) is put back: appFw.so menu sites, pointers and RB-trees restored.")
+    if a.what == "dsqmenu-check":
+        f = step_outcome()[1] or {}
+        say("The De-Squeeze Display menu sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

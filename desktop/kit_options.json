@@ -208,6 +208,27 @@
     "big6-check"
    ],
    "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+  },
+  {
+   "name": "De-Squeeze Display menu check (dsqmenu)",
+   "args": [
+    "dsqmenu-check"
+   ],
+   "text": "Read-only check D36 for dsqmenu_a7r5_v1 (OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE): checks all appFw.so sites, guards, label slots, relocated pointers, RB-trees and 5520-byte code+rows block."
+  },
+  {
+   "name": "De-Squeeze Display menu apply (dsqmenu)",
+   "args": [
+    "dsqmenu"
+   ],
+   "text": "Apply dsqmenu_a7r5_v1 (D36 + D37; OFFLINE-EMULATED ONLY — NOT YET TESTED ON PHYSICAL HARDWARE): 9-ratio De-Squeeze Display native menu (leaf 1085 + borrowed Angle rows 1646..1641, movie & stills). 100% volatile RAM-only; movie preview lines require S16."
+  },
+  {
+   "name": "De-Squeeze Display menu putback (dsqmenu)",
+   "args": [
+    "dsqmenu-putback"
+   ],
+   "text": "Put back dsqmenu_a7r5_v1 (D38): restores appFw.so leaf 1085, option rows 3273..3275 / 1646..1641, relocated pointers, and GROUP_CONTAINER RB-trees."
   }
  ]
 }

@@ -103,15 +103,22 @@ WRITE_STEPS = {
             "apply the Big 6 Home Screen key big6_a7r5_v1 (Sony's HOME function on the movie custom keys: 3 key-type bytes of appFw.so)"),
     "G38": ("libJit_a7r5_G38.so", "a2d9445b5e87e22b94111fbc779f3f02c9a2349b50feb738f8fe7cbdfd03d036",
             "put back the Big 6 Home Screen key big6_a7r5_v1 (HOME leaves the movie custom-key lists)"),
+    "D36": ("libJit_a7r5_dsqmenu36.so", "1b766c6055f3730b34893d231fc84912f024ddc434751f20efd4487f31b92c4e",
+            "check (read-only) the De-Squeeze Display native menu dsqmenu_a7r5_v1 (OFFLINE-EMULATED ONLY): appFw.so sites, guards, labels, ptrs, RB-trees and block; nothing is written"),
+    "D37": ("libJit_a7r5_dsqmenu37.so", "99ae95745d1437b71c55c7a1316096b1a717cca600533ed7831f0685e74130e7",
+            "apply the De-Squeeze Display native menu dsqmenu_a7r5_v1 (leaf 1085 + borrowed Angle rows 1646..1641, 9 ratios, volatile RAM only)"),
+    "D38": ("libJit_a7r5_dsqmenu38.so", "eeb3c67eec3e9272fdc9b9be871f2252bd873f7aa014e578c5510c049124af72",
+            "put back the De-Squeeze Display native menu dsqmenu_a7r5_v1 (appFw.so leaf 1085, rows, ptrs and RB-trees)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
-DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
-READ_ONLY_STEPS = ("G36",)                      # in WRITE_STEPS for the pins and the session flow, but it writes nothing
+DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76",
+                "D36": "a1632c62cbc608f48688d06173088dc9", "D37": "a1632c62cbc608f48688d06173088dc9", "D38": "a1632c62cbc608f48688d06173088dc9"}
+READ_ONLY_STEPS = ("G36", "D36")                # in WRITE_STEPS for the pins and the session flow, but it writes nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238: the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
+# G (Big 6) runs as 1236/1237/1238; D (dsqmenu) runs as 4636/4637/4638 ("M" is taken by M19/M20)
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                   "G": 1200, "D": 4600}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -514,10 +521,12 @@ def run_helper(data):
     """What loading the uploaded bytes gives on a model A7R V: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
-            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of big6_a7r5_v1 in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"G36": "check (read-only)", "G37": "apply", "G38": "put back"}[WHICH], DESIGN_BUILD[WHICH])
+            dname, dlib = {"G": ("big6_a7r5_v1", "appFw.so"), "D": ("dsqmenu_a7r5_v1", "appFw.so")}[WHICH[0]]
+            verb = {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]]
+            head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in %s\nbuild %s\n" % (
+                WHICH[1:], WHICH[1:], verb, dname, dlib, DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
-                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH == "G37" else "put back"))
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH.endswith("37") else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
         text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
         return text.encode(), "canned"

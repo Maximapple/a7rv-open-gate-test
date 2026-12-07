@@ -45,5 +45,11 @@ done
 for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_a7r5_v1.h"' readcheck.c -o "$H/libJit_a7r5_G$L.so"
 done
+# D = De-Squeeze Display native menu step (dsqmenu_a7r5_v1): leaf 1085 + borrowed Angle rows in appFw.so (LEVELS D:4600 -> 4636..4638).
+DSQ_BUILD="$(sha256sum "$H/../helper/expected_pb_dsqmenu_a7r5_v1.h" | cut -c1-32)"
+for L in 36 37 38; do
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_a7r5_v1.h"' -DPB_BUILD="\"$DSQ_BUILD\"" readcheck.c -o "$H/libJit_a7r5_dsqmenu$L.so"
+done
 cd "$H"
 for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done
+for L in 36 37 38; do echo "$(sha256sum libJit_a7r5_dsqmenu$L.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_dsqmenu$L.so) D$L"; done
