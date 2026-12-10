@@ -103,6 +103,10 @@ def encode_thumb2_branch(pc_addr: int, target: int, link: bool) -> bytes:
     return struct.pack("<HH", hw1, hw2)
 
 
+def encode_thumb2_b_w(pc_addr: int, target: int) -> bytes:
+    return encode_thumb2_branch(pc_addr, target, link=False)
+
+
 def encode_thumb2_bl(pc_addr: int, target: int) -> bytes:
     return encode_thumb2_branch(pc_addr, target, link=True)
 
@@ -182,11 +186,6 @@ def build_hdmi32_a7r5_v1(img: bytes, zig_cc):
 .fpu vfpv3-d16
 .text
 
-.global fit_32_ch17
-.thumb_func
-fit_32_ch17:
-    mov r1, r6
-
 .global fit_32
 .thumb_func
 fit_32:
@@ -212,9 +211,21 @@ rect_32:
     str r0, [r7, #8]
 2:
     bx lr
+
+.global fit_32_ch17_tramp
+.thumb_func
+fit_32_ch17_tramp:
+    mov r1, r6
+    bl fit_32
+    b.w ret_ch17_next
 .balign 4
 """
-    cave_h32, syms_h32 = assemble_thumb2(zig_cc, asm_h32, cave_addr, {"fn_fit_mode": 0x001F0E54 | 1})
+    cave_h32, syms_h32 = assemble_thumb2(
+        zig_cc,
+        asm_h32,
+        cave_addr,
+        {"fn_fit_mode": 0x001F0E54 | 1, "ret_ch17_next": 0x006A0B0A | 1},
+    )
     assert len(cave_h32) % 4 == 0
     assert cave_addr + len(cave_h32) <= H32_CAVE_WINDOW[1], f"h32 cave overflow: {len(cave_h32)}"
     assert rd(H32_PRE_GUARD, 16 + len(cave_h32) + 16) == b"\x00" * (16 + len(cave_h32) + 16), "h32 cave not dead zeros"
@@ -225,10 +236,11 @@ rect_32:
     new_call_vdf = encode_thumb2_bl(0x1F1380, syms_h32["fit_32"] & ~1)
     assert struct.unpack("<H", new_call_vdf[:2])[0] != 0xF7FF
 
-    stock_call_ch17 = rd(0x6A0B04, 8)
-    assert_disasm_full(stock_call_ch17, 0x6A0B04, ["mov r1, r6", "bl #0x1f0e54", "add r1, sp, #0x20"])
-    new_call_ch17 = encode_thumb2_bl(0x6A0B04, syms_h32["fit_32_ch17"] & ~1) + b"\x00\xbf" + stock_call_ch17[6:8]
-    assert_disasm_full(new_call_ch17, 0x6A0B04, [f"bl #{syms_h32['fit_32_ch17'] & ~1:#x}", "nop", "add r1, sp, #0x20"])
+    # Atomic 4B b.w at 0x6a0b04 leaves 0x6a0b08 (second half of stock bl + add r1,sp,#0x20) untouched!
+    assert_disasm_full(rd(0x6A0B04, 8), 0x6A0B04, ["mov r1, r6", "bl #0x1f0e54", "add r1, sp, #0x20"])
+    stock_call_ch17 = rd(0x6A0B04, 4)
+    new_call_ch17 = encode_thumb2_b_w(0x6A0B04, syms_h32["fit_32_ch17_tramp"] & ~1)
+    assert_disasm_full(new_call_ch17, 0x6A0B04, [f"b.w #{syms_h32['fit_32_ch17_tramp'] & ~1:#x}"])
 
     stock_call_out = rd(0x6A2120, 4)
     assert_disasm_full(stock_call_out, 0x6A2120, ["bl #0x1f0e54"])
@@ -249,7 +261,7 @@ rect_32:
     ]
     for base, stock_b, new_b, label in (
         (0x1F1380, stock_call_vdf, new_call_vdf, "VDF HDMI OSD: bl fit_fn -> fit_32"),
-        (0x6A0B04, stock_call_ch17, new_call_ch17, "chunk 0x17: mov r1,r6 + bl fit_fn -> fit_32_ch17"),
+        (0x6A0B04, stock_call_ch17, new_call_ch17, "chunk 0x17: b.w fit_32_ch17_tramp (atomic 4B, 0x6a0b08 untouched)"),
         (0x6A2120, stock_call_out, new_call_out, "output framing: bl fit_fn -> fit_32"),
         (0x1F1080, stock_rect32, new_rect32, "calc_rect 0x1f107c: hook rect_32 for 3:2 pillarbox on 16:9 HDMI"),
     ):
@@ -538,12 +550,19 @@ def write_expected_header(design: dict, out_path: Path):
         "",
         "static const struct ram_word ram_words[] = {",
     ]
+    first_val, seen_tail = {}, {}
     for s in sites:
         a = int(s["ram_address"], 16)
         old_b = bytes.fromhex(s["old"])
         new_b = bytes.fromhex(s["new"])
-        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4
+        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4 and old_b != new_b
+        if a in seen_tail:
+            assert old_b == seen_tail[a], f"broken chain at {a:#x}: expected old={seen_tail[a].hex()}, got {old_b.hex()}"
+        else:
+            first_val[a] = old_b
+        seen_tail[a] = new_b
         lines.append(f"    {{ 0x{a:08x}U, {{ {hx(old_b)} }}, {{ {hx(new_b)} }} }}, /* {s['note']} */")
+    assert all(first_val[a] != seen_tail[a] for a in first_val), "chained writes cancel out"
     lines += ["};", "", "static const struct ram_guard ram_guards[] = {"]
     for g in guards:
         a = int(g["ram_address"], 16)

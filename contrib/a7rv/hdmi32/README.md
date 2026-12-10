@@ -5,7 +5,7 @@
 ## What this ports
 
 1. **`hdmi32_a7r5_v1`** (`h43` check / `h44` apply / `h45` putback, `libJit_a7r5_hdmi43..45.so`):
-   - Hooks the three `fit_fn` (`0x1f0e54`) callers (`0x1f1380` VDF HDMI OSD, `0x6a0b04` `chunk 0x17`, `0x6a2120` output framing) and `calc_rect` (`0x1f1080`) in coprocessor `.text` tail cave (`0x00bef200`, `XN=0`).
+   - Hooks the three `fit_fn` (`0x1f0e54`) callers (`0x1f1380` VDF HDMI OSD, `0x6a0b04` atomic 4B `b.w` `chunk 0x17` leaving `0x6a0b08` untouched with zero torn `bl`, `0x6a2120` output framing) and `calc_rect` (`0x1f1080`) in coprocessor `.text` tail cave (`0x00bef200`, `XN=0`).
    - Leaves `lcdfill_a7r5_v1` (`S16`/`S17`, `0x1f0ea8` + `0xe89794`/`0xe8980c`/`0xe89884`) and its guards (`0x1f0e54..0x1f0ee8`) completely untouched.
    - Enforces clean 3:2 pillarboxed output on 16:9 HDMI (`1620x1080` at 1080p, `3240x2160` at 2160p).
    - **No native de-squeeze on A7R V `4.00`**: `cpapp-b.bin` `4.00` does not implement `hdmi_desqueeze_ratio` or the 2.0x 4:3 centre crop (stock firmware ships with `de_squeeze_ratio == 0`), so no de-squeeze ratio hook is needed or present.
