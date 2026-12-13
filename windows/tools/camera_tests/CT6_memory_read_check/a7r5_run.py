@@ -129,19 +129,45 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # Erlla Method 13 popup suppression (contrib/a7rv/suppress_popups; 100% volatile RAM-only appFw.so patches; OFFLINE-EMULATED ONLY):
+    "HS36": ("libJit_a7r5_HS36.so", "d6541940d4d3db576ff13b09f6ca5a8c30d2d4884ea2d22d6810e0877690f10d",
+             "check (read-only) hs10bit_a7rv_v1: 18 guards and 31 sites (2 callers + 11 getters + 18 .rodata rows, 0x45c -> 0x4cf) in appFw.so"),
+    "HS37": ("libJit_a7r5_HS37.so", "b29dd7f5f255929207e3ce274c2af4a89cafce9078fc7e254781a63419b86088",
+             "apply hs10bit_a7rv_v1 (suppress XAVC HS 4:2:2 10bit caution 0x45c -> 0x4cf in appFw.so; immediate in RAM; OFFLINE-EMULATED ONLY)"),
+    "HS38": ("libJit_a7r5_HS38.so", "b62bf729d1cb8522d23dacaca876557faaef35d077c4be56994318bec87afd4c",
+             "put back hs10bit_a7rv_v1 (restore 31 sites to stock 0x45c / branches in appFw.so)"),
+    "NP36": ("libJit_a7r5_NP36.so", "fd9c67192ea6ba97dd3614d1069b422d581cd76ba875da9be7574537eb457a0f",
+             "check (read-only) ntscpal_a7rv_v1: 5 guards and 2 sites (0x20c9974, 0x20c9e80) in appFw.so"),
+    "NP37": ("libJit_a7r5_NP37.so", "0852376928cf8e270ae3f4a91a20618683555df86f715bae9823a0c0eb00136f",
+             "apply ntscpal_a7rv_v1 (skip NTSC/PAL cautions 0x379/0x381 in appFw.so; warm standby/resume cycles only; OFFLINE-EMULATED ONLY)"),
+    "NP38": ("libJit_a7r5_NP38.so", "8fbb6a4d87fc88adc31d1d42e05a5acfa48869c8daecc622c16cde32834acf83",
+             "put back ntscpal_a7rv_v1 (restore 2 cbz w21 branches in appFw.so)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"HS%d" % n: "c6b88a1ab427cd6087536b82785c9d5e" for n in (36, 37, 38)})
+DESIGN_BUILD.update({"NP%d" % n: "94d2a710e3cc0bde9099b5e59ad29e91" for n in (36, 37, 38)})
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "HS": "hs10bit_a7rv_v1", "NP": "ntscpal_a7rv_v1"}    # the level 36/37/38 designs (by step letter)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "HS36", "NP36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
+def step_prefix(step):
+    for pfx in ("HS", "NP"):
+        if step.startswith(pfx):
+            return pfx
+    return step[0]
+
+
+def step_level(step):
+    return int(step[len(step_prefix(step)):])
+
+
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "HS": 1300, "NP": 1400, "A": 2900, "C": 3000, "O": 3100}[step_prefix(k)] + step_level(k) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -159,16 +185,17 @@ def write_result(data):
     problems = [ln for ln in lines if ln.startswith("!!")]
     variant = pick("the stored records are the ")
     verdict = pick("== level 36 verdict: ")
+    verdict_val = verdict.split(": ", 1)[1].split(":", 1)[0].strip() if verdict and ": " in verdict else None
     if WHICH in READ_ONLY_STEPS:                    # level 36: its verdict line is the outcome (READY: stock; APPLIED: the design's bytes)
-        outcome = verdict.split(": ")[1] if verdict else "UNKNOWN"
+        outcome = verdict_val if verdict_val else "UNKNOWN"
     want_build = DESIGN_BUILD.get(WHICH)
     if want_build:                                   # a level 36/37/38 library prints its design's build id after its first lines
         got = next((ln[6:] for ln in lines if ln.startswith("build ") and len(ln) == 38), None)
         if got != want_build:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
-    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    good = ("READY", "APPLIED", "PARTLY APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -543,13 +570,14 @@ CANNED_CHECK = ("a7r5read a7r5read_v1 %s for ILCE-7RM5 4.00; read-only\n== file 
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A7R V: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
+        lvl = step_level(WHICH)
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
             head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
+                lvl, lvl, {36: "check (read-only)", 37: "apply", 38: "put back"}[lvl], DESIGN_NAME[step_prefix(WHICH)], DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
-                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl == 37 else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a7r5

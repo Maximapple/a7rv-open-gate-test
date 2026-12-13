@@ -189,6 +189,14 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 `windows/tools/modding/a7r5/dsqmenu/` (README there) and `windows/tools/modding/a7r5/gen_vwin_a7r5.py`; offline tests in `tests/`
 (`test_dsqmenu_a7rv.py`, `test_vwin_a7rv.py`; they run the real libraries in Unicorn when the firmware files are given).
 
+## Suppress popups (Erlla Method 13, optional, OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+
+100% volatile RAM-only `appFw.so` patches (zero flash, NAND, `Backup.bin`, or `sdboot-loader` writes; a cold boot clears them):
+
+- **`hs10bit_a7rv_v1`** (`--suppress-hs10bit`, standalone `--suppress-hs10bit-only` / `--suppress-hs10bit-putback` / `--suppress-hs10bit-check`, steps `HS36/HS37/HS38`, 31 sites: 2 callers + 11 getters + 18 `.rodata` rows, caution `0x45c -> 0x4cf`): suppresses the XAVC HS 4:2:2 10bit playback caution. **Takes effect immediately in RAM.**
+- **`ntscpal_a7rv_v1`** (`--suppress-ntsc-pal`, standalone `--suppress-ntsc-pal-only` / `--suppress-ntsc-pal-putback` / `--suppress-ntsc-pal-check`, steps `NP36/NP37/NP38`, 2 sites `0x020c9974` and `0x020c9e80`, cautions `0x379`/`0x381`): skips the NTSC/PAL boot caution modal checks in `rep_boot_controller::init`. **Applies to warm standby/resume cycles only (not cold boot).**
+- Combined flags/launchers (`--suppress-popups`, `--suppress-popups-only`, `--suppress-popups-putback`, `--suppress-popups-check`, `--popup-mode both|hs10bit|ntsc-pal`, and `suppress_popups_{check,apply,putback}` under `macos/`, `windows/`, `linux/`). See [contrib/a7rv/suppress_popups/README.md](contrib/a7rv/suppress_popups/README.md).
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:

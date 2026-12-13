@@ -119,12 +119,39 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Erlla Method 13 popup suppression (hs10bit_a7rv_v1 + ntscpal_a7rv_v1; OFFLINE-EMULATED ONLY)
+         "suppress-popups": ("HS37", "NP37"), "suppress-popups-putback": ("NP38", "HS38"), "suppress-popups-check": ("HS36", "NP36"),
+         "suppress-hs10bit": ("HS37",), "suppress-hs10bit-putback": ("HS38",), "suppress-hs10bit-check": ("HS36",),
+         "suppress-ntsc-pal": ("NP37",), "suppress-ntsc-pal-putback": ("NP38",), "suppress-ntsc-pal-check": ("NP36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+POPUP_FORMS = (
+    "suppress-popups", "suppress-popups-putback", "suppress-popups-check",
+    "suppress-hs10bit", "suppress-hs10bit-putback", "suppress-hs10bit-check",
+    "suppress-ntsc-pal", "suppress-ntsc-pal-putback", "suppress-ntsc-pal-check",
+)
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_FLAG_MAP = {
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+}
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_a7rv_v1, 31 sites: 2 callers + 11 getters + 18 .rodata rows, 0x45c -> 0x4cf): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_a7rv_v1, 2 sites, 0x379/0x381): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
+PB_ALONE = BIG6 + DSQ + POPUP_FORMS                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check") + POPUP_CHECK_FORMS
+PB_APPLY = ("big6", "dsq", "dsq-og", "suppress-popups", "suppress-hs10bit", "suppress-ntsc-pal")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -306,6 +333,9 @@ def step_outcome():
 def plan(a):
     """The steps of one run, in order."""
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and getattr(a, "popup_mode", "both") != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
     if a.rate30:
         steps = tuple({"L19": "M19", "I19": "J19"}.get(k, k) for k in steps)
     if a.no_meta:
@@ -329,6 +359,15 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "suppress_popups", False) or getattr(a, "suppress_hs10bit", False) or getattr(a, "suppress_ntsc_pal", False):
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        pmode = getattr(a, "popup_mode", "both")
+        want_hs = getattr(a, "suppress_hs10bit", False) or (getattr(a, "suppress_popups", False) and pmode in ("both", "hs10bit"))
+        want_np = getattr(a, "suppress_ntsc_pal", False) or (getattr(a, "suppress_popups", False) and pmode in ("both", "ntsc-pal"))
+        pop_apply = tuple((["HS37"] if want_hs else []) + (["NP37"] if want_np else []))
+        pop_putback = tuple((["NP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        steps = (pop_putback + steps) if (a.what in ("putback", "screen-putback")) else (steps + pop_apply)
     return steps
 
 
@@ -441,6 +480,8 @@ def one_session_apply(what, plan, shown, applying):
         say("If it says NOT READY: start from a cold boot (battery out for 10 seconds) in %s, and run this again." % STILL)
         say("(If a state or test of this kit is applied in this power-on, the check says NOT READY: put it back, or pull the battery, first.)")
         say("If it says the rear panel is not type 3: run the same launcher's no-screen form (--no-screen), and report the panel line.")
+    elif what in POPUP_CHECK_FORMS:
+        say("The popup check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % ", ".join(plan))
     elif what in PB_CHECKS:
         say("The check (%s) did not say READY or APPLIED, or did not finish. It only reads: nothing was written. Its lines are above." % plan[0])
     elif written == 0:
@@ -458,6 +499,13 @@ def one_session_apply(what, plan, shown, applying):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", nargs="?", choices=sorted(STEPS), help="what to run (--big6-only / --big6-putback stand for big6 / big6-putback)")
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -481,7 +529,13 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
-    a = ap.parse_args()
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_a7rv_v1 + ntscpal_a7rv_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x45c -> 0x4cf suppression (hs10bit_a7rv_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x379/0x381 suppression (ntscpal_a7rv_v1, NP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
+    a = ap.parse_args(raw_argv)
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
@@ -567,6 +621,8 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what in POPUP_CHECK_FORMS:
+        say("This only READS: %s checks sites and guards in appFw.so. Nothing is written." % ", ".join(steps))
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -583,6 +639,9 @@ def main():
         say("  library checks its own guards and every site and refuses, writing nothing, unless each holds the firmware file's bytes (or, to")
         say("  put back, the design's). " + DSQ_STATUS)
         say("  Never switch between dsq and dsq-og in one power-on: put one back, or cold boot, before the other.")
+    if any(k in steps for k in ("HS37", "HS38", "NP37", "NP38")):
+        for line in POPUP_NOTES:
+            say("  " + line)
     if applying:
         own = tuple(k for k in steps if k not in ("check", "G37", "G38"))
         untested = [k for k in steps if k != "check" and k not in RAN_ON_BODY]
