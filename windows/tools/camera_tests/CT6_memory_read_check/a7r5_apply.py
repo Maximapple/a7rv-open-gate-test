@@ -123,14 +123,18 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # Wave 5 Part A (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
          # FX2 AWB Priority tuning (awb_fx2_a7r5_v1: White +97, Ambience -1) and Erlla Method 05 lens AF bypass (lens_af_bypass_a7r5_v1)
          "awb": ("AW16",), "awb-putback": ("AW17",),
-         "lens-af": ("LA16",), "lens-af-putback": ("LA17",)}
+         "lens-af": ("LA16",), "lens-af-putback": ("LA17",),
+         # Wave 5 Part B (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+         # Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_a7r5_v1, v2 async)
+         "nrmenu": ("NR37",), "nrmenu-putback": ("NR38",), "nrmenu-check": ("NR36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 AWB = ("awb", "awb-putback")
 LENSAF = ("lens-af", "lens-af-putback")
-PB_ALONE = BIG6 + DSQ + AWB + LENSAF             # guarded standalone steps: no open-gate read-only check first (each library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "awb", "lens-af")
+NRMENU = ("nrmenu", "nrmenu-putback", "nrmenu-check")
+PB_ALONE = BIG6 + DSQ + AWB + LENSAF + NRMENU     # guarded standalone steps: no open-gate read-only check first (each library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "nrmenu-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "awb", "lens-af", "nrmenu")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -341,6 +345,8 @@ def plan(a):
         steps = steps + STEPS["awb"] if a.what == "apply" else STEPS["awb-putback"] + steps
     if getattr(a, "lens_af_bypass", False) and a.what in WHOLE:
         steps = steps + STEPS["lens-af"] if a.what == "apply" else STEPS["lens-af-putback"] + steps
+    if getattr(a, "nr_menu", False) and a.what in WHOLE:
+        steps = steps + STEPS["nrmenu"] if a.what == "apply" else STEPS["nrmenu-putback"] + steps
     return steps
 
 
@@ -500,6 +506,10 @@ def main():
     ap.add_argument("--lens-af-bypass-only", action="store_true", help="apply only the lens AF bypass step (LA16; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--lens-af-bypass-putback", action="store_true", help="put back only the lens AF bypass step (LA17; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--si-hevc", action="store_true", help="with apply/putback: record XAVC S-I 4K as HEVC all-intra (OH19/OH20, ogfilesih2560_a7r5_v1, 23.98p and 25p; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--nr-menu", action="store_true", help="with apply/putback: Video NR native menu + Custom Key + 2560p PB (NR37/NR38, nrmenu_a7r5_v1, v2 async; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--nr-menu-only", action="store_true", help="apply only the Video NR menu step (NR37; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--nr-menu-putback", action="store_true", help="put back only the Video NR menu step (NR38; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--nr-menu-check", action="store_true", help="read-only check of the Video NR menu step (NR36; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -510,6 +520,8 @@ def main():
         raise SystemExit("--awb-only and --awb-putback do not go together. Nothing was sent.")
     if a.lens_af_bypass_only and a.lens_af_bypass_putback:
         raise SystemExit("--lens-af-bypass-only and --lens-af-bypass-putback do not go together. Nothing was sent.")
+    if sum(bool(x) for x in (a.nr_menu_only, a.nr_menu_putback, a.nr_menu_check)) > 1:
+        raise SystemExit("Pick at most one of --nr-menu-only / --nr-menu-putback / --nr-menu-check. Nothing was sent.")
     standalone_picks = []
     if a.big6_only or a.big6_putback:
         standalone_picks.append(("big6" if a.big6_only else "big6-putback", "--big6-only" if a.big6_only else "--big6-putback", "--big6"))
@@ -518,6 +530,10 @@ def main():
     if a.lens_af_bypass_only or a.lens_af_bypass_putback:
         standalone_picks.append(("lens-af" if a.lens_af_bypass_only else "lens-af-putback",
                                  "--lens-af-bypass-only" if a.lens_af_bypass_only else "--lens-af-bypass-putback", "--lens-af-bypass"))
+    if a.nr_menu_only or a.nr_menu_putback or a.nr_menu_check:
+        nm = "nrmenu" if a.nr_menu_only else "nrmenu-putback" if a.nr_menu_putback else "nrmenu-check"
+        fl = "--nr-menu-only" if a.nr_menu_only else "--nr-menu-putback" if a.nr_menu_putback else "--nr-menu-check"
+        standalone_picks.append((nm, fl, "--nr-menu"))
     if len(standalone_picks) > 1:
         raise SystemExit("Pick at most one standalone flag (%s). Nothing was sent." % ", ".join(x[1] for x in standalone_picks))
     if standalone_picks:
@@ -527,13 +543,15 @@ def main():
                              % (flag_used, a.what, ride_flag))
         a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --awb-only / --lens-af-bypass-only" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --awb-only / --lens-af-bypass-only / --nr-menu-only" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
     if a.awb and a.what not in WHOLE + ("awb", "awb-putback"):
         raise SystemExit("--awb goes with apply or putback (standalone: --awb-only or --awb-putback). Nothing was sent.")
     if a.lens_af_bypass and a.what not in WHOLE + ("lens-af", "lens-af-putback"):
         raise SystemExit("--lens-af-bypass goes with apply or putback (standalone: --lens-af-bypass-only or --lens-af-bypass-putback). Nothing was sent.")
+    if a.nr_menu and a.what not in WHOLE + ("nrmenu", "nrmenu-putback"):
+        raise SystemExit("--nr-menu goes with apply or putback (standalone: --nr-menu-only or --nr-menu-putback). Nothing was sent.")
     if a.si_hevc and a.what not in WHOLE:
         raise SystemExit("--si-hevc goes with apply or putback. Nothing was sent.")
     if a.si_hevc and a.no_si:
@@ -610,6 +628,8 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "nrmenu-check":
+        say("This only READS: NR36 reports what the Video NR nrmenu_a7r5_v1 sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written (OFFLINE-EMULATED ONLY — not yet tested on physical hardware).")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -757,6 +777,15 @@ def main():
     if a.what in ("dsq-check", "dsq-og-check"):
         f = step_outcome()[1] or {}
         say("The De-Squeeze sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "NR37" in steps:
+        say("The Video NR step (NR37, nrmenu_a7r5_v1, OFFLINE-EMULATED ONLY — not yet tested on physical hardware):")
+        say("  MENU > Setup > Custom Key (stills or movie) > Video NR: choose Stock NR, NR Off, NR+LIM Off, 3DNR Off, or Spatial Off.")
+        say("  Volatile RAM only; also enables 2560p in-camera playback classifiers. To put back: nrmenu-putback (NR38) or cold boot.")
+    if "NR38" in steps:
+        say("The Video NR step (NR38) is put back: Custom Key Video NR and 2560p playback classifiers restored to stock (OFFLINE-EMULATED ONLY).")
+    if a.what == "nrmenu-check":
+        f = step_outcome()[1] or {}
+        say("The Video NR sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

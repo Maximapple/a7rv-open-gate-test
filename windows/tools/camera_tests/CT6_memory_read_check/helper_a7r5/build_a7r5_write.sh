@@ -57,6 +57,8 @@ done
 for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3.h"' readcheck.c -o "$H/libJit_a7r5_A$L.so"
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3og.h"' readcheck.c -o "$H/libJit_a7r5_O$L.so"
+  # NR = Wave 5 Part B (OFFLINE-EMULATED ONLY): Video NR menu + Custom Key + 2560p PB (nrmenu_a7r5_v1)
+  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_nrmenu_a7r5_v1.h"' readcheck.c -o "$H/libJit_a7r5_NR$L.so"
 done
 cd "$H"
-for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 AW16 AW17 LA16 LA17 L19 L20 N19 I19 I20 M19 M20 J19 J20 OH19 OH20 G36 G37 G38 A36 A37 A38 O36 O37 O38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done
+for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 AW16 AW17 LA16 LA17 L19 L20 N19 I19 I20 M19 M20 J19 J20 OH19 OH20 G36 G37 G38 A36 A37 A38 O36 O37 O38 NR36 NR37 NR38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done

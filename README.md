@@ -198,6 +198,10 @@ All Wave 5 Part A steps below are **OFFLINE-EMULATED ONLY — not yet tested on 
 - **XAVC S-I 4K recorded as HEVC all-intra (`OH19`/`OH20`, `ogfilesih2560_a7r5_v1`):** records XAVC S-I 4K (23.98p and 25p, `M=1, N=1, Nd=1`) as HEVC (`hvc1`, 4:2:2 10-bit) at `3840x2560` on top of `L19` (`ogfile2560_hs_s_a7r5_v2`) or `M19` (`_v3`), using `--si-hevc` with `apply`/`putback` in place of AVC S-I (`I19`/`J20`). Patches `libmpr.so` (`g_videoParamComb` row 9 `0x2d1730` and MP4 track config jump entry `0x2d9988`) and `av-cam.bin` (descriptors 113/114/116/117 and dormant profiles `100901`/`101000`). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 - **`pal25_hevc_422` intentionally omitted (no duplicate):** PAL 25p XAVC S 4K 4:2:2 10-bit -> HEVC (`appFw.so` `0x358a880` / `0x3584d50` VPC `2 -> 7`) is already covered by hardware-tested `a7rv#9` (`hevc25p_a7r5_v1`, `H36..H38`), so `pal25_hevc_422` is intentionally omitted here to avoid duplicate/conflicting patches.
 
+## Wave 5 Part B additions (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+
+- **Video NR native menu + Custom Key + 2560p playback classifier (`NR36`/`NR37`/`NR38`, `nrmenu_a7r5_v1`, v2 async):** ports the v2 async/cache-safe Video NR Custom Key menu (`nr_cond` -> `1` at `0x585d4c0`, zero DMM/DMA/`/dev/mem` in UI getters `nr_avail`/`nr_get`, null-guarded `sysmode()`, 5 states `Stock NR` / `NR Off` / `NR+LIM Off` / `3DNR Off` / `Spatial Off` on `cpapp-b.bin` line `0x01f39f00` words `0` & `2` with adjacent words `1` & `3` guarded `== 0`, Custom Key Tab 0 Shooting group free slot 13 `0x3eff520`, and `2560p` playback classifiers `0x2493c24..0x2493c30` & `0x2dbf978`/`0x2dbf980`). Launchers: `nr_menu_check`, `nr_menu_apply`, `nr_menu_putback` (`nrmenu-check`, `--nr-menu-only`, `--nr-menu-putback`, or `--nr-menu` with `apply`/`putback`). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:

@@ -1,0 +1,498 @@
+{
+ "schema_version": 1,
+ "design": "nrmenu_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "title": "RAM-only Video NR native menu + Custom Key + 2560p playback classifier (v2 async, volatile RAM)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+  "libObj.so": "0d0be8f1e48b3c74330f9afab698ac352b3c2a922f7231ffc836591529a9fdf9",
+  "cpapp-b.bin": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8"
+ },
+ "custom_key": {
+  "tab": 0,
+  "group_index": 1,
+  "group_id": "0x34",
+  "slot": 13,
+  "data_index": "0x43f",
+  "col_index": 16,
+  "disjoint_from": [
+   "big6_a7r5_v1 (slot 7 @ 0x3efee78)",
+   "dsqmenu_v7_a7r5_v3 (0x3f0a6e8)"
+  ]
+ },
+ "coprocessor_lines": {
+  "nrv_line": "0x1f39f00",
+  "nrv_word_index": 2,
+  "nrv_ram_address": "0x1f39f08",
+  "nrs_line": "0x1f39f00",
+  "nrs_word_index": 0,
+  "nrs_ram_address": "0x1f39f00",
+  "guarded_adjacent_words": [
+   1,
+   3
+  ],
+  "states": [
+   {
+    "alias": "0xcce",
+    "label": "Stock NR",
+    "nrv": "0x00000000",
+    "nrs": "0x00000000"
+   },
+   {
+    "alias": "0xccf",
+    "label": "NR Off",
+    "nrv": "0x00010000",
+    "nrs": "0x00000100"
+   },
+   {
+    "alias": "0xcd0",
+    "label": "NR+LIM Off",
+    "nrv": "0x00010000",
+    "nrs": "0x01000100"
+   },
+   {
+    "alias": "0xcd1",
+    "label": "3DNR Off",
+    "nrv": "0x00010000",
+    "nrs": "0x00000000"
+   },
+   {
+    "alias": "0xcd2",
+    "label": "Spatial Off",
+    "nrv": "0x00000000",
+    "nrs": "0x00000100"
+   }
+  ]
+ },
+ "s0_guards": [
+  {
+   "file_off": "0x0",
+   "va": "0x0",
+   "length": 16,
+   "bytes": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "file_off": "0x3efe69c",
+   "va": "0x3efe69c",
+   "length": 16,
+   "bytes": "07000000546400020900000034000000",
+   "note": "Custom Key Tab 0 header & group 0x34 pre-guard"
+  },
+  {
+   "file_off": "0x3efe6b4",
+   "va": "0x3efe6b4",
+   "length": 8,
+   "bytes": "8305000001010000",
+   "note": "Custom Key Tab 0 group 0x34 slot 0 data_idx 0x583"
+  },
+  {
+   "file_off": "0x3f83fb4",
+   "va": "0x3f83fb4",
+   "length": 8,
+   "bytes": "0000000017080000",
+   "note": "row 0 (0xcce) val 0 & setting 0x817 guard"
+  },
+  {
+   "file_off": "0x3f84034",
+   "va": "0x3f84034",
+   "length": 8,
+   "bytes": "0100000017080000",
+   "note": "row 1 (0xccf) val 1 & setting 0x817 guard"
+  },
+  {
+   "file_off": "0x3f840b4",
+   "va": "0x3f840b4",
+   "length": 8,
+   "bytes": "0200000017080000",
+   "note": "row 2 (0xcd0) val 2 & setting 0x817 guard"
+  },
+  {
+   "file_off": "0x3f84134",
+   "va": "0x3f84134",
+   "length": 8,
+   "bytes": "0300000017080000",
+   "note": "row 3 (0xcd1) val 3 & setting 0x817 guard"
+  },
+  {
+   "file_off": "0x3f841b4",
+   "va": "0x3f841b4",
+   "length": 8,
+   "bytes": "0400000017080000",
+   "note": "row 4 (0xcd2) val 4 & setting 0x817 guard"
+  },
+  {
+   "file_off": "0x2493c14",
+   "va": "0x2493c14",
+   "length": 16,
+   "bytes": "00e001511fdc1f71e0879f1ac0035fd6",
+   "note": "2560p fn1 pre-guard (is_fhd)"
+  },
+  {
+   "file_off": "0x2493c34",
+   "va": "0x2493c34",
+   "length": 16,
+   "bytes": "e10982521f00016be0879f1ac0035fd6",
+   "note": "2560p fn1 post-guard (is_6k)"
+  },
+  {
+   "file_off": "0x2dbf968",
+   "va": "0x2dbf968",
+   "length": 16,
+   "bytes": "e3df81522080437a2000805209010054",
+   "note": "2560p fn2 pre-guard"
+  },
+  {
+   "file_off": "0x2dbf97c",
+   "va": "0x2dbf97c",
+   "length": 4,
+   "bytes": "00e08152",
+   "note": "2560p fn2 middle-guard (mov w0, #0xf00)"
+  },
+  {
+   "file_off": "0x2dbf984",
+   "va": "0x2dbf984",
+   "length": 16,
+   "bytes": "e0079f1a00080011c0035fd660008052",
+   "note": "2560p fn2 post-guard"
+  }
+ ],
+ "s0_patches": [
+  {
+   "file_off": "0x3eff520",
+   "va": "0x3eff520",
+   "old": "00000000",
+   "new": "3f040000",
+   "note": "custom-key Tab 0 group 0x34 slot 13: data index 0x43f (Video NR)"
+  },
+  {
+   "file_off": "0x3eff604",
+   "va": "0x3eff604",
+   "old": "0000",
+   "new": "0101",
+   "note": "custom-key Tab 0 group 0x34 slot 13: col-16 key types 8 & 9 (stills)"
+  },
+  {
+   "file_off": "0x3eff609",
+   "va": "0x3eff609",
+   "old": "00",
+   "new": "01",
+   "note": "custom-key Tab 0 group 0x34 slot 13: col-16 key type 0xd (stills)"
+  },
+  {
+   "file_off": "0x3eff60a",
+   "va": "0x3eff60a",
+   "old": "0000",
+   "new": "0101",
+   "note": "custom-key Tab 0 group 0x34 slot 13: col-16 key types 0xe & 0xf (movie)"
+  },
+  {
+   "file_off": "0x3eff60f",
+   "va": "0x3eff60f",
+   "old": "00",
+   "new": "01",
+   "note": "custom-key Tab 0 group 0x34 slot 13: col-16 key type 0x13 (movie)"
+  },
+  {
+   "file_off": "0x3efe6b0",
+   "va": "0x3efe6b0",
+   "old": "0d000000",
+   "new": "0e000000",
+   "note": "custom-key Tab 0 group 0x34 item count 13 -> 14 (written last)"
+  },
+  {
+   "file_off": "0x3f83fe4",
+   "va": "0x3f83fe4",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 0 (0xcce) +0x64 col-16 flag 0 -> 1"
+  },
+  {
+   "file_off": "0x3f84064",
+   "va": "0x3f84064",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 1 (0xccf) +0x64 col-16 flag 0 -> 1"
+  },
+  {
+   "file_off": "0x3f840e4",
+   "va": "0x3f840e4",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 2 (0xcd0) +0x64 col-16 flag 0 -> 1"
+  },
+  {
+   "file_off": "0x3f84164",
+   "va": "0x3f84164",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 3 (0xcd1) +0x64 col-16 flag 0 -> 1"
+  },
+  {
+   "file_off": "0x3f841e4",
+   "va": "0x3f841e4",
+   "old": "0000",
+   "new": "0100",
+   "note": "row 4 (0xcd2) +0x64 col-16 flag 0 -> 1"
+  },
+  {
+   "file_off": "0x2493c24",
+   "va": "0x2493c24",
+   "old": "1fc02171",
+   "new": "00c02151",
+   "note": "2560p fn1: cmp w0, #0x870 -> sub w0, w0, #0x870"
+  },
+  {
+   "file_off": "0x2493c28",
+   "va": "0x2493c28",
+   "old": "e0179f1a",
+   "new": "1f400671",
+   "note": "2560p fn1: cset w0, eq -> cmp w0, #0x190"
+  },
+  {
+   "file_off": "0x2493c2c",
+   "va": "0x2493c2c",
+   "old": "c0035fd6",
+   "new": "fcffff17",
+   "note": "2560p fn1: ret -> b 0x2493c1c (cset w0, ls; ret)"
+  },
+  {
+   "file_off": "0x2493c30",
+   "va": "0x2493c30",
+   "old": "00c42151",
+   "new": "00042851",
+   "note": "2560p fn1: sub w0, w0, #0x871 -> sub w0, w0, #0xa01"
+  },
+  {
+   "file_off": "0x2dbf978",
+   "va": "0x2dbf978",
+   "old": "5fc02171",
+   "new": "5f002871",
+   "note": "2560p fn2: cmp w2, #0x870 -> cmp w2, #0xa00"
+  },
+  {
+   "file_off": "0x2dbf980",
+   "va": "0x2dbf980",
+   "old": "2000407a",
+   "new": "2090407a",
+   "note": "2560p fn2: ccmp w1, w0, #0, eq -> ccmp w1, w0, #0, ls"
+  }
+ ],
+ "label_slots": [
+  {
+   "file_off": "0x3f83f88",
+   "va": "0x3f83f88",
+   "old": "d0631c02",
+   "note": "row 0 (0xcce) +0x08 (text) -> Stock NR"
+  },
+  {
+   "file_off": "0x3f83f90",
+   "va": "0x3f83f90",
+   "old": "ce631c02",
+   "note": "row 0 (0xcce) +0x10 (help) -> Stock NR"
+  },
+  {
+   "file_off": "0x3f84008",
+   "va": "0x3f84008",
+   "old": "d2631c02",
+   "note": "row 1 (0xccf) +0x08 (text) -> NR Off"
+  },
+  {
+   "file_off": "0x3f84010",
+   "va": "0x3f84010",
+   "old": "ce631c02",
+   "note": "row 1 (0xccf) +0x10 (help) -> NR Off"
+  },
+  {
+   "file_off": "0x3f84088",
+   "va": "0x3f84088",
+   "old": "d4631c02",
+   "note": "row 2 (0xcd0) +0x08 (text) -> NR+LIM Off"
+  },
+  {
+   "file_off": "0x3f84090",
+   "va": "0x3f84090",
+   "old": "ce631c02",
+   "note": "row 2 (0xcd0) +0x10 (help) -> NR+LIM Off"
+  },
+  {
+   "file_off": "0x3f84108",
+   "va": "0x3f84108",
+   "old": "d6631c02",
+   "note": "row 3 (0xcd1) +0x08 (text) -> 3DNR Off"
+  },
+  {
+   "file_off": "0x3f84110",
+   "va": "0x3f84110",
+   "old": "ce631c02",
+   "note": "row 3 (0xcd1) +0x10 (help) -> 3DNR Off"
+  },
+  {
+   "file_off": "0x3f84188",
+   "va": "0x3f84188",
+   "old": "d8631c02",
+   "note": "row 4 (0xcd2) +0x08 (text) -> Spatial Off"
+  },
+  {
+   "file_off": "0x3f84190",
+   "va": "0x3f84190",
+   "old": "ce631c02",
+   "note": "row 4 (0xcd2) +0x10 (help) -> Spatial Off"
+  }
+ ],
+ "ds_guards": [
+  {
+   "file_off": "0x584d470",
+   "va": "0x585d470",
+   "length": 4,
+   "bytes": "ed020000",
+   "note": "leaf 0x43f +0x24 menu page 0x2ed guard"
+  },
+  {
+   "file_off": "0x584d4b0",
+   "va": "0x585d4b0",
+   "length": 8,
+   "bytes": "ffffffff17080000",
+   "note": "leaf 0x43f +0x64 setting 0x817 guard"
+  }
+ ],
+ "ds_patches": [
+  {
+   "file_off": "0x584d468",
+   "va": "0x585d468",
+   "old": "0100002001000020",
+   "new": "db001602dc001602",
+   "note": "leaf 0x43f +0x1c press/release events 0x21600db/0x21600dc"
+  },
+  {
+   "file_off": "0x584d474",
+   "va": "0x585d474",
+   "old": "cf040000",
+   "new": "d4000000",
+   "note": "leaf 0x43f +0x28 key selector screen 0x4cf -> 0xd4"
+  },
+  {
+   "file_off": "0x584d4a2",
+   "va": "0x585d4a2",
+   "old": "000007000000",
+   "new": "010005000000",
+   "note": "leaf 0x43f +0x56 col-16 flag 0 -> 1 & +0x58 row count 7 -> 5"
+  }
+ ],
+ "ptrs": [
+  {
+   "file_off": "0x584d4c0",
+   "va": "0x585d4c0",
+   "old_target": "0x1c5fe6c",
+   "symbol": "nr_cond",
+   "block_off": "0xa0",
+   "note": "leaf 0x43f +0x74 cond (Custom Key vt(256)->vt(351))"
+  },
+  {
+   "file_off": "0x584d4c8",
+   "va": "0x585d4c8",
+   "old_target": "0x1c0f4cc",
+   "symbol": "nr_get",
+   "block_off": "0xa8",
+   "note": "leaf 0x43f +0x7c getter"
+  },
+  {
+   "file_off": "0x584d4d0",
+   "va": "0x585d4d0",
+   "old_target": "0x1c82390",
+   "symbol": "nr_set",
+   "block_off": "0x108",
+   "note": "leaf 0x43f +0x84 setter"
+  },
+  {
+   "file_off": "0x584d4d8",
+   "va": "0x585d4d8",
+   "old_target": "0x1c96e48",
+   "symbol": "nr_commit",
+   "block_off": "0x154",
+   "note": "leaf 0x43f +0x8c commit"
+  },
+  {
+   "file_off": "0x584d4f8",
+   "va": "0x585d4f8",
+   "old_target": "0x1c0f30c",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "leaf 0x43f +0xac availability"
+  },
+  {
+   "file_off": "0x5056428",
+   "va": "0x5066428",
+   "old_target": "0x1c0f494",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "row 0 (0xcce) inhibit"
+  },
+  {
+   "file_off": "0x5056430",
+   "va": "0x5066430",
+   "old_target": "0x1c0f45c",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "row 1 (0xccf) inhibit"
+  },
+  {
+   "file_off": "0x5056438",
+   "va": "0x5066438",
+   "old_target": "0x1c0f424",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "row 2 (0xcd0) inhibit"
+  },
+  {
+   "file_off": "0x5056440",
+   "va": "0x5066440",
+   "old_target": "0x1c0f3ec",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "row 3 (0xcd1) inhibit"
+  },
+  {
+   "file_off": "0x5056448",
+   "va": "0x5066448",
+   "old_target": "0x1c0f3b4",
+   "symbol": "nr_avail",
+   "block_off": "0x40",
+   "note": "row 4 (0xcd2) inhibit"
+  }
+ ],
+ "trees": [
+  {
+   "container_va": "0x75460a0",
+   "key": "0x21600db",
+   "old_group": 121,
+   "new_group": 1068,
+   "note": "event->group: press 0x21600db -> Video NR group 1068"
+  },
+  {
+   "container_va": "0x75460a0",
+   "key": "0x21600dc",
+   "old_group": 121,
+   "new_group": 1068,
+   "note": "event->group: release 0x21600dc -> Video NR group 1068"
+  }
+ ],
+ "block": {
+  "magic": "0x41354e52",
+  "bytes": 2340,
+  "sha256": "600a9e0106f79ae35ba650dacd96ebdebb9cfe9aee7b229b0370548131765682",
+  "entries": {
+   "nr_avail": "0x40",
+   "nr_get": "0xa8",
+   "nr_set": "0x108",
+   "nr_commit": "0x154",
+   "nr_cond": "0xa0"
+  },
+  "image": "524e3541010000000000000000000000000000000000000040000000a800000008010000540100000000000005000000a0000000000000000000000000000000fe4fbfa908000090130940f9681240b9a800003528018052681200b92e010094601200b90800009009858752080540f94951a0720801098b00013fd6c00000b4080040b908791f121f090071e0079f1a0200001420008052fe4fc1a8c0035fd620008052c0035fd6fe0f1ef8f44f01a908000090130940f9140940f9881240b9a800003528018052881200b912010094801200b9680240b9690640b929050011690600b9680000340005005104000014681a40b91f15007100319f1af44f41a9fe0742f8c0035fd6fe57bea9f44f01a914000090f303002a950a40f9a81240b9a800003528018052a81200b9fa000094a01200b97f12007188000054880a40f969060011090100b9f44f41a9fe57c2a8c0035fd6fe57bea9f44f01a908000090f403002a150940f9130940f9681240b9a800003528018052681200b9e6000094601200b9e8031faa730c80521f2003d5c92f00102a7968b85f01146b1301931a080500911f1500f161ffff54bf0200b97f120071a80a40b908050011a80a00b9880200540800009009858752080540f94951a0720801098b00013fd6c00100b4080040b908791f121f09007121010054e003132a0b0000941f00136ba00e00b98100005420008052b31a00b902000014e0031f2af44f41a9fe57c2a8c0035fd6ff8301d1fe6f01a9fa6702a9f85f03a9f65704a9f44f05a90800009009929552f403002a080540f9a92da0720100009021702291e0031faa1601098bc0023fd6f50300aa0100009021b02291e0031faac0023fd6f30300aa0100009021e42291e0031faac0023fd6790c8052950900b4730900b4f70300aa200900b4e133009100008252ff0f00b9a0023fd6600800b408044091a900c0d2f80300aa1f0109eb790c80524807005408ff62d3080700b408174092c80600b5600c8092420082520100009021402391080780520202a072010000d4c005f8b709177a92e8ff8352f50300aa3a01080be0031faa05cf749241077492c81b80526200805223008052e40315aa010000d41f0440b1a2030054f60300aa082c4092480300b5d90209aae00317aae10318aae20319aa01010094e0010035280740b9a8010035280f40b9680100353b0b40b9e00317aae10318aae20319aaf7000094a0000035280740b968000035280f40b9a8020034790c8052e00316aa41077492e81a8052010000d4e00315aa28078052010000d4e00f40b960023fd602000014790c8052e003192af44f45a9f65744a9f85f43a9fa6742a9fe6f41a9ff830191c0035fd60800009008712391290340b9ea031b2a1b5974b85f011b6b61000054280080521a000014e00317aae10318aae20319aae90b00b9d000009440020035280740b908020035280f40b9c801003502e0935220008052e10318aa623ea072030880523b0b00b9e0023fd6c0000035e00317aae10318aae20319aabf000094e0040034e8031f2ae90b40b90a0000904ac123915b5974b83f011b6b61000054290080521a000014e00317aae10318aae20319aae80b00b9b000009440020035280740b908020035280f40b9c801003502e0935220008052e10318aa623ea072030880523b0300b9e0023fd6c0000035e00317aae10318aae20319aa9f00009460010034e9031f2ae80b40b91f01096a680c80529912881aa8ffff17280b40b91f011b6be8179f1ad8ffff17280340b91f011b6be9179f1af4ffff17fe0f1bf8fa6701a9f85f02a9f65703a9f44f04a9080000900821009109929552170540f9080140f9a92da0720100009021701e91e0031faa0801098b00013fd6082c40921f312bf1010d0054e8031faa0900009029811f910a6868b82b6968b85f010b6b210c0054081100911f7100f141ffff54094041d1e8031faa38c129d11f2003d5691b00100a6b68b82b6968b85f010b6ba10a0054081100911f8100f141ffff5488d28252c802a072086868f8c80a00b4131140f9930a00b4cb798c520800009008012091a9008052190000900a20a0528b43a0722c0740f90dc15fb88c696db80d0540b98e1d08129f010d6bc4114a7ae10800542c0740f90d0542b88c696db89f010b6b800000548c1d08129f010a6be1070054290500f1e1fdff54600c80920100009021401f910807805242008052010000d40007f8b7f40300aafa031faaf582009116000090d6322091e00313aae10316aae20315aa00033fd6087c18531f050071c10500545a0000b5e01600b9e00f00b9e00314aae1330091280740f9c9025fb8820080520301098b88088052010000d41f1000f161040054280740f9c9425fb8e00314aa820080520301098b88088052010000d41f1000f1c10000545f1300f15a070091b5420091d6820091e3fbff541f1000f1a800805209159f1a1200001449008052f44f44a9e003092af65743a9f85f42a9fa6741a9fe0745f8c0035fd669008052f8ffff1789008052f6ffff17a9008052f4ffff176900805202000014a9008052e00314aa28078052010000d4edffff17e80301aae40300aae9031faaeaeb03324a6829b8291100913f0101f1a1ffff5401e09352e0031f2ae20308aa613ea0720308805280001fd6ce0c0000cf0c0000d00c0000d10c0000d20c00005f5a4e327578367265736d677231355265736f757263654d616e6167657231357379735f676574496e7374616e636545760000002f70726f632f73656c662f6d656d0000000b00d000b040f91f0000f1000b00d000a0059100109f9ac0035fd6883ff803903ff803d0631c02ce631c0253746f636b204e5200000000000000000840f8031040f803d2631c02ce631c024e52204f6666000000000000000000008840f8039040f803d4631c02ce631c024e522b4c494d204f66660000000000000841f8031041f803d6631c02ce631c0233444e52204f666600000000000000008841f8039041f803d8631c02ce631c025370617469616c204f666600000000005f5a39646d6d5f616c6c6f636a506a005f5a38646d6d5f667265656a0073656e5f646d615f7472616e73666572000000000000002f6465762f6d656d0000000000000000000001000000010000000100000000000000000000010000000100010000000000010000fd7bbba9fd030091f35301a9f40300aae00301aaf55b02a9f50301aaf60302aa"
+ },
+ "build_id": "1638da3d762e999fc3c556f4d74cf236"
+}

@@ -145,14 +145,23 @@ WRITE_STEPS = {
              "apply XAVC S-I 4K as HEVC all-intra ogfilesih2560_a7r5_v1 (3840x2560, 23.98p and 25p, M=1 N=1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "OH20": ("libJit_a7r5_OH20.so", "34dbaf2e2892363eb15e7701fbea1cc39cd505e22f1f397bf9e0bd6f7b3e50e9",
              "put back ogfilesih2560_a7r5_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    # Wave 5 Part B (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+    # NR = Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_a7r5_v1, v2 async).
+    "NR36": ("libJit_a7r5_NR36.so", "f8a88ce6c5b06179b28fbb521370e73d712735cc40f50f468a1101dc0c04dae7",
+             "check (read-only) Video NR nrmenu_a7r5_v1: sites, guards, pointers and menu-tree links in appFw.so; nothing is written (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "NR37": ("libJit_a7r5_NR37.so", "92dba9df629525a041e74dfd45f817009f31d5397d2d2da31bad81f3ed3082fc",
+             "apply Video NR nrmenu_a7r5_v1 (v2 async native menu + Custom Key + 2560p playback classifier in RAM; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "NR38": ("libJit_a7r5_NR38.so", "722830abb1ded52ef75fb3c2c5fe7629a8c77923a19c4338a167c44fb14e52cd",
+             "put back Video NR nrmenu_a7r5_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"NR%d" % n: "1638da3d762e999fc3c556f4d74cf236" for n in (36, 37, 38)})   # nrmenu_a7r5_v1
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "NR": "nrmenu_a7r5_v1"}
+READ_ONLY_STEPS = ("G36", "A36", "O36", "NR36") # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
@@ -164,7 +173,7 @@ def _step_split(k):
 
 
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "AW": 4700, "LA": 4800, "OH": 4900}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "AW": 4700, "LA": 4800, "OH": 4900, "NR": 5000}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

@@ -58,7 +58,8 @@
   "--dsq",
   "--awb",
   "--lens-af-bypass",
-  "--si-hevc"
+  "--si-hevc",
+  "--nr-menu"
  ],
  "modes": [
   {
@@ -311,6 +312,27 @@
     "--lens-af-bypass-putback"
    ],
    "text": "Put back the Erlla Method 05 lens AF bypass step (LA17, lens_af_bypass_a7r5_v1). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR menu check",
+   "args": [
+    "nrmenu-check"
+   ],
+   "text": "Read-only (NR36, nrmenu_a7r5_v1): what the Video NR native menu, Custom Key Tab 0 slot 13, 2560p playback classifiers, guards, pointers and menu-tree links hold now. Nothing is written. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR menu apply",
+   "args": [
+    "--nr-menu-only"
+   ],
+   "text": "Standalone RAM-only step NR37 (nrmenu_a7r5_v1, v2 async): MENU > Setup > Custom Key (stills or movie) > Video NR (Stock NR, NR Off, NR+LIM Off, 3DNR Off, Spatial Off) plus 2560p playback classifiers. Volatile RAM only. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR menu putback",
+   "args": [
+    "--nr-menu-putback"
+   ],
+   "text": "Put back the Video NR menu step (NR38, nrmenu_a7r5_v1). Volatile RAM only; a cold boot does the same. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ]
 }

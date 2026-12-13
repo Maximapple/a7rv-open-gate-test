@@ -22,7 +22,7 @@ CT6 = ROOT / "windows/tools/camera_tests/CT6_memory_read_check"
 sys.path.insert(0, str(CT6))
 import a7r5_run  # noqa: E402
 
-WAVE5_STEPS = {"AW16", "AW17", "LA16", "LA17", "OH19", "OH20"}
+WAVE5_STEPS = {"AW16", "AW17", "LA16", "LA17", "OH19", "OH20", "NR36", "NR37", "NR38"}
 WAVE5_EXPECTED_LEVELS = {
     "AW16": 4716,
     "AW17": 4717,
@@ -30,8 +30,11 @@ WAVE5_EXPECTED_LEVELS = {
     "LA17": 4817,
     "OH19": 4919,
     "OH20": 4920,
+    "NR36": 5036,
+    "NR37": 5037,
+    "NR38": 5038,
 }
-WAVE5_BASES = {4700, 4800, 4900}
+WAVE5_BASES = {4700, 4800, 4900, 5000}
 SIBLING_REFS = (
     "origin/master",
     "origin/pr9",
@@ -74,11 +77,19 @@ def _design_sites(design: dict) -> dict[str, set[tuple[int, int]]]:
                 ln = int(s.get("len", len(bytes.fromhex(s["old"])) if "old" in s else 4))
                 art = s.get("binary", "libmpr.so" if design["design"].startswith("xmlmeta") else default_art)
                 out.setdefault(art, set()).add((a, a + ln))
-    for p in design.get("patches", []):
-        art = p.get("binary", design.get("library", ""))
+    for p in design.get("patches", []) + design.get("s0_patches", []) + design.get("ds_patches", []):
+        art = p.get("binary", design.get("target_library", design.get("library", "")))
         off = int(p["file_off"], 16) if "file_off" in p else int(p["va"], 16)
         ln = len(bytes.fromhex(p["old"])) if "old" in p else 4
         out.setdefault(art, set()).add((off, off + ln))
+    for p in design.get("label_slots", []):
+        art = design.get("target_library", design.get("library", "appFw.so"))
+        off = int(p["file_off"], 16)
+        out.setdefault(art, set()).add((off, off + 4))
+    for p in design.get("ptrs", []):
+        art = design.get("target_library", design.get("library", "appFw.so"))
+        off = int(p["file_off"], 16)
+        out.setdefault(art, set()).add((off, off + 8))
     for p in design.get("s0", []):
         art = design.get("library", "appFw.so")
         off = int(p["va"], 16)
@@ -148,7 +159,7 @@ class CollisionAuditA7rvTests(unittest.TestCase):
     def test_zero_patch_or_cave_collisions_against_master_and_pr9(self):
         w5_designs = [
             json.loads((ROOT / "windows/tools/modding/designs" / fn).read_text(encoding="utf8"))
-            for fn in ("awb_fx2_a7r5_v1.json", "lens_af_bypass_a7r5_v1.json", "ogfilesih2560_a7r5_v1.json")
+            for fn in ("awb_fx2_a7r5_v1.json", "lens_af_bypass_a7r5_v1.json", "ogfilesih2560_a7r5_v1.json", "nrmenu_a7r5_v1.json")
         ]
         w5_spans: dict[str, list[tuple[str, int, int]]] = {}
         for d in w5_designs:
@@ -157,13 +168,14 @@ class CollisionAuditA7rvTests(unittest.TestCase):
                 for lo, hi in spans:
                     w5_spans.setdefault(art, []).append((d["design"], lo, hi))
 
-        # Check against origin/master (including dsqmenu_v7_a7r5_v3, big6_a7r5_v1, vwin_a7r5_v2) and origin/pr9
+        # Check against origin/master (including dsqmenu_v7_a7r5_v2, big6_a7r5_v1, vwin_a7r5_v2) and origin/pr9
         for ref, design_paths in (
             ("origin/master", [
                 "windows/tools/modding/designs/big6_a7r5_v1.json",
                 "windows/tools/modding/designs/vwin_a7r5_v2.json",
                 "windows/tools/modding/designs/ogfile2560_hs_s_a7r5_v2.json",
                 "windows/tools/modding/designs/ogfile2560_hs_s_a7r5_v3.json",
+                "windows/tools/modding/a7r5/dsqmenu/dsqmenu_v7_a7r5_v2.json",
             ]),
             ("origin/pr9", [
                 "windows/tools/modding/designs/hevc25p_a7r5_v1.json",
