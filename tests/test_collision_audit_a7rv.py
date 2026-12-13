@@ -33,6 +33,13 @@ PART1_LEVELS = {"SA36": 5136, "SA37": 5137, "SA38": 5138}
 PART2_PREFIXES = ("CI", "CK")
 PART2_STEPS = ("CI36", "CI37", "CI38", "CK36", "CK37", "CK38")
 PART2_LEVELS = {"CI36": 5236, "CI37": 5237, "CI38": 5238, "CK36": 5336, "CK37": 5337, "CK38": 5338}
+PART3_PREFIXES = ("CE", "CB", "BK")
+PART3_STEPS = ("CE36", "CE37", "CE38", "CB36", "CB37", "CB38", "BK36", "BK37", "BK38")
+PART3_LEVELS = {
+    "CE36": 5436, "CE37": 5437, "CE38": 5438,
+    "CB36": 5536, "CB37": 5537, "CB38": 5538,
+    "BK36": 5636, "BK37": 5637, "BK38": 5638,
+}
 
 RESERVED_PARTS = {
     "part1": {
@@ -103,6 +110,8 @@ def _design_sites(design: dict) -> dict[str, set[tuple[int, int]]]:
     """Extract (start, end) byte intervals by target artifact from any design JSON schema."""
     out: dict[str, set[tuple[int, int]]] = {}
     default_lib = design.get("target_library", design.get("library", ""))
+    if not default_lib and isinstance(design.get("artifact_sha256"), dict) and "appFw.so" in design["artifact_sha256"]:
+        default_lib = "appFw.so"
     if "sites" in design and isinstance(design["sites"], list):
         for s in design["sites"]:
             if "ram_address" in s:
@@ -123,7 +132,17 @@ def _design_sites(design: dict) -> dict[str, set[tuple[int, int]]]:
             off = _parse_int(va_s)
             if off is None:
                 continue
-            ln = int(p["len"]) if "len" in p else (len(bytes.fromhex(p["old"])) if "old" in p else 4)
+            if "len" in p:
+                ln = int(p["len"])
+            elif p.get("kind") == "D-ptr":
+                ln = 8
+            elif "old" in p:
+                try:
+                    ln = len(bytes.fromhex(p["old"]))
+                except ValueError:
+                    ln = 4
+            else:
+                ln = 4
             out.setdefault(art, set()).add((off, off + ln))
     for p in design.get("label_slots", []):
         off = _parse_int(p.get("file_off") or p.get("va"))
@@ -221,25 +240,22 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         all_sos = [v[0].lower() for v in a7r5_run.PINS.values()]
         self.assertEqual(len(all_sos), len(set(all_sos)))
 
-    def test_step2_only_and_part_reservations_mutually_disjoint(self):
-        # Step 2 registers Part 2 (CI/CK) cleanly; Part 3 (CE/CB/BK) must stay untouched/free.
-        for step, want_lvl in PART2_LEVELS.items():
+    def test_parts_1_2_3_and_reservations_mutually_disjoint(self):
+        # Parts 1 (SA), 2 (CI/CK), and 3 (CE/CB/BK) are all registered cleanly with zero overlap.
+        for step, want_lvl in {**PART1_LEVELS, **PART2_LEVELS, **PART3_LEVELS}.items():
             self.assertIn(step, a7r5_run.WRITE_STEPS)
             self.assertEqual(a7r5_run.LEVELS[step], want_lvl)
         self.assertEqual(a7r5_run.PREFIX_BASES["CI"], 5200)
         self.assertEqual(a7r5_run.PREFIX_BASES["CK"], 5300)
-
-        for pfx in RESERVED_PARTS["part3"]["prefixes"]:
-            self.assertNotIn(pfx, a7r5_run.PREFIX_BASES)
-            for n in (36, 37, 38):
-                self.assertNotIn(f"{pfx}{n}", a7r5_run.PINS)
-                self.assertNotIn(f"{pfx}{n}", a7r5_run.LEVELS)
+        self.assertEqual(a7r5_run.PREFIX_BASES["CE"], 5400)
+        self.assertEqual(a7r5_run.PREFIX_BASES["CB"], 5500)
+        self.assertEqual(a7r5_run.PREFIX_BASES["BK"], 5600)
 
         # Reserved bases and RX/RW intervals across Parts 1, 2, 3 must be pairwise disjoint.
         all_bases = [b for p in RESERVED_PARTS.values() for b in p["prefixes"].values()]
         self.assertEqual(len(all_bases), len(set(all_bases)))
         # Ensure all Cinema Pro bases are strictly distinct from existing non-Cinema-Pro bases on HEAD.
-        active_cp = {PART1_PREFIX, *PART2_PREFIXES}
+        active_cp = {PART1_PREFIX, *PART2_PREFIXES, *PART3_PREFIXES}
         other_bases = {b for k, b in a7r5_run.PREFIX_BASES.items() if k not in active_cp}
         self.assertEqual(set(all_bases) & other_bases, set())
 
@@ -284,16 +300,58 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 10)
 
     def test_zero_appfw_patch_cave_or_rw_collisions_across_head_and_all_branches(self):
-        own_names = ("shutterangle3_a7r5_v1", "camid_a7r5_v1", "camid_bkclamp_a7r5_v1")
-        own_hdrs = {f"expected_pb_{nm}.h" for nm in own_names}
+        own_names = (
+            "shutterangle3_a7r5_v1",
+            "camid_a7r5_v1",
+            "camid_bkclamp_a7r5_v1",
+            "cineei2_a7r5_v1",
+            "ceiiso_a7r5_v1",
+            "bkclamp3_a7r5_v1",
+        )
+        own_hdrs = {
+            f"expected_pb_{nm}.h" for nm in own_names
+        } | {
+            "expected_ci_cineei2_a7r5_v1.h",
+            "expected_ce_ceiiso_a7r5_v1.h",
+        }
+        # CK37 guards STUB+4..STUB+16 (0x016DB044..0x016DB050), where BK37 intentionally chains at STUB+4 (0x016DB044..0x016DB048).
+        allowed_chain_pairs = {
+            frozenset(("camid_bkclamp_a7r5_v1", "bkclamp3_a7r5_v1")),
+        }
         per_design: dict[str, tuple[list[tuple[int, int]], list[tuple[int, int]]]] = {}
         protected_writes: list[tuple[str, int, int]] = []
         protected_all: list[tuple[str, int, int]] = []
 
         for nm in own_names:
             des = json.loads((ROOT / f"windows/tools/modding/designs/{nm}.json").read_text(encoding="utf8"))
-            hdr_path = CT6 / f"helper/expected_pb_{nm}.h"
-            writes, alls = _pb_writes_and_guards(hdr_path.read_text(encoding="utf8"), hdr_path)
+            if nm == "cineei2_a7r5_v1":
+                ci_h = (CT6 / "helper/expected_ci_cineei2_a7r5_v1.h").read_text(encoding="utf8")
+                writes, alls = [], []
+                for p in des["patches"]:
+                    if p["kind"] == "B-ctr":
+                        va = _parse_int(p["va"])
+                        writes.append((va, va + 4))
+                        alls.append((va, va + 4))
+                    elif p["kind"] == "B-undo":
+                        va = _parse_int(p["va"])
+                        writes.append((va, va + int(p["len"])))
+                        alls.append((va, va + int(p["len"])))
+                    else:
+                        va = _parse_int(p["va"])
+                        ln = len(bytes.fromhex(p["old"]))
+                        writes.append((va, va + ln))
+                        alls.append((va, va + ln))
+                for m in re.finditer(r"\{\s*(0x[0-9a-fA-F]+)u,\s*(\d+)u,", ci_h):
+                    if "ci_guards" in ci_h[max(0, m.start() - 400):m.start()]:
+                        gva, gln = int(m.group(1), 16), int(m.group(2))
+                        if gva >= 0x40:
+                            alls.append((gva, gva + gln))
+            elif nm == "ceiiso_a7r5_v1":
+                writes = [(int(des["patches"][0]["va"], 16), int(des["patches"][0]["va"], 16) + 8)]
+                alls = list(writes) + [(int(g["va"], 16), int(g["va"], 16) + 8) for g in des["guards"]]
+            else:
+                hdr_path = CT6 / f"helper/expected_pb_{nm}.h"
+                writes, alls = _pb_writes_and_guards(hdr_path.read_text(encoding="utf8"), hdr_path)
             per_design[nm] = (writes, alls)
             for lo, hi in writes:
                 protected_writes.append((f"{nm}_write", lo, hi))
@@ -306,18 +364,24 @@ class CollisionAuditA7rvTests(unittest.TestCase):
                             protected_writes.append((f"{nm}_design", lo, hi))
                             protected_all.append((f"{nm}_design", lo, hi))
 
-        # Active Part 1 + Part 2 designs themselves must be mutually disjoint in writes vs sites.
+        # Active Part 1 + Part 2 + Part 3 designs themselves must be mutually disjoint in writes vs sites
+        # (except the intentional Backup_write PLT chain at STUB+4 between CK and BK).
         for i in range(len(own_names)):
             for j in range(i + 1, len(own_names)):
                 n1, n2 = own_names[i], own_names[j]
                 w1, a1 = per_design[n1]
                 w2, a2 = per_design[n2]
+                is_chain = frozenset((n1, n2)) in allowed_chain_pairs
                 for lo1, hi1 in w1:
                     for lo2, hi2 in a2:
-                        self.assertFalse(lo1 < hi2 and lo2 < hi1, f"Internal overlap {n1} write {lo1:#x}..{hi1:#x} vs {n2} site {lo2:#x}..{hi2:#x}")
+                        if lo1 < hi2 and lo2 < hi1:
+                            self.assertTrue(is_chain and (lo1, hi1) == (0x016DB044, 0x016DB048),
+                                            f"Internal overlap {n1} write {lo1:#x}..{hi1:#x} vs {n2} site {lo2:#x}..{hi2:#x}")
                 for lo2, hi2 in w2:
                     for lo1, hi1 in a1:
-                        self.assertFalse(lo2 < hi1 and lo1 < hi2, f"Internal overlap {n2} write {lo2:#x}..{hi2:#x} vs {n1} site {lo1:#x}..{hi1:#x}")
+                        if lo2 < hi1 and lo1 < hi2:
+                            self.assertTrue(is_chain and (lo2, hi2) == (0x016DB044, 0x016DB048),
+                                            f"Internal overlap {n2} write {lo2:#x}..{hi2:#x} vs {n1} site {lo1:#x}..{hi1:#x}")
 
         for part, spec in RESERVED_PARTS.items():
             protected_writes.append((f"{part}_rx", *spec["rx"]))

@@ -202,6 +202,13 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 - **`camid_apply`** / **`camid_putback`** / **`camid_check`** (`camid` / `camid-putback` / `camid-check`, steps `CK37` + `CI37` / `CI38` + `CK38` / `CK36` + `CI36`): unlocks `File Settings` -> `Cam ID + Reel# Settings` (`Camera ID` A..Z, `Reel Number`, `Camera Position` C/L/R, `File Name Format` = `Cam ID + Reel#`), clears `REC1_INH_FN` lockout, and skips both reel-scan `UNSETTLED` setters (`0x33BE640`, `0x33C43C8`). `--camid` also rides `apply` / `putback`.
 - **`camid_bkclamp_a7r5_v1`** (`CK37`, disjoint Part 2 RX cave `0x016B4010..0x016B8010`, RW `.bss` slots `0x08E83A00..0x08E83B00`) runs **before** `CI37` and intercepts `Backup_write` in RAM so all 6 CamID/Reel BKIDs (`0x02CF1895`, `0x02CF029C`, `0x02CF1703`, `0x02CF1704`, `0x02CF18B0`, `0x02CF1894`) are clamped to safe stock defaults before flash commit without mutating live RAM; cold boot returns to stock.
 
+## Cine EI / Cine EI Quick / Dual Base ISO (OFFLINE-EMULATED ONLY)
+
+**Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Built from A7R V 4.00 `appFw.so` and verified in full Unicorn emulation (AArch64 ELF helper lifecycles + real `appFw.so` execution, including live `Backup_write` clamp across all 6 callers and all 11 Cine EI / Base ISO BKIDs chained cleanly after `CK37`), in `windows/tools/modding/a7r5/cineei/`:
+
+- **`cineei_apply`** / **`cineei_putback`** / **`cineei_check`** (`cineei` / `cineei-putback` / `cineei-check`, steps `BK37` + `CB37` + `CE37` / `CE38` + `CB38` + `BK38` / `BK36` + `CB36` + `CE36`): **`ceiiso_a7r5_v1`** (`CB37`) clears HAITA rule `0x053CA630` `slot[1]` (`0x05AE9598 := 0`); **`cineei2_a7r5_v1`** (`CE37`) unlocks `Log Shooting` (`Cine EI Quick` / `Cine EI`), `Base ISO` (`800` / `2500`, `0x0E` / `0x13`), `Switch EI`, lowers 76 inhibit counters, and hooks `bk4_clamp_1`/`2` and `step8_seq_1`/`2` in disjoint Part 3 RX cave `0x016BC020..0x016C2020` + RW `.bss` `0x08E83C00..0x08E83D00`. `--cineei` also rides `apply` / `putback`.
+- **`bkclamp3_a7r5_v1`** (`BK37`) hooks `Backup_write` at `STUB+4` (`0x016DB044`, chaining cleanly after `CK37` at `STUB+0` `0x016DB040`) so all 11 Cine EI / Base ISO BKIDs are clamped back to stock before flash save without mutating live RAM. If combining with `camid`, apply `camid` (`CK37`) before `cineei` (`BK37`), and put back `cineei` (`BK38`) before `camid` (`CK38`); cold boot returns to stock.
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:

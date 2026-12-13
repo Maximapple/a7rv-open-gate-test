@@ -60,6 +60,14 @@
    ],
    "default": false,
    "text": "With apply: add CK37 (camid_bkclamp_a7r5_v1 Backup_write clamp) then CI37 (camid_a7r5_v1, OFFLINE-EMULATED ONLY — not yet tested on physical hardware) to unlock File Settings -> Cam ID + Reel# with zero persistent NVRAM writes; with putback: puts back CI38 then CK38 first."
+  },
+  {
+   "name": "Cine EI / Base ISO (Log Shooting)",
+   "args": [
+    "--cineei"
+   ],
+   "default": false,
+   "text": "With apply: add BK37 (bkclamp3_a7r5_v1 Backup_write clamp) + CB37 (ceiiso_a7r5_v1 ISO unblock) + CE37 (cineei2_a7r5_v1, OFFLINE-EMULATED ONLY — not yet tested on physical hardware) to unlock Cine EI / Cine EI Quick / Dual Base ISO (800 / 2500) with zero persistent NVRAM writes; with putback: puts back CE38, CB38, BK38 first."
   }
  ],
  "extra": [
@@ -73,7 +81,8 @@
   "--no-real-rows",
   "--dsq",
   "--shutter",
-  "--camid"
+  "--camid",
+  "--cineei"
  ],
  "modes": [
   {
@@ -340,6 +349,27 @@
     "camid-check"
    ],
    "text": "Read-only (CK36 camid_bkclamp_a7r5_v1 + CI36 camid_a7r5_v1): what the Cam ID + Reel# clamp and File Settings menu sites in appFw.so hold now (READY, APPLIED, or NOT READY). Nothing is written."
+  },
+  {
+   "name": "Cine EI only",
+   "args": [
+    "cineei"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Standalone RAM-only steps BK37 (bkclamp3_a7r5_v1 Backup_write clamp) + CB37 (ceiiso_a7r5_v1 ISO unblock) + CE37 (cineei2_a7r5_v1): enables Log Shooting Cine EI / Cine EI Quick and Dual Base ISO (800 / 2500) while clamping all 11 Cine EI / Base ISO BKIDs back to stock before flash save; cold boot returns to stock."
+  },
+  {
+   "name": "Put back Cine EI",
+   "args": [
+    "cineei-putback"
+   ],
+   "text": "Put back Cine EI / Base ISO (CE38 cineei2_a7r5_v1, CB38 ceiiso_a7r5_v1, BK38 bkclamp3_a7r5_v1). A cold boot does the same."
+  },
+  {
+   "name": "Cine EI check",
+   "args": [
+    "cineei-check"
+   ],
+   "text": "Read-only (BK36 bkclamp3_a7r5_v1 + CB36 ceiiso_a7r5_v1 + CE36 cineei2_a7r5_v1): what the Cine EI clamp, ISO unblock, and menu/cave sites in appFw.so hold now (READY, APPLIED, or NOT READY). Nothing is written."
   }
  ]
 }

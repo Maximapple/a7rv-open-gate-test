@@ -123,14 +123,26 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # Shutter Angle (shutterangle3_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
          "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",),
          # Camera ID + Reel# (camid_bkclamp_a7r5_v1 + camid_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
-         "camid": ("CK37", "CI37"), "camid-putback": ("CI38", "CK38"), "camid-check": ("CK36", "CI36")}
+         "camid": ("CK37", "CI37"), "camid-putback": ("CI38", "CK38"), "camid-check": ("CK36", "CI36"),
+         # Cine EI / Base ISO (bkclamp3_a7r5_v1 + ceiiso_a7r5_v1 + cineei2_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+         "cineei": ("BK37", "CB37", "CE37"), "cineei-putback": ("CE38", "CB38", "BK38"), "cineei-check": ("BK36", "CB36", "CE36")}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 SHUTTER = ("shutter", "shutter-putback", "shutter-check")
 CAMID = ("camid", "camid-putback", "camid-check")
-PB_ALONE = BIG6 + DSQ + SHUTTER + CAMID          # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "camid-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "camid")
+CINEEI = ("cineei", "cineei-putback", "cineei-check")
+PB_ALONE = BIG6 + DSQ + SHUTTER + CAMID + CINEEI   # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "camid-check", "cineei-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "camid", "cineei")
+CINEEI_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
+                 "appFw.so Unicorn emulation passed, including Backup_write clamp of all 11 Cine EI/Base ISO BKIDs).")
+CINEEI_NOTES = [
+    "Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "BK37 hooks Backup_write at STUB+4 (chains cleanly after CK37 at STUB+0) via RX cave 0x016BC200 + RW .bss slots 0x08E83C80/0x08E83C90.",
+    "CB37 unblocks Cine EI ISO sensitivity lock (HAITA rule 0x053CA630 slot[1] := 0); CE37 enables Cine EI / Cine EI Quick / Dual Base ISO (800/2500).",
+    "If combining with Camera ID + Reel# (--camid), apply camid (CK37) before cineei (BK37) and put back cineei (BK38) before camid (CK38).",
+    "Cold boot (battery out 10s) restores stock.",
+]
 CAMID_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                 "appFw.so Unicorn emulation passed, including live Backup_write clamp of all 6 BKIDs).")
 CAMID_NOTES = [
@@ -356,6 +368,8 @@ def plan(a):
         steps = steps + STEPS["shutter"] if a.what == "apply" else STEPS["shutter-putback"] + steps
     if getattr(a, "camid", False) and a.what in WHOLE:
         steps = steps + STEPS["camid"] if a.what == "apply" else STEPS["camid-putback"] + steps
+    if getattr(a, "cineei", False) and a.what in WHOLE:
+        steps = steps + STEPS["cineei"] if a.what == "apply" else STEPS["cineei-putback"] + steps
     return steps
 
 
@@ -516,6 +530,10 @@ def main():
                                                          "with putback: its put back first (CI38, CK38)")
     ap.add_argument("--camid-only", action="store_true", help="apply only Camera ID + Reel# (CK37, CI37, OFFLINE-EMULATED ONLY)")
     ap.add_argument("--camid-putback", action="store_true", help="put back only Camera ID + Reel# (CI38, CK38)")
+    ap.add_argument("--cineei", action="store_true", help="with apply: add Cine EI / Base ISO (BK37, CB37, CE37, OFFLINE-EMULATED ONLY); "
+                                                          "with putback: its put back first (CE38, CB38, BK38)")
+    ap.add_argument("--cineei-only", action="store_true", help="apply only Cine EI / Base ISO (BK37, CB37, CE37, OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--cineei-putback", action="store_true", help="put back only Cine EI / Base ISO (CE38, CB38, BK38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -526,6 +544,8 @@ def main():
         raise SystemExit("--shutter-only and --shutter-putback do not go together. Nothing was sent.")
     if a.camid_only and a.camid_putback:
         raise SystemExit("--camid-only and --camid-putback do not go together. Nothing was sent.")
+    if a.cineei_only and a.cineei_putback:
+        raise SystemExit("--cineei-only and --cineei-putback do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
@@ -544,14 +564,22 @@ def main():
             raise SystemExit("--%s runs the Camera ID + Reel# step alone: it does not go with %s (use --camid with apply or putback). Nothing was sent."
                              % ("camid-only" if a.camid_only else "camid-putback", a.what))
         a.what = alone
+    if a.cineei_only or a.cineei_putback:
+        alone = "cineei" if a.cineei_only else "cineei-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the Cine EI step alone: it does not go with %s (use --cineei with apply or putback). Nothing was sent."
+                             % ("cineei-only" if a.cineei_only else "cineei-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback / --camid-only / --camid-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback / --camid-only / --camid-putback / --cineei-only / --cineei-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
     if a.shutter and a.what not in WHOLE + ("shutter", "shutter-putback"):
         raise SystemExit("--shutter goes with apply or putback (the Shutter Angle step alone: shutter / shutter-putback). Nothing was sent.")
     if a.camid and a.what not in WHOLE + ("camid", "camid-putback"):
         raise SystemExit("--camid goes with apply or putback (the Camera ID + Reel# step alone: camid / camid-putback). Nothing was sent.")
+    if a.cineei and a.what not in WHOLE + ("cineei", "cineei-putback"):
+        raise SystemExit("--cineei goes with apply or putback (the Cine EI step alone: cineei / cineei-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -596,6 +624,9 @@ def main():
     if a.what == "camid" or (a.camid and a.what == "apply"):
         for line in CAMID_NOTES:
             say("     " + line)
+    if a.what == "cineei" or (a.cineei and a.what == "apply"):
+        for line in CINEEI_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
     elif a.movie_check:
@@ -632,6 +663,8 @@ def main():
         say("This only READS: SA36 reports what the Shutter Angle cave and hook sites in appFw.so hold now. Nothing is written.")
     elif a.what == "camid-check":
         say("This only READS: CK36 and CI36 report what the Camera ID + Reel# clamp and menu sites in appFw.so hold now. Nothing is written.")
+    elif a.what == "cineei-check":
+        say("This only READS: BK36, CB36, and CE36 report what the Cine EI clamp, ISO unblock, and menu/cave sites in appFw.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
@@ -641,6 +674,9 @@ def main():
         say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
     if a.what in ("camid", "camid-putback"):
         say("The Camera ID + Reel# step alone (%s): %s" % (", ".join(steps), CAMID_STATUS))
+        say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
+    if a.what in ("cineei", "cineei-putback"):
+        say("The Cine EI step alone (%s): %s" % (", ".join(steps), CINEEI_STATUS))
         say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
@@ -799,6 +835,13 @@ def main():
     if a.what == "camid-check":
         f = step_outcome()[1] or {}
         say("The Camera ID + Reel# sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "BK37" in steps or "CB37" in steps or "CE37" in steps:
+        say("The Cine EI / Base ISO step (BK37 + CB37 + CE37): " + CINEEI_STATUS)
+    if "CE38" in steps or "CB38" in steps or "BK38" in steps:
+        say("The Cine EI / Base ISO step (CE38 + CB38 + BK38) is put back: appFw.so sites restored to stock.")
+    if a.what == "cineei-check":
+        f = step_outcome()[1] or {}
+        say("The Cine EI / Base ISO sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

@@ -104,10 +104,6 @@ class CamidA7r5Tests(unittest.TestCase):
         self.assertEqual(a7r5_run.DESIGN_NAME["CI"], "camid_a7r5_v1")
         self.assertEqual(a7r5_run.DESIGN_NAME["CK"], "camid_bkclamp_a7r5_v1")
 
-        # Part 3 prefixes must remain unallocated in Step 2.
-        for reserved_p3 in ("CE", "CB", "BK"):
-            self.assertNotIn(reserved_p3, a7r5_run.PREFIX_BASES)
-
         for step, (lvl, build_id) in expected_steps.items():
             self.assertEqual(a7r5_run.LEVELS[step], lvl)
             self.assertEqual(a7r5_run.DESIGN_BUILD[step], build_id)
