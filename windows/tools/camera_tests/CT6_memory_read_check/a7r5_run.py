@@ -137,6 +137,20 @@ WRITE_STEPS = {
              "apply Shutter Angle shutterangle3_a7r5_v1 in Movie/S&Q S/M/Flex (OFFLINE-EMULATED ONLY)"),
     "SA38": ("libJit_a7r5_SA38.so", "7f3c1e6ea89e4dbf36c1b182ccfbcc8b742f75bbab7771bcfdac041dc446e4bc",
              "put back Shutter Angle shutterangle3_a7r5_v1"),
+    # CI / CK = Camera ID + Reel# (camid_a7r5_v1 + camid_bkclamp_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+    # Disjoint Part 2 RX cave at 0x016b4010..0x016b8010 + RW .bss slots at 0x08e83a00..0x08e83b00 (source: modding/a7r5/camid/build_camid_a7r5.py).
+    "CI36": ("libJit_a7r5_CI36.so", "a05da4d995a33eded6697c63d21b23f5d08978df4a6e2fc1ffea2e663dc38ee4",
+             "check (read-only) Cam ID + Reel# camid_a7r5_v1: its sites and guards in appFw.so; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CI37": ("libJit_a7r5_CI37.so", "bc65681c3e792658c27f0af33d7acd83dba244662cf508deae063d7e4ea5fc96",
+             "apply Cam ID + Reel# camid_a7r5_v1 in File Settings (apply CK37 Backup_write clamp first; OFFLINE-EMULATED ONLY)"),
+    "CI38": ("libJit_a7r5_CI38.so", "bdfaad4f59ccffb469a03731893159865037ced60619120b3fb66a8f32fa9c07",
+             "put back Cam ID + Reel# camid_a7r5_v1"),
+    "CK36": ("libJit_a7r5_CK36.so", "3e4a7e2ebddf6f39ce76babea068eec387cb85657470c3a859c25ab6b700e07f",
+             "check (read-only) Cam ID + Reel# Backup_write clamp camid_bkclamp_a7r5_v1; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CK37": ("libJit_a7r5_CK37.so", "cdb3bf142fee8e67c4b670e67ef7c743ee07148744dbee647ca8e9a1f41cc74a",
+             "apply Cam ID + Reel# Backup_write clamp camid_bkclamp_a7r5_v1 before CI37 (OFFLINE-EMULATED ONLY)"),
+    "CK38": ("libJit_a7r5_CK38.so", "0ae2b6bdabbf991630e7835d899427978f7b5e8d7d5f80a1077c058bc19093b3",
+             "put back Cam ID + Reel# Backup_write clamp camid_bkclamp_a7r5_v1 (after CI38)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -144,8 +158,11 @@ DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_BUILD.update({"SA%d" % n: "ac4bc091cad1f1c035b8bd03d34a1a58" for n in (36, 37, 38)})   # shutterangle3_a7r5_v1
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "SA": "shutterangle3_a7r5_v1"}
-READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"CI%d" % n: "9975829cb7bd1c1f6e5cbc3eaa3438d2" for n in (36, 37, 38)})   # camid_a7r5_v1
+DESIGN_BUILD.update({"CK%d" % n: "80a0670f0827f7ca61e027bb17fa99f0" for n in (36, 37, 38)})   # camid_bkclamp_a7r5_v1
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og",
+               "SA": "shutterangle3_a7r5_v1", "CI": "camid_a7r5_v1", "CK": "camid_bkclamp_a7r5_v1"}
+READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36", "CI36", "CK36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 
 
@@ -156,9 +173,9 @@ def _step_split(k):
     raise ValueError(k)
 
 
-# Disjoint level bases: 5100+ keeps Part 1 (SA) and reserved Part 2/3 disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
+# Disjoint level bases: 5100+ keeps Part 1 (SA), Part 2 (CI/CK), and reserved Part 3 disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CI": 5200, "CK": 5300}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

@@ -519,8 +519,9 @@ def pb_state(P, d):
             got = P.read(APP + va, n)
             st.add("stock" if got == o else "target" if got == c else "other")
     for va, n, k, o, c in d["ds"]:
-        got = P.read(APP + va, n)
-        st.add("stock" if got == o else "target" if got == c else "other")
+        if k == 1:
+            got = P.read(APP + va, n)
+            st.add("stock" if got == o else "target" if got == c else "other")
     for va, fo, ot, no in d["ptr"]:
         v, = struct.unpack("<Q", P.read(APP + va, 8))
         st.add("stock" if v == APP + ot else "target")

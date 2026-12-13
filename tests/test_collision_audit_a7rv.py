@@ -30,6 +30,9 @@ import a7r5_run  # noqa: E402
 PART1_PREFIX = "SA"
 PART1_STEPS = ("SA36", "SA37", "SA38")
 PART1_LEVELS = {"SA36": 5136, "SA37": 5137, "SA38": 5138}
+PART2_PREFIXES = ("CI", "CK")
+PART2_STEPS = ("CI36", "CI37", "CI38", "CK36", "CK37", "CK38")
+PART2_LEVELS = {"CI36": 5236, "CI37": 5237, "CI38": 5238, "CK36": 5336, "CK37": 5337, "CK38": 5338}
 
 RESERVED_PARTS = {
     "part1": {
@@ -218,20 +221,26 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         all_sos = [v[0].lower() for v in a7r5_run.PINS.values()]
         self.assertEqual(len(all_sos), len(set(all_sos)))
 
-    def test_step1_only_and_part_reservations_mutually_disjoint(self):
-        # Step 1 must NOT add Part 2 (CI/CK) or Part 3 (CE/CB/BK) yet.
-        for part in ("part2", "part3"):
-            for pfx in RESERVED_PARTS[part]["prefixes"]:
-                self.assertNotIn(pfx, a7r5_run.PREFIX_BASES)
-                for n in (36, 37, 38):
-                    self.assertNotIn(f"{pfx}{n}", a7r5_run.PINS)
-                    self.assertNotIn(f"{pfx}{n}", a7r5_run.LEVELS)
+    def test_step2_only_and_part_reservations_mutually_disjoint(self):
+        # Step 2 registers Part 2 (CI/CK) cleanly; Part 3 (CE/CB/BK) must stay untouched/free.
+        for step, want_lvl in PART2_LEVELS.items():
+            self.assertIn(step, a7r5_run.WRITE_STEPS)
+            self.assertEqual(a7r5_run.LEVELS[step], want_lvl)
+        self.assertEqual(a7r5_run.PREFIX_BASES["CI"], 5200)
+        self.assertEqual(a7r5_run.PREFIX_BASES["CK"], 5300)
+
+        for pfx in RESERVED_PARTS["part3"]["prefixes"]:
+            self.assertNotIn(pfx, a7r5_run.PREFIX_BASES)
+            for n in (36, 37, 38):
+                self.assertNotIn(f"{pfx}{n}", a7r5_run.PINS)
+                self.assertNotIn(f"{pfx}{n}", a7r5_run.LEVELS)
 
         # Reserved bases and RX/RW intervals across Parts 1, 2, 3 must be pairwise disjoint.
         all_bases = [b for p in RESERVED_PARTS.values() for b in p["prefixes"].values()]
         self.assertEqual(len(all_bases), len(set(all_bases)))
-        # Ensure all Cinema Pro bases are strictly distinct from existing bases on HEAD.
-        other_bases = {b for k, b in a7r5_run.PREFIX_BASES.items() if k != PART1_PREFIX}
+        # Ensure all Cinema Pro bases are strictly distinct from existing non-Cinema-Pro bases on HEAD.
+        active_cp = {PART1_PREFIX, *PART2_PREFIXES}
+        other_bases = {b for k, b in a7r5_run.PREFIX_BASES.items() if k not in active_cp}
         self.assertEqual(set(all_bases) & other_bases, set())
 
         rx_ranges = [(k, *v["rx"]) for k, v in RESERVED_PARTS.items()]
@@ -275,20 +284,41 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         self.assertGreaterEqual(checked, 10)
 
     def test_zero_appfw_patch_cave_or_rw_collisions_across_head_and_all_branches(self):
-        sa_design = json.loads((ROOT / "windows/tools/modding/designs/shutterangle3_a7r5_v1.json").read_text(encoding="utf8"))
-        sa_hdr_path = CT6 / "helper/expected_pb_shutterangle3_a7r5_v1.h"
-        sa_writes, sa_all = _pb_writes_and_guards(sa_hdr_path.read_text(encoding="utf8"), sa_hdr_path)
+        own_names = ("shutterangle3_a7r5_v1", "camid_a7r5_v1", "camid_bkclamp_a7r5_v1")
+        own_hdrs = {f"expected_pb_{nm}.h" for nm in own_names}
+        per_design: dict[str, tuple[list[tuple[int, int]], list[tuple[int, int]]]] = {}
+        protected_writes: list[tuple[str, int, int]] = []
+        protected_all: list[tuple[str, int, int]] = []
 
-        # Writes + RX caves + RW state must not hit ANY other design's guards or writes;
-        # other designs' writes must not hit ANY SA guard or write.
-        protected_writes: list[tuple[str, int, int]] = [("shutterangle3_write", lo, hi) for lo, hi in sa_writes]
-        protected_all: list[tuple[str, int, int]] = [("shutterangle3_site", lo, hi) for lo, hi in sa_all]
-        for art, spans in _design_sites(sa_design).items():
-            if art == "appFw.so":
-                for lo, hi in spans:
-                    if lo >= 0x40:
-                        protected_writes.append(("shutterangle3_design", lo, hi))
-                        protected_all.append(("shutterangle3_design", lo, hi))
+        for nm in own_names:
+            des = json.loads((ROOT / f"windows/tools/modding/designs/{nm}.json").read_text(encoding="utf8"))
+            hdr_path = CT6 / f"helper/expected_pb_{nm}.h"
+            writes, alls = _pb_writes_and_guards(hdr_path.read_text(encoding="utf8"), hdr_path)
+            per_design[nm] = (writes, alls)
+            for lo, hi in writes:
+                protected_writes.append((f"{nm}_write", lo, hi))
+            for lo, hi in alls:
+                protected_all.append((f"{nm}_site", lo, hi))
+            for art, spans in _design_sites(des).items():
+                if art == "appFw.so":
+                    for lo, hi in spans:
+                        if lo >= 0x40:
+                            protected_writes.append((f"{nm}_design", lo, hi))
+                            protected_all.append((f"{nm}_design", lo, hi))
+
+        # Active Part 1 + Part 2 designs themselves must be mutually disjoint in writes vs sites.
+        for i in range(len(own_names)):
+            for j in range(i + 1, len(own_names)):
+                n1, n2 = own_names[i], own_names[j]
+                w1, a1 = per_design[n1]
+                w2, a2 = per_design[n2]
+                for lo1, hi1 in w1:
+                    for lo2, hi2 in a2:
+                        self.assertFalse(lo1 < hi2 and lo2 < hi1, f"Internal overlap {n1} write {lo1:#x}..{hi1:#x} vs {n2} site {lo2:#x}..{hi2:#x}")
+                for lo2, hi2 in w2:
+                    for lo1, hi1 in a1:
+                        self.assertFalse(lo2 < hi1 and lo1 < hi2, f"Internal overlap {n2} write {lo2:#x}..{hi2:#x} vs {n1} site {lo1:#x}..{hi1:#x}")
+
         for part, spec in RESERVED_PARTS.items():
             protected_writes.append((f"{part}_rx", *spec["rx"]))
             protected_writes.append((f"{part}_rw", *spec["rw"]))
@@ -311,7 +341,7 @@ class CollisionAuditA7rvTests(unittest.TestCase):
 
         # 1) Check every other expected_pb_*.h on HEAD
         for hdr in sorted((CT6 / "helper").glob("expected_pb_*.h")):
-            if hdr.name == "expected_pb_shutterangle3_a7r5_v1.h":
+            if hdr.name in own_hdrs:
                 continue
             txt = hdr.read_text(encoding="utf8")
             m = re.search(r'PB_LIB(?:_PATH)?\s+"([^"]+)"', txt)

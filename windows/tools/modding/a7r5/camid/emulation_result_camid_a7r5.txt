@@ -1,0 +1,14 @@
+Built camid_a7r5_v1 (pb_build=9975829cb7bd1c1f6e5cbc3eaa3438d2) and camid_bkclamp_a7r5_v1 (pb_build=80a0670f0827f7ca61e027bb17fa99f0)
+  CI36: libJit_a7r5_CI36.so (21104 bytes) sha256=a05da4d995a33eded6697c63d21b23f5d08978df4a6e2fc1ffea2e663dc38ee4
+  CI37: libJit_a7r5_CI37.so (22984 bytes) sha256=bc65681c3e792658c27f0af33d7acd83dba244662cf508deae063d7e4ea5fc96
+  CI38: libJit_a7r5_CI38.so (23008 bytes) sha256=bdfaad4f59ccffb469a03731893159865037ced60619120b3fb66a8f32fa9c07
+  CK36: libJit_a7r5_CK36.so (16792 bytes) sha256=3e4a7e2ebddf6f39ce76babea068eec387cb85657470c3a859c25ab6b700e07f
+  CK37: libJit_a7r5_CK37.so (18384 bytes) sha256=cdb3bf142fee8e67c4b670e67ef7c743ee07148744dbee647ca8e9a1f41cc74a
+  CK38: libJit_a7r5_CK38.so (18424 bytes) sha256=0ae2b6bdabbf991630e7835d899427978f7b5e8d7d5f80a1077c058bc19093b3
+=== AArch64 ELF Helper Lifecycle & Rollback Emulation (CI36..38 & CK36..38) ===
+  [PASS] CK36/37/38 lifecycle, guard refusals, and mid-write rollbacks (26 sites)
+  [PASS] CI36/37/38 lifecycle, guard refusals, and mid-write rollbacks (38 sites)
+=== Real A7R V 4.00 appFw.so Unicorn Functional Emulation ===
+  [PASS] MenuUtility col 16 + UI visibility (4 items, 30 choices, PRED_FN, REC1_INH_FN) stock vs CI37
+  [PASS] Reel-scan UNSETTLED handlers 1 & 2 enter setter on stock, skip cleanly on CI37
+  [PASS] Live Backup_write clamp (6 callers x 6 BKIDs + pass-throughs, live RAM unmutated)

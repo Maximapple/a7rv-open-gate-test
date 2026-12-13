@@ -195,6 +195,13 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 
 - **`shutter_angle_apply`** / **`shutter_angle_putback`** / **`shutter_angle_check`** (`shutter` / `shutter-putback` / `shutter-check`, steps `SA37` / `SA38` / `SA36`): standalone RAM-only shutter angle mode (19 stops `360°`..`5.6°`, default `180°`) in Movie and S&Q `S` / `M` / `Flex Manual Tv`; C1 toggles ON/OFF in active Movie/S&Q modes (passes straight through in Stills); `--shutter` also rides `apply` / `putback`. Uses volatile RAM-only `.bss` state (`0x08E83800`) and a disjoint `.rela.dyn` RX cave (`0x016B0020`); zero flash/NVRAM writes, cold boot returns to stock.
 
+## Camera ID + Reel# (File Settings, OFFLINE-EMULATED ONLY)
+
+**Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Built from A7R V 4.00 `appFw.so` and verified in full Unicorn emulation (AArch64 ELF helper lifecycle + real `appFw.so` execution, including live `Backup_write` clamp verification across all 6 callers and all 6 CamID/Reel BKIDs), in `windows/tools/modding/a7r5/camid/`:
+
+- **`camid_apply`** / **`camid_putback`** / **`camid_check`** (`camid` / `camid-putback` / `camid-check`, steps `CK37` + `CI37` / `CI38` + `CK38` / `CK36` + `CI36`): unlocks `File Settings` -> `Cam ID + Reel# Settings` (`Camera ID` A..Z, `Reel Number`, `Camera Position` C/L/R, `File Name Format` = `Cam ID + Reel#`), clears `REC1_INH_FN` lockout, and skips both reel-scan `UNSETTLED` setters (`0x33BE640`, `0x33C43C8`). `--camid` also rides `apply` / `putback`.
+- **`camid_bkclamp_a7r5_v1`** (`CK37`, disjoint Part 2 RX cave `0x016B4010..0x016B8010`, RW `.bss` slots `0x08E83A00..0x08E83B00`) runs **before** `CI37` and intercepts `Backup_write` in RAM so all 6 CamID/Reel BKIDs (`0x02CF1895`, `0x02CF029C`, `0x02CF1703`, `0x02CF1704`, `0x02CF18B0`, `0x02CF1894`) are clamped to safe stock defaults before flash commit without mutating live RAM; cold boot returns to stock.
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:

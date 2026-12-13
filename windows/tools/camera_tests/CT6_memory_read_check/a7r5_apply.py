@@ -121,13 +121,24 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Shutter Angle (shutterangle3_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
-         "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",)}
+         "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",),
+         # Camera ID + Reel# (camid_bkclamp_a7r5_v1 + camid_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+         "camid": ("CK37", "CI37"), "camid-putback": ("CI38", "CK38"), "camid-check": ("CK36", "CI36")}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 SHUTTER = ("shutter", "shutter-putback", "shutter-check")
-PB_ALONE = BIG6 + DSQ + SHUTTER                  # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "shutter")
+CAMID = ("camid", "camid-putback", "camid-check")
+PB_ALONE = BIG6 + DSQ + SHUTTER + CAMID          # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "camid-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "camid")
+CAMID_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
+                "appFw.so Unicorn emulation passed, including live Backup_write clamp of all 6 BKIDs).")
+CAMID_NOTES = [
+    "Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "CK37 hooks Backup_write via RX cave 0x016B4010..0x016B8010 + RW .bss slots 0x08E83A00..0x08E83B00 before CI37 unlocks File Settings -> Cam ID + Reel#.",
+    "Clamps all 6 CamID/Reel persistent BKIDs (0x02CF1895, 0x02CF029C, 0x02CF1703, 0x02CF1704, 0x02CF18B0, 0x02CF1894) to stock before flash save.",
+    "Cold boot (battery out 10s) restores stock.",
+]
 SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                   "appFw.so Unicorn emulation passed).")
 SHUTTER_NOTES = [
@@ -343,6 +354,8 @@ def plan(a):
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
     if getattr(a, "shutter", False) and a.what in WHOLE:
         steps = steps + STEPS["shutter"] if a.what == "apply" else STEPS["shutter-putback"] + steps
+    if getattr(a, "camid", False) and a.what in WHOLE:
+        steps = steps + STEPS["camid"] if a.what == "apply" else STEPS["camid-putback"] + steps
     return steps
 
 
@@ -499,6 +512,10 @@ def main():
                                                            "with putback: its put back first (SA38)")
     ap.add_argument("--shutter-only", action="store_true", help="apply only the Shutter Angle step (SA37, OFFLINE-EMULATED ONLY)")
     ap.add_argument("--shutter-putback", action="store_true", help="put back only the Shutter Angle step (SA38)")
+    ap.add_argument("--camid", action="store_true", help="with apply: add Camera ID + Reel# clamp+menu (CK37, CI37, OFFLINE-EMULATED ONLY); "
+                                                         "with putback: its put back first (CI38, CK38)")
+    ap.add_argument("--camid-only", action="store_true", help="apply only Camera ID + Reel# (CK37, CI37, OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--camid-putback", action="store_true", help="put back only Camera ID + Reel# (CI38, CK38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -507,6 +524,8 @@ def main():
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
     if a.shutter_only and a.shutter_putback:
         raise SystemExit("--shutter-only and --shutter-putback do not go together. Nothing was sent.")
+    if a.camid_only and a.camid_putback:
+        raise SystemExit("--camid-only and --camid-putback do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
@@ -519,12 +538,20 @@ def main():
             raise SystemExit("--%s runs the Shutter Angle step alone: it does not go with %s (use --shutter with apply or putback). Nothing was sent."
                              % ("shutter-only" if a.shutter_only else "shutter-putback", a.what))
         a.what = alone
+    if a.camid_only or a.camid_putback:
+        alone = "camid" if a.camid_only else "camid-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the Camera ID + Reel# step alone: it does not go with %s (use --camid with apply or putback). Nothing was sent."
+                             % ("camid-only" if a.camid_only else "camid-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback / --camid-only / --camid-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
     if a.shutter and a.what not in WHOLE + ("shutter", "shutter-putback"):
         raise SystemExit("--shutter goes with apply or putback (the Shutter Angle step alone: shutter / shutter-putback). Nothing was sent.")
+    if a.camid and a.what not in WHOLE + ("camid", "camid-putback"):
+        raise SystemExit("--camid goes with apply or putback (the Camera ID + Reel# step alone: camid / camid-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -566,6 +593,9 @@ def main():
     if a.what == "shutter" or (a.shutter and a.what == "apply"):
         for line in SHUTTER_NOTES:
             say("     " + line)
+    if a.what == "camid" or (a.camid and a.what == "apply"):
+        for line in CAMID_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
     elif a.movie_check:
@@ -600,12 +630,17 @@ def main():
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
     elif a.what == "shutter-check":
         say("This only READS: SA36 reports what the Shutter Angle cave and hook sites in appFw.so hold now. Nothing is written.")
+    elif a.what == "camid-check":
+        say("This only READS: CK36 and CI36 report what the Camera ID + Reel# clamp and menu sites in appFw.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in ("shutter", "shutter-putback"):
         say("The Shutter Angle step alone (%s): %s" % (steps[0], SHUTTER_STATUS))
+        say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
+    if a.what in ("camid", "camid-putback"):
+        say("The Camera ID + Reel# step alone (%s): %s" % (", ".join(steps), CAMID_STATUS))
         say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
@@ -757,6 +792,13 @@ def main():
     if a.what == "shutter-check":
         f = step_outcome()[1] or {}
         say("The Shutter Angle sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "CI37" in steps or "CK37" in steps:
+        say("The Camera ID + Reel# step (CK37 + CI37): " + CAMID_STATUS)
+    if "CI38" in steps or "CK38" in steps:
+        say("The Camera ID + Reel# step (CI38 + CK38) is put back: appFw.so sites restored to stock.")
+    if a.what == "camid-check":
+        f = step_outcome()[1] or {}
+        say("The Camera ID + Reel# sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
