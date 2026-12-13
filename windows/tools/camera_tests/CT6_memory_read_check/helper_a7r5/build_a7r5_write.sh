@@ -34,12 +34,17 @@ for L in 16 17; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcdfill_a7r5_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_S$L.so"
   # C = the full-height fine window vwin_a7r5_v2 (apply/putback --full-window; header: modding/a7r5/gen_vwin_a7r5.py)
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_vwin_a7r5_v2.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_C$L.so"
+  # AW / LA = Wave 5 Part A (OFFLINE-EMULATED ONLY): AWB Priority parity (gen_awb_fx2_a7r5.py) and Erlla Method 05 lens AF bypass (gen_lens_af_bypass_a7r5.py)
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awb_fx2_a7r5_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_AW$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lens_af_bypass_a7r5_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_LA$L.so"
 done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_L$L.so"
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_I$L.so"
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v3.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_M$L.so"
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_J$L.so"
+  # OH = Wave 5 Part A (OFFLINE-EMULATED ONLY): XAVC S-I 4K as HEVC all-intra at 3840x2560 (gen_ogfilesih2560_a7r5.py)
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesih2560_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_OH$L.so"
 done
 "${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_N19.so"
 # G = the Big 6 Home Screen step (kit 0.3): big6_a7r5_v1, three key-type bytes of appFw.so's custom-key table. Levels 36 (check, read-only),
@@ -54,4 +59,4 @@ for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3og.h"' readcheck.c -o "$H/libJit_a7r5_O$L.so"
 done
 cd "$H"
-for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38 A36 A37 A38 O36 O37 O38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done
+for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 AW16 AW17 LA16 LA17 L19 L20 N19 I19 I20 M19 M20 J19 J20 OH19 OH20 G36 G37 G38 A36 A37 A38 O36 O37 O38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done

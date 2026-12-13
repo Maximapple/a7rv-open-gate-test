@@ -189,6 +189,15 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 `windows/tools/modding/a7r5/dsqmenu/` (README there) and `windows/tools/modding/a7r5/gen_vwin_a7r5.py`; offline tests in `tests/`
 (`test_dsqmenu_a7rv.py`, `test_vwin_a7rv.py`; they run the real libraries in Unicorn when the firmware files are given).
 
+## Wave 5 Part A additions (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+
+All Wave 5 Part A steps below are **OFFLINE-EMULATED ONLY — not yet tested on physical hardware** (Unicorn AArch64 + Thumb-2 / AArch64 binary emulation against A7R V 4.00 firmware images; 0 B flash/settings writes, volatile RAM only, cold boot returns to stock):
+
+- **FX2 AWB Priority parity (`AW16`/`AW17`, `awb_fx2_a7r5_v1`):** ports FX2 AWB Priority tuning to `cpapp-b.bin` (`0x24ade8..0x24ae12`, 3 word sites, 0 B cave): Standard (`fp=0`) untouched, Ambience (`fp=1`) `-1`, White (`fp=2`) `+97`. Launchers: `awb_fx2_apply` / `awb_fx2_putback` (`--awb-only`, `--awb-putback`, or `--awb` with `apply`/`putback`). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+- **Erlla Method 05 non-Sony lens AF filter bypass (`LA16`/`LA17`, `lens_af_bypass_a7r5_v1`):** ports the single-word getter bypass (`0xa6bce2` `movw r0, #0xe5b1` -> `movs r0, #0; bx lr`, 0 B cave) on A7R V 4.00's `cpapp-b.bin` Erlla Method 05 path (`0x3f4d84` info7 -> `0xa6bca0` setter -> `0xa6bce2` getter -> `0xa6bcee` 0x3f3 bitmask filter). Launchers: `lens_af_bypass_apply` / `lens_af_bypass_putback` (`--lens-af-bypass-only`, `--lens-af-bypass-putback`, or `--lens-af-bypass` with `apply`/`putback`). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+- **XAVC S-I 4K recorded as HEVC all-intra (`OH19`/`OH20`, `ogfilesih2560_a7r5_v1`):** records XAVC S-I 4K (23.98p and 25p, `M=1, N=1, Nd=1`) as HEVC (`hvc1`, 4:2:2 10-bit) at `3840x2560` on top of `L19` (`ogfile2560_hs_s_a7r5_v2`) or `M19` (`_v3`), using `--si-hevc` with `apply`/`putback` in place of AVC S-I (`I19`/`J20`). Patches `libmpr.so` (`g_videoParamComb` row 9 `0x2d1730` and MP4 track config jump entry `0x2d9988`) and `av-cam.bin` (descriptors 113/114/116/117 and dormant profiles `100901`/`101000`). **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+- **`pal25_hevc_422` intentionally omitted (no duplicate):** PAL 25p XAVC S 4K 4:2:2 10-bit -> HEVC (`appFw.so` `0x358a880` / `0x3584d50` VPC `2 -> 7`) is already covered by hardware-tested `a7rv#9` (`hevc25p_a7r5_v1`, `H36..H38`), so `pal25_hevc_422` is intentionally omitted here to avoid duplicate/conflicting patches.
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:
@@ -199,7 +208,7 @@ Zip `windows/camera_private` (every OS writes there; the Android app has an Expo
 
 ## What is inside
 
-`windows/tools` holds everything every OS runs: the session scripts, 34 pinned helper libraries with their C source and build scripts,
+`windows/tools` holds everything every OS runs: the session scripts, 40 pinned helper libraries with their C source and build scripts,
 the designs (JSON: every byte each step changes, with the stock bytes it must find first), the builders and emulations that produced
 them, and a pinned copy of Sony-PMCA-RE for the USB service login. `PORT_NOTES.md` has the technical summary.
 

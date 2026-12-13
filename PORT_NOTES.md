@@ -25,6 +25,9 @@ mode's own column (window flags, start block, half height).
 | I19 | `ogfilesi2560_a7r5_v1` | XAVC S-I 4K: 16 av-cam sites + 1 libmpr row |
 | J19 / J20 | `ogfilesi2560_a7r5_v2` | the same plus 29.97p (24 sites); `--rate30`. J20 is the put back of either |
 | S16 / S17 | `lcdfill_a7r5_v1` | the 3:2 rear panel: fit word of a 16:9 picture 3 -> 0 (fill) and the three focus-frame rectangles (7 words; the A7 IV's step). Sent only to rear panel type 3 |
+| AW16 / AW17 | `awb_fx2_a7r5_v1` | **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** `cpapp-b.bin` AWB Priority consumer `0x24ade8..0x24ae12` (3 words, 0 B cave): Standard untouched, Ambience `-1`, White `+97` |
+| LA16 / LA17 | `lens_af_bypass_a7r5_v1` | **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** `cpapp-b.bin` Erlla Method 05 getter `0xa6bce2` (`movw r0, #0xe5b1` -> `movs r0, #0; bx lr`, 1 word, 0 B cave): bypasses non-Sony lens AF `0x3f3` filter |
+| OH19 / OH20 | `ogfilesih2560_a7r5_v1` | **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** `libmpr.so` (2 sites) + `av-cam.bin` (28 sites, descriptors 113/114/116/117 + dormant profiles `100901`/`101000`): XAVC S-I 4K (23.98p/25p) recorded as HEVC all-intra (`M=1, N=1`) at `3840x2560` (`--si-hevc`, in place of `I19`/`J20`) |
 
 No raw-write-buffer step (the stock unit, 26,040,064 bytes, holds the 4800 x 3188 stage at one byte per pixel), no resize-override step
 (this body has none), no C-key preview routine, no playback step (the playback path is the A7 IV's, which plays 3840x2560 clips).

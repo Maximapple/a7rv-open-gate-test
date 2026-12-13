@@ -1,0 +1,299 @@
+{
+ "schema_version": 1,
+ "design": "ogfilesih2560_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+ "title": "XAVC S-I 4K recorded as HEVC all-intra (M=1, N=1) at 3840x2560 (23.98p and 25p)",
+ "kind": "mp",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "goes_with": "ogfile2560_hs_s_a7r5_v2 (L19) or _v3 (M19), in place of AVC S-I I19/J19",
+ "artifact_sha256": {
+  "av-cam.bin": "640740f3bbd7e20cf49be3288f496415b1d045020c5b9a46ea77fb187699ab04",
+  "libmpr.so": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af"
+ },
+ "persistent_writes": false,
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x2d1730",
+   "va": "0x2d1730",
+   "old": "00000000000f7008",
+   "new": "01000000000f000a",
+   "note": "g_videoParamComb row 9 (XAVC S-I 4K): codec 0 (AVC) -> 1 (HEVC) and 3840x2160 -> 3840x2560; intra=1, 4:2:2 10-bit kept",
+   "code": false
+  },
+  {
+   "binary": "libmpr.so",
+   "file_off": "0x2d9988",
+   "va": "0x2d9988",
+   "old": "7600",
+   "new": "6c00",
+   "note": "MP4 track config 0x2229bc, jump table entry 8 (row 9): 0x222bbc (avc1) -> 0x222b94 (hvc1, 4:2:2 10-bit -> 0x222a80)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390ee4",
+   "va": "0xffffffc001390ee4",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #113 (25p qc 13): format 0x18 (XAVCS_MP4_I) -> 0xe (HEVC_MP4)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390f08",
+   "va": "0xffffffc001390f08",
+   "old": "00000000f59a0100ffffffff00000000",
+   "new": "01000000258a0100ffffffff01000000",
+   "note": "descriptor #113: +0x24 0->1, key 105205->100901, +0x30 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390f20",
+   "va": "0xffffffc001390f20",
+   "old": "08000000",
+   "new": "06000000",
+   "note": "descriptor #113: +0x3c (CreateCh +0x68) 8->6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390f5c",
+   "va": "0xffffffc001390f5c",
+   "old": "020000000000000f7008010201000004",
+   "new": "020001000000000f000a010202010004",
+   "note": "descriptor #113: EncCdMode 0->1, 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390f74",
+   "va": "0xffffffc001390f74",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #114 (23.98p qc 14): format 0x18 -> 0xe",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390f98",
+   "va": "0xffffffc001390f98",
+   "old": "00000000f69a0100ffffffff00000000",
+   "new": "01000000888a0100ffffffff01000000",
+   "note": "descriptor #114: +0x24 0->1, key 105206->101000, +0x30 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390fb0",
+   "va": "0xffffffc001390fb0",
+   "old": "08000000",
+   "new": "06000000",
+   "note": "descriptor #114: +0x3c (CreateCh +0x68) 8->6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x390fec",
+   "va": "0xffffffc001390fec",
+   "old": "020000000000000f7008010201000004",
+   "new": "020001000000000f000a010202010004",
+   "note": "descriptor #114: EncCdMode 0->1, 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x391094",
+   "va": "0xffffffc001391094",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #116 (25p qc 18): format 0x18 -> 0xe",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3910b8",
+   "va": "0xffffffc0013910b8",
+   "old": "00000000f89a0100ffffffff00000000",
+   "new": "01000000258a0100ffffffff01000000",
+   "note": "descriptor #116: +0x24 0->1, key 105208->100901, +0x30 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3910d0",
+   "va": "0xffffffc0013910d0",
+   "old": "07000000",
+   "new": "06000000",
+   "note": "descriptor #116: +0x3c (CreateCh +0x68) 7->6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x39110c",
+   "va": "0xffffffc00139110c",
+   "old": "020000000000000f7008010201000004",
+   "new": "020001000000000f000a010202010004",
+   "note": "descriptor #116: EncCdMode 0->1, 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x391124",
+   "va": "0xffffffc001391124",
+   "old": "18000000",
+   "new": "0e000000",
+   "note": "descriptor #117 (23.98p qc 19): format 0x18 -> 0xe",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x391148",
+   "va": "0xffffffc001391148",
+   "old": "00000000f99a0100ffffffff00000000",
+   "new": "01000000888a0100ffffffff01000000",
+   "note": "descriptor #117: +0x24 0->1, key 105209->101000, +0x30 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x391160",
+   "va": "0xffffffc001391160",
+   "old": "07000000",
+   "new": "06000000",
+   "note": "descriptor #117: +0x3c (CreateCh +0x68) 7->6",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x39119c",
+   "va": "0xffffffc00139119c",
+   "old": "020000000000000f7008010201000004",
+   "new": "020001000000000f000a010202010004",
+   "note": "descriptor #117: EncCdMode 0->1, 3840x2160->3840x2560, CodecType 1->2 (HEVC), PredMode 0->1",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c25e8",
+   "va": "0xffffffc0013c25e8",
+   "old": "8016a80c",
+   "new": "000f000a",
+   "note": "profile 100901: raster +0x04 5760x3240 -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c2618",
+   "va": "0xffffffc0013c2618",
+   "old": "80160000a80c0000",
+   "new": "000f0000000a0000",
+   "note": "profile 100901: raster +0x34 -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c2630",
+   "va": "0xffffffc0013c2630",
+   "old": "c021",
+   "new": "8016",
+   "note": "profile 100901: +0x4c 8640 -> 5760 (1.5x width)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c263a",
+   "va": "0xffffffc0013c263a",
+   "old": "6006",
+   "new": "0005",
+   "note": "profile 100901: +0x56 first-core rows 1632 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c266e",
+   "va": "0xffffffc0013c266e",
+   "old": "8016a80c",
+   "new": "000f000a",
+   "note": "profile 100901: raster +0x8a -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c267b",
+   "va": "0xffffffc0013c267b",
+   "old": "0318001800",
+   "new": "0101000100",
+   "note": "profile 100901: M 3->1, N/Nd 24/24->1/1 (I pictures only)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c26e8",
+   "va": "0xffffffc0013c26e8",
+   "old": "8016a80c",
+   "new": "000f000a",
+   "note": "profile 101000: raster +0x04 5760x3240 -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c2718",
+   "va": "0xffffffc0013c2718",
+   "old": "80160000a80c0000",
+   "new": "000f0000000a0000",
+   "note": "profile 101000: raster +0x34 -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c2730",
+   "va": "0xffffffc0013c2730",
+   "old": "c021",
+   "new": "8016",
+   "note": "profile 101000: +0x4c 8640 -> 5760 (1.5x width)",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c273a",
+   "va": "0xffffffc0013c273a",
+   "old": "6006",
+   "new": "0005",
+   "note": "profile 101000: +0x56 first-core rows 1632 -> 1280",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c276e",
+   "va": "0xffffffc0013c276e",
+   "old": "8016a80c",
+   "new": "000f000a",
+   "note": "profile 101000: raster +0x8a -> 3840x2560",
+   "code": false
+  },
+  {
+   "binary": "av-cam.bin",
+   "file_off": "0x3c277b",
+   "va": "0xffffffc0013c277b",
+   "old": "0318001800",
+   "new": "0101000100",
+   "note": "profile 101000: M 3->1, N/Nd 24/24->1/1 (I pictures only)",
+   "code": false
+  }
+ ],
+ "summary": {
+  "libmpr.so": {
+   "sites": 2,
+   "bytes": 10,
+   "code_sites": 0
+  },
+  "av-cam.bin": {
+   "sites": 28,
+   "bytes": 210,
+   "code_sites": 0
+  }
+ }
+}

@@ -119,12 +119,18 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Wave 5 Part A (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+         # FX2 AWB Priority tuning (awb_fx2_a7r5_v1: White +97, Ambience -1) and Erlla Method 05 lens AF bypass (lens_af_bypass_a7r5_v1)
+         "awb": ("AW16",), "awb-putback": ("AW17",),
+         "lens-af": ("LA16",), "lens-af-putback": ("LA17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+AWB = ("awb", "awb-putback")
+LENSAF = ("lens-af", "lens-af-putback")
+PB_ALONE = BIG6 + DSQ + AWB + LENSAF             # guarded standalone steps: no open-gate read-only check first (each library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+PB_APPLY = ("big6", "dsq", "dsq-og", "awb", "lens-af")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -311,7 +317,9 @@ def plan(a):
     if a.no_meta:
         steps = tuple("N19" if k == "L19" else k for k in steps)
     if a.no_si:
-        steps = tuple(k for k in steps if k not in ("I19", "J19", "J20"))
+        steps = tuple(k for k in steps if k not in ("I19", "J19", "J20", "OH19", "OH20"))
+    if getattr(a, "si_hevc", False) and a.what in WHOLE:
+        steps = tuple({"I19": "OH19", "J20": "OH20"}.get(k, k) for k in steps)
     if a.real_rows:
         steps = tuple({"L5": "R5", "L6": "R6"}.get(k, k) for k in steps)
     if getattr(a, "full_window", False):            # C16 straight after L5/R5; C17 straight before L6/R6 (L6/R6 refuse while C16 is in place)
@@ -329,6 +337,10 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "awb", False) and a.what in WHOLE:
+        steps = steps + STEPS["awb"] if a.what == "apply" else STEPS["awb-putback"] + steps
+    if getattr(a, "lens_af_bypass", False) and a.what in WHOLE:
+        steps = steps + STEPS["lens-af"] if a.what == "apply" else STEPS["lens-af-putback"] + steps
     return steps
 
 
@@ -481,22 +493,53 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--awb", action="store_true", help="with apply/putback: FX2-style AWB Priority tuning (AW16/AW17, awb_fx2_a7r5_v1; White +97, Ambience -1; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--awb-only", action="store_true", help="apply only the FX2 AWB Priority step (AW16; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--awb-putback", action="store_true", help="put back only the FX2 AWB Priority step (AW17; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--lens-af-bypass", action="store_true", help="with apply/putback: Erlla Method 05 non-Sony lens AF filter bypass (LA16/LA17, lens_af_bypass_a7r5_v1; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--lens-af-bypass-only", action="store_true", help="apply only the lens AF bypass step (LA16; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--lens-af-bypass-putback", action="store_true", help="put back only the lens AF bypass step (LA17; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--si-hevc", action="store_true", help="with apply/putback: record XAVC S-I 4K as HEVC all-intra (OH19/OH20, ogfilesih2560_a7r5_v1, 23.98p and 25p; OFFLINE-EMULATED ONLY)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     if a.big6_only and a.big6_putback:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    if a.awb_only and a.awb_putback:
+        raise SystemExit("--awb-only and --awb-putback do not go together. Nothing was sent.")
+    if a.lens_af_bypass_only and a.lens_af_bypass_putback:
+        raise SystemExit("--lens-af-bypass-only and --lens-af-bypass-putback do not go together. Nothing was sent.")
+    standalone_picks = []
     if a.big6_only or a.big6_putback:
-        alone = "big6" if a.big6_only else "big6-putback"
+        standalone_picks.append(("big6" if a.big6_only else "big6-putback", "--big6-only" if a.big6_only else "--big6-putback", "--big6"))
+    if a.awb_only or a.awb_putback:
+        standalone_picks.append(("awb" if a.awb_only else "awb-putback", "--awb-only" if a.awb_only else "--awb-putback", "--awb"))
+    if a.lens_af_bypass_only or a.lens_af_bypass_putback:
+        standalone_picks.append(("lens-af" if a.lens_af_bypass_only else "lens-af-putback",
+                                 "--lens-af-bypass-only" if a.lens_af_bypass_only else "--lens-af-bypass-putback", "--lens-af-bypass"))
+    if len(standalone_picks) > 1:
+        raise SystemExit("Pick at most one standalone flag (%s). Nothing was sent." % ", ".join(x[1] for x in standalone_picks))
+    if standalone_picks:
+        alone, flag_used, ride_flag = standalone_picks[0]
         if a.what not in (None, alone):
-            raise SystemExit("--%s runs the Big 6 step alone: it does not go with %s (use --big6 with apply or putback). Nothing was sent."
-                             % ("big6-only" if a.big6_only else "big6-putback", a.what))
+            raise SystemExit("%s runs standalone: it does not go with %s (use %s with apply or putback). Nothing was sent."
+                             % (flag_used, a.what, ride_flag))
         a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --awb-only / --lens-af-bypass-only" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
+    if a.awb and a.what not in WHOLE + ("awb", "awb-putback"):
+        raise SystemExit("--awb goes with apply or putback (standalone: --awb-only or --awb-putback). Nothing was sent.")
+    if a.lens_af_bypass and a.what not in WHOLE + ("lens-af", "lens-af-putback"):
+        raise SystemExit("--lens-af-bypass goes with apply or putback (standalone: --lens-af-bypass-only or --lens-af-bypass-putback). Nothing was sent.")
+    if a.si_hevc and a.what not in WHOLE:
+        raise SystemExit("--si-hevc goes with apply or putback. Nothing was sent.")
+    if a.si_hevc and a.no_si:
+        raise SystemExit("--si-hevc and --no-si say opposite things. Nothing was sent.")
+    if a.si_hevc and a.rate30:
+        raise SystemExit("--si-hevc covers 23.98p and 25p only and does not go with --rate30. Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE

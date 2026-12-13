@@ -55,7 +55,10 @@
   "--big6",
   "--full-window",
   "--no-real-rows",
-  "--dsq"
+  "--dsq",
+  "--awb",
+  "--lens-af-bypass",
+  "--si-hevc"
  ],
  "modes": [
   {
@@ -280,6 +283,34 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "AWB FX2 apply",
+   "args": [
+    "--awb-only"
+   ],
+   "text": "Standalone RAM-only step AW16 (awb_fx2_a7r5_v1): FX2-style AWB Priority tuning in cpapp-b.bin (Standard untouched, Ambience -1, White +97; 0 B cave, volatile RAM only). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "AWB FX2 putback",
+   "args": [
+    "--awb-putback"
+   ],
+   "text": "Put back the FX2 AWB Priority step (AW17, awb_fx2_a7r5_v1). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Lens AF bypass apply",
+   "args": [
+    "--lens-af-bypass-only"
+   ],
+   "text": "Standalone RAM-only step LA16 (lens_af_bypass_a7r5_v1): bypasses Erlla Method 05 non-Sony lens AF capability filter in cpapp-b.bin (getter 0xa6bce2 -> return 0; 0 B cave, volatile RAM only). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Lens AF bypass putback",
+   "args": [
+    "--lens-af-bypass-putback"
+   ],
+   "text": "Put back the Erlla Method 05 lens AF bypass step (LA17, lens_af_bypass_a7r5_v1). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ]
 }
