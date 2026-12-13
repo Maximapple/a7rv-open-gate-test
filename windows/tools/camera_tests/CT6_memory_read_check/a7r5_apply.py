@@ -119,12 +119,24 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Shutter Angle (shutterangle3_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+         "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+SHUTTER = ("shutter", "shutter-putback", "shutter-check")
+PB_ALONE = BIG6 + DSQ + SHUTTER                  # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter")
+SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
+                  "appFw.so Unicorn emulation passed).")
+SHUTTER_NOTES = [
+    "Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "Active in Movie (S / M / Flex Manual Tv) and S&Q (S / M / Flex Manual Tv); Stills runs stock.",
+    "Shutter dial steps shutter angle across 19 cine stops (360°..5.6°, default 180°); FPS / File Format changes recalculate shutter speed.",
+    "C1 toggles Shutter Angle mode ON/OFF in active Movie/S&Q Tv/M modes (passes straight through in Stills).",
+    "Volatile RAM-only .bss state (0x08E83800) + RX cave (0x016B0020): zero flash writes; cold boot (battery out 10s) returns to stock.",
+]
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -329,6 +341,8 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "shutter", False) and a.what in WHOLE:
+        steps = steps + STEPS["shutter"] if a.what == "apply" else STEPS["shutter-putback"] + steps
     return steps
 
 
@@ -481,22 +495,36 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--shutter", action="store_true", help="with apply: add Shutter Angle (SA37, shutterangle3_a7r5_v1, OFFLINE-EMULATED ONLY); "
+                                                           "with putback: its put back first (SA38)")
+    ap.add_argument("--shutter-only", action="store_true", help="apply only the Shutter Angle step (SA37, OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--shutter-putback", action="store_true", help="put back only the Shutter Angle step (SA38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     if a.big6_only and a.big6_putback:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    if a.shutter_only and a.shutter_putback:
+        raise SystemExit("--shutter-only and --shutter-putback do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
             raise SystemExit("--%s runs the Big 6 step alone: it does not go with %s (use --big6 with apply or putback). Nothing was sent."
                              % ("big6-only" if a.big6_only else "big6-putback", a.what))
         a.what = alone
+    if a.shutter_only or a.shutter_putback:
+        alone = "shutter" if a.shutter_only else "shutter-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs the Shutter Angle step alone: it does not go with %s (use --shutter with apply or putback). Nothing was sent."
+                             % ("shutter-only" if a.shutter_only else "shutter-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
+    if a.shutter and a.what not in WHOLE + ("shutter", "shutter-putback"):
+        raise SystemExit("--shutter goes with apply or putback (the Shutter Angle step alone: shutter / shutter-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -535,6 +563,9 @@ def main():
     if a.what == "big6" or (a.big6 and a.what == "apply"):
         for line in BIG6_NOTES:
             say("     " + line)
+    if a.what == "shutter" or (a.shutter and a.what == "apply"):
+        for line in SHUTTER_NOTES:
+            say("     " + line)
     if movie:
         say("  then one read-only session (dump) in Movie: it records the state for the report. Nothing is written in it.")
     elif a.movie_check:
@@ -567,10 +598,15 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "shutter-check":
+        say("This only READS: SA36 reports what the Shutter Angle cave and hook sites in appFw.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("shutter", "shutter-putback"):
+        say("The Shutter Angle step alone (%s): %s" % (steps[0], SHUTTER_STATUS))
+        say("  Checks its own guards and sites in appFw.so and writes nothing unless every guard matches.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
             % ("G37" if a.what == "big6" else "G38"))
@@ -714,6 +750,13 @@ def main():
     if a.what in ("dsq-check", "dsq-og-check"):
         f = step_outcome()[1] or {}
         say("The De-Squeeze sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if "SA37" in steps:
+        say("The Shutter Angle step (SA37): " + SHUTTER_STATUS)
+    if "SA38" in steps:
+        say("The Shutter Angle step (SA38) is put back: appFw.so sites restored to stock.")
+    if a.what == "shutter-check":
+        f = step_outcome()[1] or {}
+        say("The Shutter Angle sites: %s." % (f.get("outcome_line") or "see the lines above"))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

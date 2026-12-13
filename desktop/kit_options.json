@@ -44,6 +44,14 @@
    ],
    "default": false,
    "text": "With apply: one more step at the end, G37: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, any key > HOME; C3 is free on this kit). In movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. With putback: its put back first (G38). Three bytes of the custom-key table; not with screen or the tests. Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
+  },
+  {
+   "name": "Shutter Angle (Movie/S&Q)",
+   "args": [
+    "--shutter"
+   ],
+   "default": false,
+   "text": "With apply: add SA37 (shutterangle3_a7r5_v1, OFFLINE-EMULATED ONLY — not yet tested on physical hardware): cine shutter angle mode (360°..5.6°, default 180°) in Movie and S&Q S/M/Flex Manual Tv with C1 toggle and RAM-only state; with putback: puts back SA38 first."
   }
  ],
  "extra": [
@@ -55,7 +63,8 @@
   "--big6",
   "--full-window",
   "--no-real-rows",
-  "--dsq"
+  "--dsq",
+  "--shutter"
  ],
  "modes": [
   {
@@ -280,6 +289,27 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "Shutter Angle only",
+   "args": [
+    "shutter"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Standalone RAM-only step SA37 (shutterangle3_a7r5_v1): cine shutter angle (360°..5.6°, default 180°) in Movie and S&Q S/M/Flex Manual Tv, toggled with C1; volatile RAM-only state (cold boot returns to stock)."
+  },
+  {
+   "name": "Put back Shutter Angle",
+   "args": [
+    "shutter-putback"
+   ],
+   "text": "Put back Shutter Angle (SA38, shutterangle3_a7r5_v1). A cold boot does the same."
+  },
+  {
+   "name": "Shutter Angle check",
+   "args": [
+    "shutter-check"
+   ],
+   "text": "Read-only (SA36, shutterangle3_a7r5_v1): what the Shutter Angle cave and hook sites in appFw.so hold now (READY, APPLIED, or NOT READY). Nothing is written."
   }
  ]
 }
