@@ -64,8 +64,7 @@ new device: install the driver for that one too, then run the step again.
 `.command` file: System Settings, Privacy & Security, "Open Anyway".
 
 **The desktop window:** `windows/open_gate_window.cmd`, `macos/open_gate_window.command` and `linux/open_gate_window.sh` open a window
-with every write launcher as a button, the boxes *Replug between steps* and *Movie check after apply*, the extra options, Self-test and
-Dry run. It runs the same script as the launchers and asks its questions in dialogs. It needs a Python with Tk; more in
+with the open-gate states table, single mods (and put-backs), add-ons, extra options, Self-test and Dry run. It runs the same script as the launchers and asks its questions in dialogs; on macOS and Linux it asks for your password once while the window is open (or never on macOS with Keychain), lets you type the firmware version and tick `-y` (which also works on the command line along with `--firmware VERSION`), and remembers your picks for next time. It needs a Python with Tk (`macos/setup.command` installs `python-tk` on Homebrew Python); more in
 `desktop/README.md`.
 
 If a run stops, it prints the reason and whether anything was sent. Two common ones: *the camera is in service mode but that device has
