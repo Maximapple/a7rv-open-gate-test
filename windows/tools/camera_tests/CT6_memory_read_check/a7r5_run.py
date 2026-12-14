@@ -129,7 +129,31 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # ARRI LogC4 / AWG4 and RED Log3G10 / RWG (offline-emulated only -- not yet tested on physical hardware):
+    # Gamma LUTs (LC16/17, LG16/17) replace S-Log3 LUTs in volatile cpapp-b.bin RAM (903 words); Table A (AW16/17, RW16/17) updates 0x02a4000d in coprocessor RAM (39 words).
+    "LC16": ("libJit_a7r5_LC16.so", "7a624663c91466c57cc65c44a13ace6a576ca339d24bfa95a2dba6c741ddb633",
+             "apply logc4_a7r5_v1 (ARRI LogC4 in place of S-Log3; 903 words in volatile RAM; offline-emulated only)"),
+    "LC17": ("libJit_a7r5_LC17.so", "57164c33604e0f994d690a7b698bbc793c4eb172bd81ddd6717259ef3005d970",
+             "put back logc4_a7r5_v1 (restore stock S-Log3 gamma LUTs)"),
+    "AW16": ("libJit_a7r5_AW16.so", "da3264ebc176b17a833a2f4e7c5256a3012173a0b67e9534237ca927fab865ae",
+             "apply awg4_a7r5_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine Table A in 0x02a4000d; 39 words; offline-emulated only)"),
+    "AW17": ("libJit_a7r5_AW17.so", "3661de14c166ecb9e8a4980a74ddb487cdbb52997c183f698397e508f05ceb0d",
+             "put back awg4_a7r5_v1 (restore stock S-Gamut3.Cine Table A matrices)"),
+    "LG16": ("libJit_a7r5_LG16.so", "b039a691dce85b0fb6eefcfb6d100ed292a4498e3a8445bf772f379aed06dd39",
+             "apply log3g10_a7r5_v1 (RED Log3G10 v3 in place of S-Log3; 903 words in volatile RAM; offline-emulated only)"),
+    "LG17": ("libJit_a7r5_LG17.so", "dc040287f92868757120080b14c7c5be32e4a9d5e7c611053aee80a61e3ce129",
+             "put back log3g10_a7r5_v1 (restore stock S-Log3 gamma LUTs)"),
+    "RW16": ("libJit_a7r5_RW16.so", "3d8e11c7b5406b0b4a0e31ac358d51641d4433aae4ec599823a8c827152e82a1",
+             "apply rwg_a7r5_v1 (REDWideGamutRGB in place of S-Gamut3.Cine Table A in 0x02a4000d; 39 words; offline-emulated only)"),
+    "RW17": ("libJit_a7r5_RW17.so", "51d8737329cdb557da3a91aee457bd43f4428dac170558741c997272d0b0545b",
+             "put back rwg_a7r5_v1 (restore stock S-Gamut3.Cine Table A matrices)"),
 }
+_STEP_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
+               "G": 1200, "A": 2900, "C": 3000, "O": 3100, "LC": 3200, "AW": 3300, "LG": 3400, "RW": 3500}
+
+def _split_step(step):
+    i = next(idx for idx, ch in enumerate(step) if ch.isdigit())
+    return step[:i], int(step[i:])
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
@@ -140,8 +164,7 @@ READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins an
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: _STEP_BASES[p] + n for k in WRITE_STEPS for p, n in (_split_step(k),)})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -168,7 +191,7 @@ def write_result(data):
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %d" % _split_step(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -549,7 +572,8 @@ def run_helper(data):
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
                     else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _split_step(WHICH)[1]
+        text = "readcheck 1 level %d\neuid 0\n== level %d\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a7r5

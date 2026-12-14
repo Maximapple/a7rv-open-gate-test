@@ -18,40 +18,65 @@
 # 3,188-row stage), no resize-override step (this body has no override) and no C-key routine.
 set -e
 H="$(cd "$(dirname "$0")" && pwd)"
-SEN="$H/../../../work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libsencore.so"
+ZIG_PYTHON="${ZIG_PYTHON:-../../../work/venv_zig/Scripts/python.exe}"
+SEN="${SEN:-$H/../../../work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libsencore.so}"
+OUT="${OUT_DIR:-$H}"
 cd "$H/../helper"
-CC=(../../../work/venv_zig/Scripts/python.exe -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
+CC=("$ZIG_PYTHON" -m ziglang cc -target aarch64-linux-gnu -std=gnu11 -O1 -Wall -Wextra -Werror -fPIC -shared -nostdlib -ffreestanding
     -fno-stack-protector -fno-builtin -fno-asynchronous-unwind-tables -Wl,-soname,libJit.so -Wl,--no-undefined -Wl,-z,now -g0 -s -Wl,-z,max-page-size=4096)
 SENSOR=(-DIMAGER=0x1774e9cUL -DCTRL_DRVPARAM=0x690U -DREC=0x160U)
+ALL_STEPS="L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38 A36 A37 A38 O36 O37 O38 LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17"
+STEPS="${ONLY_STEPS:-$ALL_STEPS}"
+want_step() { [ -z "${ONLY_STEPS:-}" ] || [[ " $ONLY_STEPS " == *" $1 "* ]]; }
 for L in 5 6; do
   for PAIR in L:ogsq_a7r5_v1 R:ogh2560_a7r5_v1 B:fhband_a7r5_v1 T:ogbb_a7r5_v1; do
     S="${PAIR%%:*}"; D="${PAIR##*:}"
-    "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" "${SENSOR[@]}" readcheck.c "$SEN" -o "$H/libJit_a7r5_$S$L.so"
+    if want_step "$S$L"; then
+      "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$D.h\"" "-DDESIGN_LABEL=\"$D\"" "${SENSOR[@]}" readcheck.c "$SEN" -o "$OUT/libJit_a7r5_$S$L.so"
+    fi
   done
 done
 for L in 16 17; do
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_outsz2560_a7r5_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_L$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcdfill_a7r5_v1.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_S$L.so"
+  if want_step "L$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_outsz2560_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_L$L.so"
+  fi
+  if want_step "S$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_lcdfill_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_S$L.so"
+  fi
   # C = the full-height fine window vwin_a7r5_v2 (apply/putback --full-window; header: modding/a7r5/gen_vwin_a7r5.py)
-  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_vwin_a7r5_v2.h"' readcheck.c "$SEN" -o "$H/libJit_a7r5_C$L.so"
+  if want_step "C$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_vwin_a7r5_v2.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_C$L.so"
+  fi
+  if want_step "LC$L"; then
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_logc4_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_LC$L.so"
+  fi
+  if want_step "AW$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awg4_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_AW$L.so"
+  fi
+  if want_step "LG$L"; then
+    "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_log3g10_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_LG$L.so"
+  fi
+  if want_step "RW$L"; then
+    "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_rwg_a7r5_v1.h"' readcheck.c "$SEN" -o "$OUT/libJit_a7r5_RW$L.so"
+  fi
 done
 for L in 19 20; do
-  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_L$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_I$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v3.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_M$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_J$L.so"
+  if want_step "L$L"; then "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$OUT/libJit_a7r5_L$L.so"; fi
+  if want_step "I$L"; then "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$OUT/libJit_a7r5_I$L.so"; fi
+  if want_step "M$L"; then "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v3.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$OUT/libJit_a7r5_M$L.so"; fi
+  if want_step "J$L"; then "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesi2560_a7r5_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$OUT/libJit_a7r5_J$L.so"; fi
 done
-"${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_a7r5_N19.so"
+if want_step "N19"; then "${CC[@]}" -DLEVEL=19 '-DMP_H="expected_mp_ogfile2560_hs_s_a7r5_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$OUT/libJit_a7r5_N19.so"; fi
 # G = the Big 6 Home Screen step (kit 0.3): big6_a7r5_v1, three key-type bytes of appFw.so's custom-key table. Levels 36 (check, read-only),
 # 37 (apply), 38 (put back) of readcheck.c with -DPB_H; the libraries print the design's build id (a7r5_run.py DESIGN_BUILD).
 for L in 36 37 38; do
-  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_a7r5_v1.h"' readcheck.c -o "$H/libJit_a7r5_G$L.so"
+  if want_step "G$L"; then "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_big6_a7r5_v1.h"' readcheck.c -o "$OUT/libJit_a7r5_G$L.so"; fi
 done
 # A / O = the De-Squeeze Display step: dsqmenu_v7_a7r5_v3 (stock gate) and dsqmenu_v7_a7r5_v3og (open gate), levels 36/37/38 with -DPB_H
 # (headers: modding/a7r5/dsqmenu/gen_pb_v3_a7r5.py). Built with ziglang 0.13.0 (clang 18.1.6, as this kit's own pins).
 for L in 36 37 38; do
-  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3.h"' readcheck.c -o "$H/libJit_a7r5_A$L.so"
-  "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3og.h"' readcheck.c -o "$H/libJit_a7r5_O$L.so"
+  if want_step "A$L"; then "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3.h"' readcheck.c -o "$OUT/libJit_a7r5_A$L.so"; fi
+  if want_step "O$L"; then "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3og.h"' readcheck.c -o "$OUT/libJit_a7r5_O$L.so"; fi
 done
-cd "$H"
-for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38 A36 A37 A38 O36 O37 O38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done
+cd "$OUT"
+for N in $STEPS; do echo "$(shasum -a 256 "libJit_a7r5_$N.so" | cut -d' ' -f1) $(wc -c < "libJit_a7r5_$N.so" | tr -d ' ') $N"; done

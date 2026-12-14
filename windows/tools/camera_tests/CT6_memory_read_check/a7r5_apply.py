@@ -119,12 +119,22 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # ARRI LogC4 / AWG4 and RED Log3G10 / RWG curves (offline-emulated only)
+         "arri-curves": ("LC16", "AW16"), "arri-curves-putback": ("AW17", "LC17"),
+         "logc4": ("LC16",), "logc4-putback": ("LC17",),
+         "awg4": ("AW16",), "awg4-putback": ("AW17",),
+         "red-curves": ("LG16", "RW16"), "red-curves-putback": ("RW17", "LG17"),
+         "log3g10": ("LG16",), "log3g10-putback": ("LG17",),
+         "rwg": ("RW16",), "rwg-putback": ("RW17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
 PB_APPLY = ("big6", "dsq", "dsq-og")
+ARRI_RED_APPLY = ("arri-curves", "logc4", "awg4", "red-curves", "log3g10", "rwg")
+ARRI_RED_PUTBACK = ("arri-curves-putback", "logc4-putback", "awg4-putback", "red-curves-putback", "log3g10-putback", "rwg-putback")
+ARRI_RED = ARRI_RED_APPLY + ARRI_RED_PUTBACK
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -145,7 +155,7 @@ BIG6_NOTES = ["MENU > Setup > Custom Key (movie): set a key to HOME. Any movie c
               "Ran on an A7R V: works (as on an A7 IV).",
               "A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen; set it to another function to stop it."]
 WHOLE = ("apply", "putback")
-APPLYING = ("apply", "screen", "test0", "test1", "test2", "test5")
+APPLYING = ("apply", "screen", "test0", "test1", "test2", "test5") + ARRI_RED_APPLY
 RUNNER = HERE / "a7r5_run.py"
 LISTER = HERE.parent / "CT1_usb_first_contact" / "ct1_stage2_service.py"
 STILL = "still images (the Still/Movie/S&Q dial under the mode dial on Still; the mode dial on P, A, S or M)"
@@ -179,6 +189,17 @@ def last_check():
         if res.get("which") in ("check", "dump") and f:       # a dump makes every check the check makes, and gives the same verdict
             current = HELPER_LABEL in f.get("header", "") and "ILCE-7RM5 4.00" in f.get("header", "")      # this kit's helper only
             return folder.name, current and bool(f.get("ready")) and not f.get("identity_differs"), f.get("panel")
+    return None
+
+
+def last_identity():
+    """Newest saved read-only check of this kit: (folder name, identity ok?) without requiring open-gate VERDICT READY."""
+    for folder, man in sessions():
+        res = man.get("results", {})
+        f = (res.get("ct6", {}).get("result") or {}).get("s3")
+        if res.get("which") in ("check", "dump") and f:
+            current = HELPER_LABEL in f.get("header", "") and "ILCE-7RM5 4.00" in f.get("header", "")
+            return folder.name, current and not f.get("identity_differs")
     return None
 
 
@@ -337,6 +358,7 @@ def plan(a):
 HELPER_LABEL = 'a7r5read_v1 '                  # the read-only helper last_check() accepts
 
 NOT_READY_TEXT = b"a7r5read a7r5read_v1 check for ILCE-7RM5 4.00; read-only\n== summary\nVERDICT NOT READY (simulated)\n== done\n"
+DIFFERS_TEXT = NOT_READY_TEXT.replace(b"== summary", b"identity DIFFERS from the 4.00 update\n== summary")
 PANEL_4X3_TEXT = (a7r5_run.CANNED_CHECK % "check").replace("panel rear 3 viewfinder 2", "panel rear 2 viewfinder 2").encode()
 
 
@@ -367,26 +389,41 @@ def check_ready(facts, screen=False):
     return True, f.get("verdict", "VERDICT READY")
 
 
+def check_identity(facts):
+    """For independent volatile curve/matrix steps: verify this kit's helper and matching 4.00 identity, without requiring open-gate VERDICT READY."""
+    f = facts.get("s3") or {}
+    head = f.get("header", "")
+    current = HELPER_LABEL in head and "ILCE-7RM5 4.00" in head
+    ok = bool(facts.get("header_ok")) and current and not f.get("identity_differs")
+    if not ok:
+        return False, "firmware identity does not match 4.00 (%s): nothing is written" % f.get("verdict", "no verdict line")
+    return True, f.get("verdict", "identity matches 4.00")
+
+
 def one_session_plan(steps, applying):
     """The read-only check first for a run that writes (nothing is written unless it says READY), then the steps."""
     return (("check",) if applying else ()) + tuple(steps)
 
 
-def kit_adapter(plan):
+def kit_adapter(plan, identity=False):
     import one_session as osn
     screen = "S16" in plan
-    return osn, osn.KitAdapter(a7r5_run.R, a7r5_run.c, a7r5_run, check_ok=lambda facts: check_ready(facts, screen), name="a7r5_one_session_%dsteps" % len(plan))
+    fn = check_identity if identity else (lambda facts: check_ready(facts, screen))
+    return osn, osn.KitAdapter(a7r5_run.R, a7r5_run.c, a7r5_run, check_ok=fn, name="a7r5_one_session_%dsteps" % len(plan))
 
 
-def one_session_selftest(plan):
+def one_session_selftest(plan, identity=False):
     """The whole plan as ONE session on the simulated camera (one_session.selftest). Nothing is sent to any device."""
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity=identity)
     libs = osn.libraries(plan, ad)
     good, bad = osn.selftest(plan, libs, ad)
     if plan[0] == "check":                                         # this kit's gates: a check that does not allow the run stops before any write
-        cases = [(NOT_READY_TEXT, "the read-only check says NOT READY: the session stops after it, no write step is sent")]
-        if "S16" in plan:
-            cases.append((PANEL_4X3_TEXT, "the read-only check says READY but reads rear panel type 2 (4:3): the session stops after it, no write step is sent (the screen step is for a 3:2 panel)"))
+        if identity:
+            cases = [(DIFFERS_TEXT, "the read-only check says firmware identity DIFFERS from 4.00: the session stops after it, no write step is sent")]
+        else:
+            cases = [(NOT_READY_TEXT, "the read-only check says NOT READY: the session stops after it, no write step is sent")]
+            if "S16" in plan:
+                cases.append((PANEL_4X3_TEXT, "the read-only check says READY but reads rear panel type 2 (4:3): the session stops after it, no write step is sent (the screen step is for a 3:2 panel)"))
         for canned, text in cases:
             keep = a7r5_run.run_helper
             a7r5_run.run_helper = lambda data, canned=canned, keep=keep: (canned, "canned") if a7r5_run.WHICH == "check" else keep(data)   # use() puts it in the runner
@@ -405,7 +442,7 @@ def one_session_selftest(plan):
     say("The %d steps in ONE session on the simulated camera: every check passed. Nothing was sent to any device." % len(plan))
 
 
-def one_session_apply(what, plan, shown, applying):
+def one_session_apply(what, plan, shown, applying, identity=False):
     """Every step in ONE USB session: one wait for the camera, the read-only check first (a run that writes), no replug. Stops at the first
     step that is not done; a step whose undo did not complete always stops."""
     try:
@@ -416,7 +453,7 @@ def one_session_apply(what, plan, shown, applying):
         say()
         say("STOPPED: the camera did not show up as a USB drive. Nothing was sent.")
         raise SystemExit(1)
-    osn, ad = kit_adapter(plan)
+    osn, ad = kit_adapter(plan, identity=identity)
     libs = osn.libraries(plan, ad)
     say()
     say("All %d steps in ONE USB connection (no replug)%s. Each library is the pinned one; the session stops at the first step that is not"
@@ -528,8 +565,11 @@ def main():
     say("A7R V 4.00, %s: %d steps, %s" % (a.what, len(steps), "one USB session per step, with a replug in between" if a.replug else
                                          "all in ONE USB session" + (", after the read-only check in the same session" if applying else "")))
     if not a.replug and applying:
-        say("  0. check  %s  (library %s...)" % ("the read-only check: nothing is written unless it says VERDICT READY"
-                                                 + (" and reads rear panel type 3 (3:2: the screen step)" if "S16" in steps else ""), a7r5_run.PINS["check"][1][:16]))
+        gate_msg = ("the read-only check: nothing is written unless firmware identity matches 4.00"
+                    if a.what in ARRI_RED else
+                    "the read-only check: nothing is written unless it says VERDICT READY"
+                    + (" and reads rear panel type 3 (3:2: the screen step)" if "S16" in steps else ""))
+        say("  0. check  %s  (library %s...)" % (gate_msg, a7r5_run.PINS["check"][1][:16]))
     for n, k in enumerate(steps, 1):
         say("  %d. %s  %s  (library %s...)" % (n, k, a7r5_run.WRITE_STEPS[k][2], a7r5_run.WRITE_STEPS[k][1][:16]))
     if a.what == "big6" or (a.big6 and a.what == "apply"):
@@ -551,19 +591,25 @@ def main():
                 raise SystemExit("STOP: %s's %s failed:\n%s" % (k, mode, (r.stderr or r.stdout)[-1200:]))
         if not a.replug:
             say()
-            one_session_selftest(oplan)
+            one_session_selftest(oplan, identity=a.what in ARRI_RED)
         say()
         say("Self-test only: nothing was sent to any device." if a.selftest else "Dry run only: nothing was sent to any device.")
         return
-    chk = last_check()
     if a.replug and applying:                        # in one session the check runs first in the same connection instead
-        if chk is None or not chk[1]:
-            raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
-                             % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
-        if "S16" in steps:
-            pok, ptext = panel_ok(chk[2])
-            if not pok:
-                raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
+        if a.what in ARRI_RED:
+            chk = last_identity()
+            if chk is None or not chk[1]:
+                raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and confirm 4.00 identity. Nothing was sent."
+                                 % ("does not exist" if chk is None else "(%s) does not match 4.00 identity" % chk[0]))
+        else:
+            chk = last_check()
+            if chk is None or not chk[1]:
+                raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY. Nothing was sent."
+                                 % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
+            if "S16" in steps:
+                pok, ptext = panel_ok(chk[2])
+                if not pok:
+                    raise SystemExit("The newest saved read-only check (%s): %s. Nothing was sent." % (chk[0], ptext))
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
@@ -583,7 +629,10 @@ def main():
         say("  library checks its own guards and every site and refuses, writing nothing, unless each holds the firmware file's bytes (or, to")
         say("  put back, the design's). " + DSQ_STATUS)
         say("  Never switch between dsq and dsq-og in one power-on: put one back, or cold boot, before the other.")
-    if applying:
+    if a.what in ARRI_RED:
+        say("ARRI LogC4/AWG4 and RED Log3G10/RWG curves (%s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % ", ".join(steps))
+        say("  100% volatile RAM-only gamma LUTs; Table A updates coprocessor block 0x02a4000d (run putback before power-off if flushed).")
+    elif applying:
         own = tuple(k for k in steps if k not in ("check", "G37", "G38"))
         untested = [k for k in steps if k != "check" and k not in RAN_ON_BODY]
         if not own or own in RAN_ON_BODY_RUNS:
@@ -633,7 +682,7 @@ def main():
     if input("Type YES to %s: " % ("run the read-only check" if a.what in PB_CHECKS else "write to the camera's memory")).strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
-        one_session_apply(a.what, oplan, FIRMWARE, applying)
+        one_session_apply(a.what, oplan, FIRMWARE, applying, identity=a.what in ARRI_RED)
     for n, k in enumerate(steps if a.replug else (), 1):
         if not wait_for_drive(n == 1):
             raise SystemExit("The camera did not show up as a USB drive. Stopped before step %d (%s)." % (n, k))
@@ -719,6 +768,27 @@ def main():
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")
         say("  While it is applied every 16:9 picture on the rear screen is stretched to 3:2 (other movie formats, 16:9 playback).")
         say("  Please report: the rear screen (a photo of something round helps) and whether the focus frames and touch focus sit right.")
+    if "LC16" in steps:
+        say("ARRI LogC4 (LC16, offline-emulated only — not yet tested on physical hardware): 903 words in cpapp-b.bin volatile RAM replaced S-Log3 LUTs.")
+    if "LC17" in steps:
+        say("ARRI LogC4 putback (LC17): stock S-Log3 gamma LUTs restored.")
+    if "AW16" in steps:
+        say("ARRI Wide Gamut 4 (AW16, offline-emulated only — not yet tested on physical hardware): 39 words in coprocessor Table A (0x02a4000d) replaced S-Gamut3.Cine; run awg4-putback (AW17) to restore before power-off if 0x02a4000d flushes.")
+    if "AW17" in steps:
+        say("ARRI Wide Gamut 4 putback (AW17): stock S-Gamut3.Cine Table A matrices restored.")
+    if "LG16" in steps:
+        say("RED Log3G10 (LG16, offline-emulated only — not yet tested on physical hardware): 903 words in cpapp-b.bin volatile RAM replaced S-Log3 LUTs.")
+    if "LG17" in steps:
+        say("RED Log3G10 putback (LG17): stock S-Log3 gamma LUTs restored.")
+    if "RW16" in steps:
+        say("REDWideGamutRGB (RW16, offline-emulated only — not yet tested on physical hardware): 39 words in coprocessor Table A (0x02a4000d) replaced S-Gamut3.Cine; run rwg-putback (RW17) to restore before power-off if 0x02a4000d flushes.")
+    if "RW17" in steps:
+        say("REDWideGamutRGB putback (RW17): stock S-Gamut3.Cine Table A matrices restored.")
+    if a.what in ARRI_RED:
+        if applying:
+            say("Use Picture Profile Gamma: S-Log3 and Color Mode: S-Gamut3.Cine while active. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("(A7R V open gate kit %s, a7r5_apply.py %s: finished)" % (KIT_VERSION, a.what))
+        return
     if applying:
         say("Watch the screen when you set Movie: a restart of the camera core (an odd or black picture for a few seconds, then the normal")
         say("  one) returns the camera to stock. The closing session (--movie-check, or dump_info) reads the logs and says whether one happened.")

@@ -1,0 +1,238 @@
+{
+  "schema": "ram_words_v1",
+  "kind": "ram_words",
+  "build": "a7r5_400",
+  "name": "rwg_a7r5_v1",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "description": "REDWideGamutRGB in place of S-Gamut3.Cine (Table A, 39 words in 0x02a4000d)",
+  "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+  "backup_block": "0x02a4000d",
+  "backup_ram_base": "0x16b3414",
+  "sites": [
+    {
+      "ram_address": "0x16b9ab4",
+      "old": "e7ff0000",
+      "new": "37ffe1ff"
+    },
+    {
+      "ram_address": "0x16b9ab8",
+      "old": "5f0008ff",
+      "new": "730001ff"
+    },
+    {
+      "ram_address": "0x16b9abc",
+      "old": "93ff8202",
+      "new": "b2ff2201"
+    },
+    {
+      "ram_address": "0x16b9ac0",
+      "old": "5400e7ff",
+      "new": "88ffdfff"
+    },
+    {
+      "ram_address": "0x16b9ac4",
+      "old": "280070ff",
+      "new": "3d006cff"
+    },
+    {
+      "ram_address": "0x16b9ac8",
+      "old": "a1ffc101",
+      "new": "aeff8600"
+    },
+    {
+      "ram_address": "0x16b9acc",
+      "old": "b800d6ff",
+      "new": "d2ffe2ff"
+    },
+    {
+      "ram_address": "0x16b9ad0",
+      "old": "faffcaff",
+      "new": "1000c8ff"
+    },
+    {
+      "ram_address": "0x16b9ad4",
+      "old": "bdff2801",
+      "new": "b8ff0a00"
+    },
+    {
+      "ram_address": "0x16b9ad8",
+      "old": "d800d2ff",
+      "new": "eaffe4ff"
+    },
+    {
+      "ram_address": "0x16b9adc",
+      "old": "ecffe7ff",
+      "new": "0200e5ff"
+    },
+    {
+      "ram_address": "0x16b9ae0",
+      "old": "c6fffc00",
+      "new": "bbffe6ff"
+    },
+    {
+      "ram_address": "0x16b9ae4",
+      "old": "b100d8ff",
+      "new": "c2fff4ff"
+    },
+    {
+      "ram_address": "0x16b9ae8",
+      "old": "dfff2300",
+      "new": "f4ff2200"
+    },
+    {
+      "ram_address": "0x16b9aec",
+      "old": "eeff8500",
+      "new": "d7ff81ff"
+    },
+    {
+      "ram_address": "0x16b9af0",
+      "old": "c700d8ff",
+      "new": "d2fff8ff"
+    },
+    {
+      "ram_address": "0x16b9af4",
+      "old": "d5ff3800",
+      "new": "eaff3800"
+    },
+    {
+      "ram_address": "0x16b9af8",
+      "old": "f3ff6b00",
+      "new": "d8ff6bff"
+    },
+    {
+      "ram_address": "0x16b9afc",
+      "old": "e800c5ff",
+      "new": "d7fff4ff"
+    },
+    {
+      "ram_address": "0x16b9b00",
+      "old": "0b006400",
+      "new": "21006400"
+    },
+    {
+      "ram_address": "0x16b9b04",
+      "old": "c4ff7101",
+      "new": "c0ff1c00"
+    },
+    {
+      "ram_address": "0x16b9b08",
+      "old": "0101c8ff",
+      "new": "e8fffbff"
+    },
+    {
+      "ram_address": "0x16b9b0c",
+      "old": "01007d00",
+      "new": "18007e00"
+    },
+    {
+      "ram_address": "0x16b9b10",
+      "old": "ccff5601",
+      "new": "c4ff0500"
+    },
+    {
+      "ram_address": "0x16b9b14",
+      "old": "2701ceff",
+      "new": "03000800"
+    },
+    {
+      "ram_address": "0x16b9b18",
+      "old": "f2ffa600",
+      "new": "0900a700"
+    },
+    {
+      "ram_address": "0x16b9b1c",
+      "old": "d8ff2e01",
+      "new": "c9ffe1ff"
+    },
+    {
+      "ram_address": "0x16b9b20",
+      "old": "3701d2ff",
+      "new": "0e000e00"
+    },
+    {
+      "ram_address": "0x16b9b24",
+      "old": "ebffb600",
+      "new": "0300b800"
+    },
+    {
+      "ram_address": "0x16b9b28",
+      "old": "ddff1f01",
+      "new": "caffd4ff"
+    },
+    {
+      "ram_address": "0x16b9b2c",
+      "old": "6a01e2ff",
+      "new": "31002500"
+    },
+    {
+      "ram_address": "0x16b9b30",
+      "old": "d6ffed00",
+      "new": "efffef00"
+    },
+    {
+      "ram_address": "0x16b9b34",
+      "old": "ecffef00",
+      "new": "d0ffa9ff"
+    },
+    {
+      "ram_address": "0x16b9b38",
+      "old": "9e01f9ff",
+      "new": "55004300"
+    },
+    {
+      "ram_address": "0x16b9b3c",
+      "old": "c0ff2501",
+      "new": "daff2801"
+    },
+    {
+      "ram_address": "0x16b9b40",
+      "old": "faffc200",
+      "new": "d4ff80ff"
+    },
+    {
+      "ram_address": "0x16b9b44",
+      "old": "bc010900",
+      "new": "6a005600"
+    },
+    {
+      "ram_address": "0x16b9b48",
+      "old": "b3ff4601",
+      "new": "cdff4901"
+    },
+    {
+      "ram_address": "0x16b9b4c",
+      "old": "0100aa00",
+      "new": "d6ff6aff"
+    }
+  ],
+  "guards": [
+    {
+      "ram_address": "0x16b9a74",
+      "bytes": "00a00f0000800c0000c40900b6ed0800"
+    },
+    {
+      "ram_address": "0x16b9a84",
+      "bytes": "00d0070077440700004006008bae0500"
+    },
+    {
+      "ram_address": "0x16b9a94",
+      "bytes": "c4ce0400db760400375c03006d3b0200"
+    },
+    {
+      "ram_address": "0x16b9aa4",
+      "bytes": "00900100"
+    },
+    {
+      "ram_address": "0x16b9b50",
+      "bytes": "52fff4ff81003cffa1ffbb02aaffecff"
+    },
+    {
+      "ram_address": "0x16b3514",
+      "bytes": "000040008000c000000140018001c001"
+    },
+    {
+      "ram_address": "0x16b3524",
+      "bytes": "000240028002c002000340038003c003"
+    }
+  ]
+}
