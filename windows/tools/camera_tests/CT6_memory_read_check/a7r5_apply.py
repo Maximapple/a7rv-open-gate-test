@@ -119,12 +119,15 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
-         "fullwin": ("C16",), "fullwin-putback": ("C17",)}
+         "fullwin": ("C16",), "fullwin-putback": ("C17",),
+         # Native 17^3 User 3D-LUT (lutclamp_a7rv_v1 + user3dlut_ap_a7rv_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "user-3dlut-check": ("LC36", "UA36"), "user-3dlut": ("LC37", "UA37"), "user-3dlut-putback": ("UA38", "LC38")}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+USER3DLUT = ("user-3dlut", "user-3dlut-putback", "user-3dlut-check")
+PB_ALONE = BIG6 + DSQ + USER3DLUT                # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "user-3dlut-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "user-3dlut")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -329,6 +332,8 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "user_3dlut", False) and a.what in WHOLE:  # rides apply last, put back first
+        steps = steps + STEPS["user-3dlut"] if a.what == "apply" else STEPS["user-3dlut-putback"] + steps
     return steps
 
 
@@ -481,22 +486,37 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
+    ap.add_argument("--user-3dlut", action="store_true",
+                    help="with apply/putback: also apply/putback Native 17^3 User 3D-LUT (LC37+UA37 / UA38+LC38; 100% volatile RAM-only)")
+    ap.add_argument("--user-3dlut-only", action="store_true",
+                    help="apply only Native 17^3 User 3D-LUT (LC37+UA37; standalone or on top of an open-gate state)")
+    ap.add_argument("--user-3dlut-putback", action="store_true", help="put back only Native 17^3 User 3D-LUT (UA38+LC38)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
     if a.big6_only and a.big6_putback:
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
+    if a.user_3dlut_only and a.user_3dlut_putback:
+        raise SystemExit("--user-3dlut-only and --user-3dlut-putback do not go together. Nothing was sent.")
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):
             raise SystemExit("--%s runs the Big 6 step alone: it does not go with %s (use --big6 with apply or putback). Nothing was sent."
                              % ("big6-only" if a.big6_only else "big6-putback", a.what))
         a.what = alone
+    if a.user_3dlut_only or a.user_3dlut_putback:
+        alone = "user-3dlut" if a.user_3dlut_only else "user-3dlut-putback"
+        if a.what not in (None, alone):
+            raise SystemExit("--%s runs Native 17^3 User 3D-LUT alone: it does not go with %s (use --user-3dlut with apply or putback). Nothing was sent."
+                             % ("user-3dlut-only" if a.user_3dlut_only else "user-3dlut-putback", a.what))
+        a.what = alone
     if a.what is None:
-        ap.error("say what to run: one of %s, or --big6-only / --big6-putback" % ", ".join(sorted(STEPS)))
+        ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --user-3dlut-only / --user-3dlut-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)
         raise SystemExit("--big6 goes with apply or putback (the Big 6 step alone: --big6-only or --big6-putback). Nothing was sent.")
+    if a.user_3dlut and a.what not in WHOLE + ("user-3dlut", "user-3dlut-putback"):
+        raise SystemExit("--user-3dlut goes with apply or putback (standalone: --user-3dlut-only or --user-3dlut-putback). Nothing was sent.")
     if a.movie_check and a.no_movie_session:
         raise SystemExit("--movie-check and --no-movie-session say opposite things. Nothing was sent.")
     whole = a.what in WHOLE
@@ -567,10 +587,16 @@ def main():
     say()
     if a.what == "big6-check":
         say("This only READS: G36 reports what the three Big 6 sites and their guards in appFw.so hold now. Nothing is written.")
+    elif a.what == "user-3dlut-check":
+        say("This only READS: LC36 and UA36 report what the User 3D-LUT sites and guards in appFw.so hold now. Nothing is written.")
     elif a.what in PB_CHECKS:
         say("This only READS: %s reports what the De-Squeeze sites, guards, pointers and menu-tree links in appFw.so hold now. Nothing is written." % steps[0])
     else:
         say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("user-3dlut", "user-3dlut-putback"):
+        say("Native 17^3 User 3D-LUT (%s): 100%% volatile RAM-only (no flash/Backup.bin writes; Backup_write@PLT+8 clamp + AP hooks)."
+            % ", ".join(steps))
+        say("  OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Keep .cube files on SD /PRIVATE/SONY/PRO/LUT/.")
     if a.what in ("big6", "big6-putback"):
         say("The Big 6 step alone (%s): no open-gate read-only check first; the library checks its own sites and guards and refuses,"
             % ("G37" if a.what == "big6" else "G38"))
@@ -714,6 +740,10 @@ def main():
     if a.what in ("dsq-check", "dsq-og-check"):
         f = step_outcome()[1] or {}
         say("The De-Squeeze sites: %s." % (f.get("outcome_line") or "see the lines above"))
+    if any(k.startswith(("LC", "UA")) for k in steps):
+        say("Native 17^3 User 3D-LUT %s: %s (OFFLINE-EMULATED ONLY — not yet tested on physical hardware). A cold boot (battery out for 10 seconds) or --user-3dlut-putback returns it to stock."
+            % ("checked" if a.what == "user-3dlut-check" else ("applied" if "UA37" in steps else "put back"),
+               ", ".join(k for k in steps if k.startswith(("LC", "UA")))))
     if a.what in ("apply", "screen") and "S16" in steps:
         say("The screen step: in Movie the rear screen should now show the whole picture over the 3:2 panel, with the focus frames in the")
         say("  right places. A circle should look round. The viewfinder is NOT changed: it shows the picture squeezed into 16:9.")

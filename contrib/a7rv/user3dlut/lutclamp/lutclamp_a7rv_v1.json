@@ -1,0 +1,237 @@
+{
+ "name": "lutclamp_a7rv_v1",
+ "camera": "ILCE-7RM5",
+ "firmware": "4.00",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "library": "appFw.so",
+ "library_sha256": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+ "cave": {
+  "start": "0x16c4000",
+  "size": 384
+ },
+ "bss_slots": [
+  "0x8e70010",
+  "0x8e70018",
+  "0x8e70020",
+  "0x8e70028"
+ ],
+ "hook_va": "0x16db048",
+ "sites": [
+  {
+   "seg": 0,
+   "off": "0x16db040",
+   "len": 8,
+   "kind": "guard",
+   "stock": "901502b0113e47f9",
+   "changed": "901502b0113e47f9",
+   "note": "Backup_write@PLT +0..+8 (adrp + ldr)"
+  },
+  {
+   "seg": 0,
+   "off": "0x16db04c",
+   "len": 4,
+   "kind": "guard",
+   "stock": "20021fd6",
+   "changed": "20021fd6",
+   "note": "Backup_write@PLT +12 (br x17)"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c3ff0",
+   "len": 16,
+   "kind": "guard",
+   "stock": "01010000690000000000000000000000",
+   "changed": "01010000690000000000000000000000",
+   "note": "guard before lutclamp cave"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4180",
+   "len": 16,
+   "kind": "guard",
+   "stock": "50bf7805000000000101000069000000",
+   "changed": "50bf7805000000000101000069000000",
+   "note": "guard after lutclamp cave"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4000",
+   "len": 16,
+   "kind": "site",
+   "stock": "48a27805000000000101000069000000",
+   "changed": "020900b42e7c1053ef598052df010f6b",
+   "note": "lutclamp island +0x0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4010",
+   "len": 16,
+   "kind": "site",
+   "stock": "000000000000000018a4780500000000",
+   "changed": "810800542e3c0053cf4d0151ff050071",
+   "note": "lutclamp island +0x10"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4020",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "c80000544e004039df2d0071a9070054",
+   "note": "lutclamp island +0x20"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4030",
+   "len": 16,
+   "kind": "site",
+   "stock": "e8a57805000000000101000069000000",
+   "changed": "1002805216000014ce054051cf090c51",
+   "note": "lutclamp island +0x30"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4040",
+   "len": 16,
+   "kind": "site",
+   "stock": "0000000000000000b8a7780500000000",
+   "changed": "ff150071e9010054cf490c51ff050071",
+   "note": "lutclamp island +0x40"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4050",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "89010054cff10d51ff1d007129010054",
+   "note": "lutclamp island +0x50"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4060",
+   "len": 16,
+   "kind": "site",
+   "stock": "88a97805000000000101000069000000",
+   "changed": "cf791051ff050071c9000054cf3d2551",
+   "note": "lutclamp island +0x60"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4070",
+   "len": 16,
+   "kind": "site",
+   "stock": "000000000000000058ab780500000000",
+   "changed": "ff0d007169000054df550c7121050054",
+   "note": "lutclamp island +0x70"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4080",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "4e004039ee040034100480520f000010",
+   "note": "lutclamp island +0x80"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4090",
+   "len": 16,
+   "kind": "site",
+   "stock": "28ad7805000000000101000069000000",
+   "changed": "8e1188528e2da072ef010ecbce030fcb",
+   "note": "lutclamp island +0x90"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40a0",
+   "len": 16,
+   "kind": "site",
+   "stock": "0000000000000000f8ae780500000000",
+   "changed": "0fd59752ef5fa072df010febc0020054",
+   "note": "lutclamp island +0xa0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40b0",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "0feb84522f60a072df010feb40020054",
+   "note": "lutclamp island +0xb0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40c0",
+   "len": 16,
+   "kind": "site",
+   "stock": "c8b07805000000000101000069000000",
+   "changed": "8f6186522f60a072df010febc0010054",
+   "note": "lutclamp island +0xc0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40d0",
+   "len": 16,
+   "kind": "site",
+   "stock": "000000000000000098b2780500000000",
+   "changed": "8f4b8b524f60a072df010feb40010054",
+   "note": "lutclamp island +0xd0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40e0",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "0fba8b524f60a072df010febc0000054",
+   "note": "lutclamp island +0xe0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c40f0",
+   "len": 16,
+   "kind": "site",
+   "stock": "68b47805000000000101000069000000",
+   "changed": "8f1391526f6ba072df010feb21010054",
+   "note": "lutclamp island +0xf0"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4100",
+   "len": 16,
+   "kind": "site",
+   "stock": "000000000000000038b6780500000000",
+   "changed": "102200916fbd0390f001108b4e0040f9",
+   "note": "lutclamp island +0x100"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4110",
+   "len": 16,
+   "kind": "site",
+   "stock": "01010000690000000000000000000000",
+   "changed": "cefd48d3cedd78d30e0200f9e20310aa",
+   "note": "lutclamp island +0x110"
+  },
+  {
+   "seg": 0,
+   "off": "0x16c4120",
+   "len": 16,
+   "kind": "site",
+   "stock": "08b87805000000000101000069000000",
+   "changed": "50160290113e47f910e23991c85b0014",
+   "note": "lutclamp island +0x120"
+  },
+  {
+   "seg": 0,
+   "off": "0x16db048",
+   "len": 4,
+   "kind": "site",
+   "stock": "10e23991",
+   "changed": "eea3ff17",
+   "note": "hook Backup_write@PLT + 8 (add x16) -> lutclamp cave"
+  }
+ ]
+}

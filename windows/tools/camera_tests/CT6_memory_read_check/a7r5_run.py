@@ -129,19 +129,40 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # LC36..38 / UA36..38: Native 17^3 User 3D-LUT unlock (100% volatile RAM-only + Backup_write clamp;
+    # OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+    "LC36": ("libJit_a7r5_LC36.so", "4312d4d47a0a7c377ac557c750ca31ca3c3f5aa31f798c84afd60b023646677e",
+             "check (read-only) lutclamp_a7rv_v1 (appFw.so Backup_write@PLT+8 LUT/Log/PPLUT clamp); no write"),
+    "LC37": ("libJit_a7r5_LC37.so", "9def8a1f07b75c863cab7dacc98e1542dffdef553b6c19da2d59b160938611bc",
+             "apply lutclamp_a7rv_v1 (Backup_write@PLT+8 clamp for PPLUT1-4 & 23 LUT/Log BKIDs; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LC38": ("libJit_a7r5_LC38.so", "721b847a5a0774d75ab7191b23486c7df962d613b38fba7edcbd6c470343f772",
+             "put back lutclamp_a7rv_v1 (restore Backup_write@PLT+8 and clear cave)"),
+    "UA36": ("libJit_a7r5_UA36.so", "5abcfc26917b670b96ee6000c8fa2bf614fb96d84429392cf716204cc91e9e80",
+             "check (read-only) user3dlut_ap_a7rv_v1 (PPLUT1-4, tmpfs /tmp_wbshd/l redirect, 9+29 col-16, 10 HAITA stubs, 7 UIPC/ISP hooks); no write"),
+    "UA37": ("libJit_a7r5_UA37.so", "b8b323024c8c69bbadb838c5289226951625c5173a7e018c780fcf9e0bf97099",
+             "apply user3dlut_ap_a7rv_v1 (Native 17^3 User 3D-LUT AP unlock + S-Log3 ISP + tmpfs redirect; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "UA38": ("libJit_a7r5_UA38.so", "177de36d131dbceecc309fddc5250d825f4fe67c2947df37bb412f8cd68e2a8f",
+             "put back user3dlut_ap_a7rv_v1 (restore BL hooks, HAITA relocs, menu/opt col-16, PP_TABLE, and tmpfs strings)"),
 }
+
+
+def _step_split(k):
+    i = next(idx for idx, ch in enumerate(k) if ch.isdigit())
+    return k[:i], k[i:]
+
+
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+READ_ONLY_STEPS = ("G36", "A36", "O36", "LC36", "UA36")   # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
-# this runner reads the result itself
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, LC/UA (User 3D-LUT) as 8636-8638 / 8736-8738
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "LC": 8600, "UA": 8700}
+LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -168,7 +189,7 @@ def write_result(data):
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_split(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -543,13 +564,16 @@ CANNED_CHECK = ("a7r5read a7r5read_v1 %s for ILCE-7RM5 4.00; read-only\n== file 
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A7R V: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
+        lvl = _step_split(WHICH)[1]
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
             head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
+                lvl, lvl, {"36": "check (read-only)", "37": "apply", "38": "put back"}[lvl], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
-                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
+                else "DONE: every site holds the target bytes (canned)\n")
+        text = ("readcheck 1 level %s\neuid 0\n== level %s\n" % (lvl, lvl)) + tail + "== done, bytes written before this line: 0\n"
         return text.encode(), "canned"
     try:
         import emu_a7r5

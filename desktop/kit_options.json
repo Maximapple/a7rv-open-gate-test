@@ -44,6 +44,14 @@
    ],
    "default": false,
    "text": "With apply: one more step at the end, G37: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, any key > HOME; C3 is free on this kit). In movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. With putback: its put back first (G38). Three bytes of the custom-key table; not with screen or the tests. Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
+  },
+  {
+   "name": "Native 17^3 User 3D-LUT (PPLUT1-4 + User1-16)",
+   "args": [
+    "--user-3dlut"
+   ],
+   "default": false,
+   "text": "100% volatile RAM-only User 3D-LUT unlock (LC37+UA37 apply, UA38+LC38 putback): unlocks PPLUT1-4, Log Shooting Display LUT, and User1-16 .cube import on tmpfs /tmp_wbshd/l with Backup_write clamp. Keep .cube files on SD /PRIVATE/SONY/PRO/LUT/. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
@@ -55,7 +63,8 @@
   "--big6",
   "--full-window",
   "--no-real-rows",
-  "--dsq"
+  "--dsq",
+  "--user-3dlut"
  ],
  "modes": [
   {
@@ -280,6 +289,20 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "User 3D-LUT only",
+   "args": [
+    "--user-3dlut-only"
+   ],
+   "text": "100% volatile RAM-only Native 17^3 User 3D-LUT unlock (LC37+UA37): unlocks PPLUT1-4, Log Shooting Display LUT, and User1-16 .cube import on tmpfs /tmp_wbshd/l with Backup_write@PLT+8 clamp. Keep .cube files on SD /PRIVATE/SONY/PRO/LUT/. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back User 3D-LUT",
+   "args": [
+    "--user-3dlut-putback"
+   ],
+   "text": "Put back Native 17^3 User 3D-LUT (UA38+LC38). A cold boot (battery out 10 s) does the same. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ]
 }
