@@ -137,11 +137,11 @@ WRITE_STEPS = {
              "apply lutclamp_a7rv_v1 (Backup_write@PLT+8 clamp for PPLUT1-4 & 23 LUT/Log BKIDs; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
     "LC38": ("libJit_a7r5_LC38.so", "721b847a5a0774d75ab7191b23486c7df962d613b38fba7edcbd6c470343f772",
              "put back lutclamp_a7rv_v1 (restore Backup_write@PLT+8 and clear cave)"),
-    "UA36": ("libJit_a7r5_UA36.so", "5abcfc26917b670b96ee6000c8fa2bf614fb96d84429392cf716204cc91e9e80",
+    "UA36": ("libJit_a7r5_UA36.so", "86de89c0714cb8f12890a28bea7bf6645fecf6b3eb0da09d540aa598df049f86",
              "check (read-only) user3dlut_ap_a7rv_v1 (PPLUT1-4, tmpfs /tmp_wbshd/l redirect, 9+29 col-16, 10 HAITA stubs, 7 UIPC/ISP hooks); no write"),
-    "UA37": ("libJit_a7r5_UA37.so", "b8b323024c8c69bbadb838c5289226951625c5173a7e018c780fcf9e0bf97099",
+    "UA37": ("libJit_a7r5_UA37.so", "aa8dd0efd79863c5482e3ffef3bcc8433fd19ebcd31f5deebfa2a18c4f94923c",
              "apply user3dlut_ap_a7rv_v1 (Native 17^3 User 3D-LUT AP unlock + S-Log3 ISP + tmpfs redirect; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
-    "UA38": ("libJit_a7r5_UA38.so", "177de36d131dbceecc309fddc5250d825f4fe67c2947df37bb412f8cd68e2a8f",
+    "UA38": ("libJit_a7r5_UA38.so", "a5e326d1cc2d390b20daa69d669ca902a1f3da1e64518a36b92161cab2161800",
              "put back user3dlut_ap_a7rv_v1 (restore BL hooks, HAITA relocs, menu/opt col-16, PP_TABLE, and tmpfs strings)"),
 }
 

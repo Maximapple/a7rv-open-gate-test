@@ -102,6 +102,21 @@ class TestUser3DLutA7RV(unittest.TestCase):
         ua_vas = {int(s["off"], 16) for s in ua_j["sites"] if s["kind"] == "site"}
         self.assertFalse(lc_vas & ua_vas)
 
+        aaa = next(s for s in ua_j["sites"] if int(s["off"], 16) == 0x04AF8F11)
+        self.assertEqual(bytes.fromhex(aaa["changed"]), b"\x00/tmp_wbshd/l/")
+        ux_aaa = next(s for s in ua_j["sites"] if int(s["off"], 16) == 0x04AF8F1F)
+        self.assertEqual(ux_aaa["kind"], "guard")
+        self.assertEqual(bytes.fromhex(ux_aaa["stock"]), b"AAA\x00")
+        for add_va in (0x30A268C, 0x30A26FC):
+            site = next(s for s in ua_j["sites"] if int(s["off"], 16) == add_va)
+            self.assertEqual(struct.unpack("<I", bytes.fromhex(site["changed"]))[0], 0x913C4863)
+        ck_59c = next(s for s in ua_j["sites"] if int(s["off"], 16) == 0x3F0A6B0)
+        ck_1f5 = next(s for s in ua_j["sites"] if int(s["off"], 16) == 0x3EB0F84)
+        self.assertEqual(bytes.fromhex(ck_59c["stock"]), b"\x00" * 14)
+        self.assertEqual(bytes.fromhex(ck_59c["changed"]), bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1)))
+        self.assertEqual(bytes.fromhex(ck_1f5["stock"]), b"\x00" * 14)
+        self.assertEqual(bytes.fromhex(ck_1f5["changed"]), bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0)))
+
     @unittest.skipUnless(HAVE_UNICORN, "unicorn not installed")
     def test_synthetic_pb_lifecycle_and_lutclamp(self) -> None:
         lc_j = json.loads((CONTRIB_LUT / "lutclamp/lutclamp_a7rv_v1.json").read_text())

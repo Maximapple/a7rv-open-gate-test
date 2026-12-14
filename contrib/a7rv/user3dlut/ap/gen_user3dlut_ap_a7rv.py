@@ -85,14 +85,29 @@ HAITA_PRMID_LIMITS = (
     (8079, "setting_pplut4_link",     19),
 )
 
+# Custom Key/Dial Set table (col 16): *item_ea is menu_id; 14-byte flags at item_va + 4 + col*14
+# Layout: [0..5]=Still (menu_type 8..13), [6..11]=Movie (14..19), [12..13]=Playback (20..21).
+CUSTOM_KEY_MOVIE_FLAGS = bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0))
+CUSTOM_KEY_MOVIE_PB_FLAGS = bytes((0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1))
+CUSTOM_KEY_COL16_PATCHES = (
+    ("DisplayLUTSwitch_0x59c", 0x3F0A5CC, 0x3F0A6B0, 0x59C, CUSTOM_KEY_MOVIE_PB_FLAGS),
+    ("SelectLUT_0x1f5",        0x3EB0EA0, 0x3EB0F84, 0x1F5, CUSTOM_KEY_MOVIE_FLAGS),
+)
+
 PP_TABLE_VA = 0x04A210E8
 STR_LUT_AAA_VA = 0x04AF8F11
+UX_LAYER_AAA_VA = 0x04AF8F1F  # appFw 0x182A984 reads "AAA" from the end of STR_LUT_AAA_VA
 STR_LUT_DIR_VA = 0x04AF8F23
+RAM_LUT_AAA_STR_VA = STR_LUT_AAA_VA + 1  # 0x04AF8F12: right-aligned "/tmp_wbshd/l/AAA\0" preserves "AAA\0"
 MOUNT_LUT_VA = 0x030A284C
 UMOUNT_LUT_VA = 0x030A289C
 PLT_MKDIR_VA = 0x016DC5B0
+STR_LUT_AAA_ADD_SITES = (
+    ("snprintf_aaa_0x30a268c", 0x30A268C, 0x913C4463, 0x913C4863),
+    ("snprintf_aaa_0x30a26fc", 0x30A26FC, 0x913C4463, 0x913C4863),
+)
 
-RAM_AAA_BYTES = b"/tmp_wbshd/l/AAA\x00\x00"  # 18 B matching "/usr/data/lut/AAA\0"
+RAM_AAA_PREFIX = b"\x00/tmp_wbshd/l/"    # 14 B right-aligned prefix before untouched "AAA\0" at UX_LAYER_AAA_VA
 RAM_DIR_BYTES = b"/tmp_wbshd/l\x00\x00"      # 14 B matching "/usr/data/lut\0"
 
 
@@ -146,8 +161,8 @@ def encode_mount_lut() -> bytes:
     emit(encode_add_imm(0, 0, STR_LUT_DIR_VA & 0xFFF))
     emit(0x52803DA1)                                  # mov w1, #0x1ed
     emit(encode_bl(pc, PLT_MKDIR_VA))
-    emit(encode_adrp(pc, STR_LUT_AAA_VA, 0))
-    emit(encode_add_imm(0, 0, STR_LUT_AAA_VA & 0xFFF))
+    emit(encode_adrp(pc, RAM_LUT_AAA_STR_VA, 0))
+    emit(encode_add_imm(0, 0, RAM_LUT_AAA_STR_VA & 0xFFF))
     emit(0x52803DA1)
     emit(encode_bl(pc, PLT_MKDIR_VA))
     emit(0x52800000)                                  # mov w0, #0
@@ -268,9 +283,15 @@ def build_sites(raw: bytes) -> tuple[list[dict], dict]:
     # 3. a7rv_ap_lut_uipc blob at UIPC_CAVE
     add_chunks(UIPC_CAVE, uipc_blob, "a7rv_ap_lut_uipc")
 
-    # 4. Storage redirect to RAM disk tmpfs (/tmp_wbshd/l and /tmp_wbshd/l/AAA)
-    add_chunks(STR_LUT_AAA_VA, RAM_AAA_BYTES, "STR_LUT_AAA -> /tmp_wbshd/l/AAA", b"/usr/data/lut/AAA\x00")
+    # 4. Storage redirect to RAM disk tmpfs (/tmp_wbshd/l and /tmp_wbshd/l/AAA),
+    # preserving UX_LAYER_AAA_VA ("AAA\0" for 0x182A984 ux::core::ID::genID) and updating AAA snprintf callers.
+    assert len(RAM_AAA_PREFIX) == UX_LAYER_AAA_VA - STR_LUT_AAA_VA == 14
+    assert RAM_LUT_AAA_STR_VA + 17 == STR_LUT_DIR_VA
+    add_chunks(STR_LUT_AAA_VA, RAM_AAA_PREFIX, "STR_LUT_AAA -> right-aligned /tmp_wbshd/l/ (preserve AAA)", b"/usr/data/lut/")
+    add_guard(UX_LAYER_AAA_VA, 4, "UX_LAYER_AAA_VA ('AAA\\0' untouched for 0x182A984)", b"AAA\x00")
     add_chunks(STR_LUT_DIR_VA, RAM_DIR_BYTES, "STR_LUT_DIR -> /tmp_wbshd/l", b"/usr/data/lut\x00")
+    for sname, sva, old_w, new_w in STR_LUT_AAA_ADD_SITES:
+        add_chunks(sva, struct.pack("<I", new_w), sname, struct.pack("<I", old_w))
     add_chunks(MOUNT_LUT_VA, encode_mount_lut(), "mount_lut -> mkdir tmpfs /tmp_wbshd/l")
     add_chunks(UMOUNT_LUT_VA, struct.pack("<2I", 0x52800000, 0xD65F03C0), "umount_lut -> return 0")
 
@@ -278,13 +299,19 @@ def build_sites(raw: bytes) -> tuple[list[dict], dict]:
     add_chunks(PP_TABLE_VA + 12, b"\x01\x01\x01\x01", "PP_TABLE[12..15] enable", b"\x00\x00\x00\x00")
     add_chunks(SET_DISPLAY_LUT_VA, bytes.fromhex("1f3c0071"), "SetDisplayLut cmp w0, #0xf", bytes.fromhex("1f2c0071"))
 
-    # 6. Enable col-16 menu descriptors & option rows (0x0000 -> 0x0001 on A7R V 4.00); guard PictureProfile[12..15]
+    # 6. Enable col-16 menu descriptors, option rows & Custom Key col 16 (Display LUT Switch 0x59C Movie+PB, Select LUT 0x1F5 Movie; Still=0);
+    # guard PictureProfile[12..15]
     for name, va in MENU_COL16_SITES:
         add_chunks(va, b"\x01\x00", f"menu col16 enable {name}", b"\x00\x00")
     for gname, base_va, indices in MENU_OPT_COL16_SITES:
         for idx in indices:
             va = base_va + idx * 0x80 + 0x64
             add_chunks(va, b"\x01\x00", f"opt col16 enable {gname}[{idx}]", b"\x00\x00")
+    for name, item_va, col16_va, exp_mid, flags in CUSTOM_KEY_COL16_PATCHES:
+        assert col16_va == item_va + 4 + 16 * 14 and len(flags) == 14 and flags[:6] == b"\x00" * 6
+        assert struct.unpack_from("<I", raw, va2off(item_va))[0] == exp_mid
+        assert raw[va2off(item_va + 4):va2off(item_va + 18)] == flags
+        add_chunks(col16_va, flags, f"custom key col16 {name}", b"\x00" * 14)
     pp_name, pp_base, pp_idx = PP_OPT_COL16_GUARD
     for idx in pp_idx:
         add_guard(pp_base + idx * 0x80 + 0x64, 2, f"opt col16 guard {pp_name}[{idx}]", b"\x01\x00")
