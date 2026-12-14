@@ -280,6 +280,27 @@
     "dsq-og-putback"
    ],
    "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+  },
+  {
+   "name": "Aspect Markers Check (read-only)",
+   "args": [
+    "--aspect-markers-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Read-only check (AB36 + AS36) for 16:9 Aspect Marker (val=15) + Backup_write clamp."
+  },
+  {
+   "name": "Aspect Markers Apply (16 options)",
+   "args": [
+    "--aspect-markers-only"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. RAM-only apply (AB37 clamp + AS37): unlock 16:9 Aspect Marker (val=15; 16/16 options; Variable Shutter already stock)."
+  },
+  {
+   "name": "Aspect Markers Putback",
+   "args": [
+    "--aspect-markers-putback"
+   ],
+   "text": "Put back Aspect Markers (AS38) and Backup_write clamp (AB38) to stock in RAM."
   }
  ]
 }

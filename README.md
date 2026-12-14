@@ -197,6 +197,13 @@ Zip `windows/camera_private` (every OS writes there; the Android app has an Expo
 - for a recording: the file's resolution and whether the picture is the whole 3:2 frame,
 - the `panel types:` line.
 
+## Movie Aspect Markers (16 options, RAM-only)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+- **Variable Shutter (`HIGH_RES_SS`)**: already 100% enabled in stock A7R V 4.00 firmware.
+- **Aspect Markers (`aspect16_a7rv_v1` + `aspect_bkclamp_a7rv_v1`)**: A7R V 4.00 ships 15/16 Aspect Marker options enabled and gates only `16:9` (`val=15`). Run `aspect_markers_apply` (or pass `--aspect-markers` to `a7r5_apply.py apply`) to install the `Backup_write` WRAPPER/THREAD_CALL safety clamp (`AB37`, chaining cleanly into `STUB`, clamping `0x02CF031D`/`0x02CF031E` `val>=15` to `0`) and unlock `16:9` (`AS37`), all in RAM (`aspect_markers_putback` or battery pull restores stock). See `contrib/a7rv/aspect_markers/README.md`.
+
 ## What is inside
 
 `windows/tools` holds everything every OS runs: the session scripts, 34 pinned helper libraries with their C source and build scripts,

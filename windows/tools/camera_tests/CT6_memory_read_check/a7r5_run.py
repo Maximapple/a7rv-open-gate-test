@@ -129,19 +129,46 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # Movie Aspect Markers 16:9 (val=15) + Backup_write clamp (0x02CF031D/0x02CF031E): Variable Shutter already stock (OFFLINE-EMULATED ONLY).
+    "AB36": ("libJit_a7r5_AB36.so", "a682d1ffb9ac866321fa39abdbdbde93206201f18a9569cac359d532aea65497",
+             "check (read-only) aspect_bkclamp_a7rv_v1: Backup_write WRAPPER/THREAD_CALL clamp for 0x02CF031D/0x02CF031E (val>=15 -> 0)"),
+    "AB37": ("libJit_a7r5_AB37.so", "f53623076153b38ccefe621fe505218cb46d72a07d5f7ebfa1b23babb43fecb4",
+             "apply aspect_bkclamp_a7rv_v1 (Backup_write clamp for Aspect Markers 0x02CF031D/0x02CF031E, volatile RAM; OFFLINE-EMULATED ONLY)"),
+    "AB38": ("libJit_a7r5_AB38.so", "fe5b0d97e0ecf4a56c852df975244a4220cd7692d9e59fc351d4b61667491f34",
+             "put back aspect_bkclamp_a7rv_v1 (restore WRAPPER, THREAD_CALL, and .rela.dyn cave in RAM)"),
+    "AS36": ("libJit_a7r5_AS36.so", "de716dab81a648957ef861bb611927d6a95d3e9777057a1855f4f62af1f0bd74",
+             "check (read-only) aspect16_a7rv_v1: 9 guards and 4 sites (val=15, 16:9) in appFw.so"),
+    "AS37": ("libJit_a7r5_AS37.so", "3596aecb2446d385484f4032ca7b401dd9e432601b9564b96282c6678e121f15",
+             "apply aspect16_a7rv_v1 (unlock 16:9 Aspect Marker val=15 in appFw.so RAM; Variable Shutter already stock; OFFLINE-EMULATED ONLY)"),
+    "AS38": ("libJit_a7r5_AS38.so", "01ebfea4130e56cce66dfb9edc468c1817b43ac32f8d3782009de3ab1e2be4ac",
+             "put back aspect16_a7rv_v1 (restore 4 Aspect Marker 16:9 sites in appFw.so RAM)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"AB%d" % n: "194827384c7aa24c535b29e579f4456a" for n in (36, 37, 38)})   # aspect_bkclamp_a7rv_v1
+DESIGN_BUILD.update({"AS%d" % n: "d0a1999115c0dfce13fbb932788c14c5" for n in (36, 37, 38)})   # aspect16_a7rv_v1
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og",
+               "AB": "aspect_bkclamp_a7rv_v1", "AS": "aspect16_a7rv_v1"}    # the level 36/37/38 designs (by step prefix)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "AB36", "AS36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
-# this runner reads the result itself
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "AB": 3800, "AS": 3900}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m and m.group(1) in PREFIX_BASES else key[0]
+
+
+def step_level(key):
+    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    return m.group(1) if m else key[1:]
+
+
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -167,8 +194,8 @@ def write_result(data):
         if got != want_build:
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
-    good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    good = ("READY", "APPLIED", "PARTLY APPLIED") if WHICH in ("AB36", "AS36") else ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -543,13 +570,14 @@ CANNED_CHECK = ("a7r5read a7r5read_v1 %s for ILCE-7RM5 4.00; read-only\n== file 
 def run_helper(data):
     """What loading the uploaded bytes gives on a model A7R V: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
+        lvl = step_level(WHICH)
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
             head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
+                lvl, lvl, {"36": "check (read-only)", "37": "apply", "38": "put back"}[lvl], DESIGN_NAME[step_prefix(WHICH)], DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
-                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a7r5

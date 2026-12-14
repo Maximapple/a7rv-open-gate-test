@@ -118,13 +118,21 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the De-Squeeze Display step: stock gate (A) and open gate (O, the open-gate 3:2 preview rectangles)
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
+         # Movie Aspect Markers 16:9 (val=15) + Backup_write safety clamp (Variable Shutter already stock; OFFLINE-EMULATED ONLY)
+         "aspect-markers-check": ("AB36", "AS36"), "aspect-markers": ("AB37", "AS37"), "aspect-markers-putback": ("AS38", "AB38"),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
-PB_ALONE = BIG6 + DSQ                            # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check")
-PB_APPLY = ("big6", "dsq", "dsq-og")
+ASPECT_FORMS = ("aspect-markers-check", "aspect-markers", "aspect-markers-putback")
+ASPECT_FLAG_MAP = {
+    "--aspect-markers-check": "aspect-markers-check",
+    "--aspect-markers-only": "aspect-markers",
+    "--aspect-markers-putback": "aspect-markers-putback",
+}
+PB_ALONE = BIG6 + DSQ + ASPECT_FORMS              # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "aspect-markers-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "aspect-markers")
 DSQ_STATUS = ("Run on an A7R V 4.00 (2026-12-09): applied, used (menu, all nine ratios, preview) and put back; dsq-og the same inside "
               "apply/putback --full-window --dsq.")
 BIG6_STATUS = ("Ran on an A7R V: works (as on an A7 IV).")
@@ -329,6 +337,8 @@ def plan(a):
         steps = steps + STEPS["dsq-og"] if a.what == "apply" else STEPS["dsq-og-putback"] + steps
     if getattr(a, "big6", False) and a.what in WHOLE:   # last in the apply (nothing depends on it), first in the put back
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
+    if getattr(a, "aspect_markers", False) and a.what in WHOLE:
+        steps = steps + STEPS["aspect-markers"] if a.what == "apply" else STEPS["aspect-markers-putback"] + steps
     return steps
 
 
@@ -372,10 +382,13 @@ def one_session_plan(steps, applying):
     return (("check",) if applying else ()) + tuple(steps)
 
 
+ALSO_OK = {(k, o) for k in ("AB36", "AS36") for o in ("READY", "APPLIED", "PARTLY APPLIED")}
+
+
 def kit_adapter(plan):
     import one_session as osn
     screen = "S16" in plan
-    return osn, osn.KitAdapter(a7r5_run.R, a7r5_run.c, a7r5_run, check_ok=lambda facts: check_ready(facts, screen), name="a7r5_one_session_%dsteps" % len(plan))
+    return osn, osn.KitAdapter(a7r5_run.R, a7r5_run.c, a7r5_run, also_ok=ALSO_OK, check_ok=lambda facts: check_ready(facts, screen), name="a7r5_one_session_%dsteps" % len(plan))
 
 
 def one_session_selftest(plan):
@@ -458,6 +471,13 @@ def one_session_apply(what, plan, shown, applying):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_asp = [f for f in ASPECT_FLAG_MAP if f in raw_argv]
+    if len(found_asp) > 1:
+        raise SystemExit("Choose only one --aspect-markers-check / -only / -putback flag. Nothing was sent.")
+    if found_asp:
+        f = found_asp[0]
+        raw_argv = [ASPECT_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", nargs="?", choices=sorted(STEPS), help="what to run (--big6-only / --big6-putback stand for big6 / big6-putback)")
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -481,7 +501,8 @@ def main():
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
     ap.add_argument("--big6-only", action="store_true", help="apply only the Big 6 step (G37; standalone or on top of an open-gate state)")
     ap.add_argument("--big6-putback", action="store_true", help="put back only the Big 6 step (G38)")
-    a = ap.parse_args()
+    ap.add_argument("--aspect-markers", action="store_true", help="with apply/putback: append AB37+AS37 (or prepend AS38+AB38) for 16:9 Aspect Marker (Variable Shutter already stock; OFFLINE-EMULATED ONLY)")
+    a = ap.parse_args(raw_argv)
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
         say(line)
@@ -508,6 +529,8 @@ def main():
         raise SystemExit("--full-window goes with apply or putback (the window step alone: fullwin / fullwin-putback). Nothing was sent.")
     if a.dsq and not whole:
         raise SystemExit("--dsq goes with apply or putback (the De-Squeeze step alone: dsq-og / dsq-og-putback, or dsq on a stock gate). Nothing was sent.")
+    if a.aspect_markers and not whole:
+        raise SystemExit("--aspect-markers goes with apply or putback (or use --aspect-markers-only / --aspect-markers-putback). Nothing was sent.")
     if a.no_real_rows and (a.real_rows or not a.full_window):
         raise SystemExit("--no-real-rows goes with --full-window only (and not with --real-rows). Nothing was sent.")
     if a.full_window and not a.no_real_rows:        # R5 + C16 is the combination run on the body (the first scaler makes 4336x2560)
