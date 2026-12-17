@@ -14,3 +14,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+windows/tools/camera_tests/CT6_memory_read_check/helper_a7r5/sdboot/put/
+windows/tools/camera_tests/CT6_memory_read_check/helper_a7r5/sdboot/.zig-cache/
+windows/tools/camera_tests/CT6_memory_read_check/helper_a7r5/sdboot/emu/out/

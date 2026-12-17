@@ -1,0 +1,465 @@
+{
+ "build": "a7r5boot_v1",
+ "readcheck_c_sha256_of_generated_source": "80816da3eacaa05d7e6f3795a8fda420e7c8b91e158388fbf4c3f0114612d71f",
+ "stage_order": [
+  "SD1",
+  "SD2",
+  "SD3",
+  "SD4",
+  "SD5",
+  "SD6",
+  "SD7",
+  "SD8",
+  "SD9",
+  "SD10",
+  "SD11",
+  "SD12",
+  "SD13",
+  "SD14",
+  "SD15",
+  "SD16",
+  "SD17"
+ ],
+ "plans": {
+  "check": {
+   "steps": [
+    "X61"
+   ],
+   "backs": [],
+   "is_read": true
+  },
+  "ogfull": {
+   "steps": [
+    "R5",
+    "C16",
+    "L16",
+    "X62",
+    "X66",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "ogfullnometa": {
+   "steps": [
+    "R5",
+    "C16",
+    "L16",
+    "X65",
+    "X66",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "ogfullnoscreen": {
+   "steps": [
+    "R5",
+    "C16",
+    "L16",
+    "X62",
+    "X66"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "ogfullrate30": {
+   "steps": [
+    "R5",
+    "C16",
+    "L16",
+    "X64",
+    "X68",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og2560": {
+   "steps": [
+    "L5",
+    "L16",
+    "X62",
+    "X66",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og2560nometa": {
+   "steps": [
+    "L5",
+    "L16",
+    "X65",
+    "X66",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "og2560rate30": {
+   "steps": [
+    "L5",
+    "L16",
+    "X64",
+    "X68",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  },
+  "ogrealrows": {
+   "steps": [
+    "R5",
+    "L16",
+    "X62",
+    "X66",
+    "S16"
+   ],
+   "backs": [
+    "X67",
+    "X63"
+   ],
+   "is_read": false
+  }
+ },
+ "files": {
+  "a7r5boot_helper": {
+   "sha256": "f3e06f9daccdcf73ffb16adda5e7e53093a822da68ce051c093639c8ff48985d",
+   "size": 31808
+  },
+  "a7r5boot_cp.so": {
+   "sha256": "2eaa01a94f19516cfe9e084c56f15bf0370c18d32d74bc5e18813442ed63847b",
+   "size": 6064
+  },
+  "a7r5boot_hook.so": {
+   "sha256": "40bade64b04b0eb24460e17d4c953813d22696ea88f57f6898ed992dcee1c1fb",
+   "size": 7608
+  },
+  "libJit_a7r5_X61.so": {
+   "sha256": "665854499468752db3dbcb8d205c66d55acce4dfb2da59b956645015954ff6c4",
+   "size": 40920
+  },
+  "libJit_a7r5_X60.so": {
+   "sha256": "d81d368e8fdd5ea6e27957ad6ea0e1356602ead40df8b577a80565c6b418d0c2",
+   "size": 26848
+  },
+  "libJit_a7r5_X62.so": {
+   "sha256": "11916d5c2776dc17274f59ceb3918ae74e2e9a880d2a50ed07945ae4d35bc0e9",
+   "size": 27656
+  },
+  "libJit_a7r5_X63.so": {
+   "sha256": "2b998eb4a8417f3d470dec5fbba1972b307f541f812e739fd809de27ec7ec84d",
+   "size": 30144
+  },
+  "libJit_a7r5_X64.so": {
+   "sha256": "67625d944315f1d44bded3894b60a2e680b6c3fcd32f74b8d6e805132bc92b55",
+   "size": 30136
+  },
+  "libJit_a7r5_X65.so": {
+   "sha256": "cd790ef889f6a317b50884bdb83375a3761fab18443126ceedf26272b387d3b1",
+   "size": 27240
+  },
+  "libJit_a7r5_X66.so": {
+   "sha256": "8e44f311e786b1346dba2db4afe6dfbfd6aed967470ab90f11752ac207d8a482",
+   "size": 22776
+  },
+  "libJit_a7r5_X67.so": {
+   "sha256": "7d47958a6d0eea8e1c5f8076acfacb5abe00ef46209eb13f3e930c157ca9194a",
+   "size": 23184
+  },
+  "libJit_a7r5_X68.so": {
+   "sha256": "6379312b36b76366563430de18d2b1e4beb95f1f3bb7721fbdcd0008fd1f5691",
+   "size": 23176
+  },
+  "libJit_a7r5_L5.so": {
+   "sha256": "d21a90b09192d5fc2708dd9b4cf579ef03dfff500b778be58ef3f340b44f45fb",
+   "size": 34176
+  },
+  "libJit_a7r5_R5.so": {
+   "sha256": "de14e987649763d4f4b7af596ff70344ceb55be1e90733fc5e3f7fea346e30c0",
+   "size": 34192
+  },
+  "libJit_a7r5_C16.so": {
+   "sha256": "74b33bf605cf3520d6e488f3b8d07eb320684d26e1d5e3a968d303ff63b0b098",
+   "size": 16728
+  },
+  "libJit_a7r5_L16.so": {
+   "sha256": "e22dfe6c2e4cddb019acde5b6d5af80b3c37878eed97392fce7c226167f84683",
+   "size": 16232
+  },
+  "libJit_a7r5_S16.so": {
+   "sha256": "7feb50ce4d1eacad856b8e388106934a8bb00ff4105db09b942d76255f007656",
+   "size": 16712
+  }
+ },
+ "steps": {
+  "X60": {
+   "file": "libJit_a7r5_X60.so",
+   "sha256": "d81d368e8fdd5ea6e27957ad6ea0e1356602ead40df8b577a80565c6b418d0c2",
+   "size": 26848,
+   "what": "outside im.elf: read-only check of ogfile2560_hs_s_a7r5_v2"
+  },
+  "X62": {
+   "file": "libJit_a7r5_X62.so",
+   "sha256": "11916d5c2776dc17274f59ceb3918ae74e2e9a880d2a50ed07945ae4d35bc0e9",
+   "size": 27656,
+   "what": "outside im.elf: apply ogfile2560_hs_s_a7r5_v2 (HS/S 24p/25p + MP4 headers)"
+  },
+  "X63": {
+   "file": "libJit_a7r5_X63.so",
+   "sha256": "2b998eb4a8417f3d470dec5fbba1972b307f541f812e739fd809de27ec7ec84d",
+   "size": 30144,
+   "what": "outside im.elf: put back ogfile2560_hs_s_a7r5_v3 (covers v1/v2/v3)"
+  },
+  "X64": {
+   "file": "libJit_a7r5_X64.so",
+   "sha256": "67625d944315f1d44bded3894b60a2e680b6c3fcd32f74b8d6e805132bc92b55",
+   "size": 30136,
+   "what": "outside im.elf: apply ogfile2560_hs_s_a7r5_v3 (HS/S 24p/25p/29.97p + MP4 headers)"
+  },
+  "X65": {
+   "file": "libJit_a7r5_X65.so",
+   "sha256": "cd790ef889f6a317b50884bdb83375a3761fab18443126ceedf26272b387d3b1",
+   "size": 27240,
+   "what": "outside im.elf: apply ogfile2560_hs_s_a7r5_v1 (HS/S 24p/25p without MP4 headers)"
+  },
+  "X66": {
+   "file": "libJit_a7r5_X66.so",
+   "sha256": "8e44f311e786b1346dba2db4afe6dfbfd6aed967470ab90f11752ac207d8a482",
+   "size": 22776,
+   "what": "outside im.elf: apply ogfilesi2560_a7r5_v1 (XAVC S-I 4K 24p/25p)"
+  },
+  "X67": {
+   "file": "libJit_a7r5_X67.so",
+   "sha256": "7d47958a6d0eea8e1c5f8076acfacb5abe00ef46209eb13f3e930c157ca9194a",
+   "size": 23184,
+   "what": "outside im.elf: put back ogfilesi2560_a7r5_v2 (covers v1/v2)"
+  },
+  "X68": {
+   "file": "libJit_a7r5_X68.so",
+   "sha256": "6379312b36b76366563430de18d2b1e4beb95f1f3bb7721fbdcd0008fd1f5691",
+   "size": 23176,
+   "what": "outside im.elf: apply ogfilesi2560_a7r5_v2 (XAVC S-I 4K 24p/25p/29.97p)"
+  },
+  "X61": {
+   "file": "libJit_a7r5_X61.so",
+   "sha256": "665854499468752db3dbcb8d205c66d55acce4dfb2da59b956645015954ff6c4",
+   "size": 40920,
+   "what": "outside im.elf: read-only check a7r5read_v1 reading im.elf maps and memory"
+  },
+  "SD1": {
+   "file": "libJit_a7r5_SD1.so",
+   "sha256": "3a17309642b68409242f78a36e54341056c2646632de6f8e8cee5342d35c2302",
+   "size": 38656,
+   "what": "RAM only: bring a7r5boot_helper (31808 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD2": {
+   "file": "libJit_a7r5_SD2.so",
+   "sha256": "a877ab1d1f40b4d87871e1d4b7eef5b0485e4a595c981b13c6d94a76a251320d",
+   "size": 12896,
+   "what": "RAM only: bring a7r5boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD3": {
+   "file": "libJit_a7r5_SD3.so",
+   "sha256": "41c7f5646b3b16b1bf60f198e0c654546de3b3e4c0c6b23d82737a66168efafc",
+   "size": 14528,
+   "what": "RAM only: bring a7r5boot_hook.so (7608 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD4": {
+   "file": "libJit_a7r5_SD4.so",
+   "sha256": "28087d24047499c079b0c0c01767add64a53eb0f84f059c14ae46cb22ba42ec4",
+   "size": 47848,
+   "what": "RAM only: bring libJit_a7r5_X61.so (40920 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD5": {
+   "file": "libJit_a7r5_SD5.so",
+   "sha256": "8bedfb6213dc02333f4df913f3208af1c019f4b23de47de1c934eb17220f946a",
+   "size": 33704,
+   "what": "RAM only: bring libJit_a7r5_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD6": {
+   "file": "libJit_a7r5_SD6.so",
+   "sha256": "eddc611d99814348cc8bce15366a76b240a46f911933eca92f287c92b4309ecf",
+   "size": 34584,
+   "what": "RAM only: bring libJit_a7r5_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD7": {
+   "file": "libJit_a7r5_SD7.so",
+   "sha256": "90d45db8482c3ae9d12c884017bf4176a80feee1868755edb35e20e46c54d15f",
+   "size": 37000,
+   "what": "RAM only: bring libJit_a7r5_X63.so (30144 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD8": {
+   "file": "libJit_a7r5_SD8.so",
+   "sha256": "08e531fa005fa57e7255d0c3af8814ac15c9deb2e59e8f1c5c127a314d5c21f8",
+   "size": 37064,
+   "what": "RAM only: bring libJit_a7r5_X64.so (30136 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD9": {
+   "file": "libJit_a7r5_SD9.so",
+   "sha256": "96df7ffc237b7b519fe06db8481fb24e0bc5b022cd22e3788ed14f5f73ffa612",
+   "size": 34168,
+   "what": "RAM only: bring libJit_a7r5_X65.so (27240 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD10": {
+   "file": "libJit_a7r5_SD10.so",
+   "sha256": "80ac4ff8c65c44320c53bc77db27a614e7deb805bcf1b233674b8289c79de407",
+   "size": 29704,
+   "what": "RAM only: bring libJit_a7r5_X66.so (22776 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD11": {
+   "file": "libJit_a7r5_SD11.so",
+   "sha256": "e90201412f76eb300ee2c2e618b850e63a13f25c51888e6a9a045bb88b682276",
+   "size": 30040,
+   "what": "RAM only: bring libJit_a7r5_X67.so (23184 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD12": {
+   "file": "libJit_a7r5_SD12.so",
+   "sha256": "d4949032881ec6589cd2251d379c37c9a9ed013dfad945b99472028cfe3b9e63",
+   "size": 30104,
+   "what": "RAM only: bring libJit_a7r5_X68.so (23176 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD13": {
+   "file": "libJit_a7r5_SD13.so",
+   "sha256": "90ab255bd20efe0e0610e3d8993e9d373aef1cc059c5c6546766cda4d291f908",
+   "size": 41032,
+   "what": "RAM only: bring libJit_a7r5_L5.so (34176 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD14": {
+   "file": "libJit_a7r5_SD14.so",
+   "sha256": "01d8f2e825a9efbdfbb7c83661e5d986ad5d3eff9393a5d29973c4a693c9e8e7",
+   "size": 41048,
+   "what": "RAM only: bring libJit_a7r5_R5.so (34192 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD15": {
+   "file": "libJit_a7r5_SD15.so",
+   "sha256": "79a01a80379eec8cad6883d64987bddba9da2819dcecf4e6b694a1c49ce08458",
+   "size": 23656,
+   "what": "RAM only: bring libJit_a7r5_C16.so (16728 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD16": {
+   "file": "libJit_a7r5_SD16.so",
+   "sha256": "2511939bdd70b715ba1aefbd6127bb1c841d049c57ca8427374626a400ecdcf0",
+   "size": 23160,
+   "what": "RAM only: bring libJit_a7r5_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD17": {
+   "file": "libJit_a7r5_SD17.so",
+   "sha256": "8289778c6b58137b1b9366a05d68e56fd19bb3ffa02bee3e2b20a646a411ffd3",
+   "size": 23640,
+   "what": "RAM only: bring libJit_a7r5_S16.so (16712 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD30": {
+   "file": "libJit_a7r5_SD30.so",
+   "sha256": "a4cdf6e35687ad49f6f293da0fe6804d2ec67252548aef05022fd5492b444d0e",
+   "size": 11368,
+   "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
+  },
+  "SD40": {
+   "file": "libJit_a7r5_SD40.so",
+   "sha256": "814d5ae152d1b9f5094f6ab9319308f2586a8932a061e338861dcf25e13f7c35",
+   "size": 14808,
+   "what": "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"
+  },
+  "SD41": {
+   "file": "libJit_a7r5_SD41.so",
+   "sha256": "eed5041f3e8f8d86e32561fe515ae43012cf6825666e472ddff67869cca35723",
+   "size": 7328,
+   "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a7r5boot and RAM marks)"
+  },
+  "SD42": {
+   "file": "libJit_a7r5_SD42.so",
+   "sha256": "caa7487e9e1d8b716afb956b4a02c9eb7e4acbe6d32f58f28bf3e4fe9ac76c38",
+   "size": 20800,
+   "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
+  },
+  "SD50": {
+   "file": "libJit_a7r5_SD50.so",
+   "sha256": "39c5db1ce10c814e75782c7c15fa162557a6f288f2c7327921bfe604738bda87",
+   "size": 4216,
+   "what": "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"
+  },
+  "SD51": {
+   "file": "libJit_a7r5_SD51.so",
+   "sha256": "24691d3539bb5ca8f4e1e5ac981f8226461a659aa698d0c8738b65a87a607667",
+   "size": 4232,
+   "what": "RAM only: choose the helper's plan for SD30: ogfull (3840x2560 open gate, full-height window R5+C16, 24p/25p)"
+  },
+  "SD52": {
+   "file": "libJit_a7r5_SD52.so",
+   "sha256": "333d042820cc829d055432f7588c623afde139a0ab9093c87b43e2bff12d98c6",
+   "size": 4320,
+   "what": "RAM only: choose the helper's plan for SD30: ogfullnometa (3840x2560 full-height window without MP4 headers)"
+  },
+  "SD53": {
+   "file": "libJit_a7r5_SD53.so",
+   "sha256": "8fb48ea1e4ef724052fc63b90f471ff10305f9e2353355fbbd1e4b61bf3ac280",
+   "size": 4880,
+   "what": "RAM only: choose the helper's plan for SD30: ogfullnoscreen (3840x2560 full-height window without screen step)"
+  },
+  "SD54": {
+   "file": "libJit_a7r5_SD54.so",
+   "sha256": "d78f5c6b1dd2f24288b4ce10992bebfbfa5dba74caf53e59f23a6cd74de5d48d",
+   "size": 4320,
+   "what": "RAM only: choose the helper's plan for SD30: ogfullrate30 (3840x2560 full-height window, 24p/25p/29.97p)"
+  },
+  "SD55": {
+   "file": "libJit_a7r5_SD55.so",
+   "sha256": "aedd746c27319f2bd6df45020acbbee14e9becc25f1c6fc011cc488834da95ed",
+   "size": 4232,
+   "what": "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 L5+L16+S16, 24p/25p)"
+  },
+  "SD56": {
+   "file": "libJit_a7r5_SD56.so",
+   "sha256": "0b56a9e72ae9447db65649fa920bd054180bd48e49a5fa89e8e0a6937794a336",
+   "size": 4320,
+   "what": "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"
+  },
+  "SD57": {
+   "file": "libJit_a7r5_SD57.so",
+   "sha256": "a7c1720e975a4abf69537ffea18de9632efba702936830ffecfdce5f7d43892d",
+   "size": 4320,
+   "what": "RAM only: choose the helper's plan for SD30: og2560rate30 (3840x2560 24p/25p/29.97p)"
+  },
+  "SD58": {
+   "file": "libJit_a7r5_SD58.so",
+   "sha256": "f60f5b0c582dce234b3e38c73037e1fcd38cdb3bcc153a62ab09f63b433fd068",
+   "size": 4312,
+   "what": "FLASH (one empty file): switch the start-up hook off (/etc/a7r5boot/off)"
+  },
+  "SD59": {
+   "file": "libJit_a7r5_SD59.so",
+   "sha256": "384a5171cbf24aabea18f98c86bf613ee788fe0fd5e4d4aafc58200edcca5ba4",
+   "size": 3776,
+   "what": "FLASH: switch the start-up hook on again (removes /etc/a7r5boot/off)"
+  },
+  "SD60": {
+   "file": "libJit_a7r5_SD60.so",
+   "sha256": "ff94c978f082b88f241ea2185fb49365854ca8e7d02be4939f91c4b0d90b0d07",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: ogrealrows (3840x2560 R5 real-rows sensor without C16)"
+  }
+ }
+}

@@ -136,12 +136,69 @@ DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
+PREFIX_BASES = {
+    "L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
+    "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SD": 7100,
+}
+
+
+def _step_split(k):
+    i = 0
+    while i < len(k) and not k[i].isdigit():
+        i += 1
+    return k[:i], int(k[i:])
+
+
 READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+# --- loader steps: begin (helper_a7r5/sdboot/update_runner.py writes this block)
+# The start-up loader, build a7r5boot_v1 ("sdboot": helper_a7r5/sdboot/, offline-emulated only; NOT run on hardware).
+# SD1..SD17 stage its files to RAM (/tmp_wbshd/a7r5boot), SD50..SD57/SD60 choose a RAM-run plan, SD30 runs from RAM, SD42 reads status;
+# SD40 installs on flash (/etc/a7r5boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/a7r5boot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "SD1": ("sdboot/libJit_a7r5_SD1.so", "3a17309642b68409242f78a36e54341056c2646632de6f8e8cee5342d35c2302", "RAM only: bring a7r5boot_helper (31808 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD2": ("sdboot/libJit_a7r5_SD2.so", "a877ab1d1f40b4d87871e1d4b7eef5b0485e4a595c981b13c6d94a76a251320d", "RAM only: bring a7r5boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_a7r5_SD3.so", "41c7f5646b3b16b1bf60f198e0c654546de3b3e4c0c6b23d82737a66168efafc", "RAM only: bring a7r5boot_hook.so (7608 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD4": ("sdboot/libJit_a7r5_SD4.so", "28087d24047499c079b0c0c01767add64a53eb0f84f059c14ae46cb22ba42ec4", "RAM only: bring libJit_a7r5_X61.so (40920 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD5": ("sdboot/libJit_a7r5_SD5.so", "8bedfb6213dc02333f4df913f3208af1c019f4b23de47de1c934eb17220f946a", "RAM only: bring libJit_a7r5_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD6": ("sdboot/libJit_a7r5_SD6.so", "eddc611d99814348cc8bce15366a76b240a46f911933eca92f287c92b4309ecf", "RAM only: bring libJit_a7r5_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD7": ("sdboot/libJit_a7r5_SD7.so", "90d45db8482c3ae9d12c884017bf4176a80feee1868755edb35e20e46c54d15f", "RAM only: bring libJit_a7r5_X63.so (30144 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD8": ("sdboot/libJit_a7r5_SD8.so", "08e531fa005fa57e7255d0c3af8814ac15c9deb2e59e8f1c5c127a314d5c21f8", "RAM only: bring libJit_a7r5_X64.so (30136 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD9": ("sdboot/libJit_a7r5_SD9.so", "96df7ffc237b7b519fe06db8481fb24e0bc5b022cd22e3788ed14f5f73ffa612", "RAM only: bring libJit_a7r5_X65.so (27240 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD10": ("sdboot/libJit_a7r5_SD10.so", "80ac4ff8c65c44320c53bc77db27a614e7deb805bcf1b233674b8289c79de407", "RAM only: bring libJit_a7r5_X66.so (22776 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD11": ("sdboot/libJit_a7r5_SD11.so", "e90201412f76eb300ee2c2e618b850e63a13f25c51888e6a9a045bb88b682276", "RAM only: bring libJit_a7r5_X67.so (23184 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD12": ("sdboot/libJit_a7r5_SD12.so", "d4949032881ec6589cd2251d379c37c9a9ed013dfad945b99472028cfe3b9e63", "RAM only: bring libJit_a7r5_X68.so (23176 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD13": ("sdboot/libJit_a7r5_SD13.so", "90ab255bd20efe0e0610e3d8993e9d373aef1cc059c5c6546766cda4d291f908", "RAM only: bring libJit_a7r5_L5.so (34176 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD14": ("sdboot/libJit_a7r5_SD14.so", "01d8f2e825a9efbdfbb7c83661e5d986ad5d3eff9393a5d29973c4a693c9e8e7", "RAM only: bring libJit_a7r5_R5.so (34192 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD15": ("sdboot/libJit_a7r5_SD15.so", "79a01a80379eec8cad6883d64987bddba9da2819dcecf4e6b694a1c49ce08458", "RAM only: bring libJit_a7r5_C16.so (16728 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD16": ("sdboot/libJit_a7r5_SD16.so", "2511939bdd70b715ba1aefbd6127bb1c841d049c57ca8427374626a400ecdcf0", "RAM only: bring libJit_a7r5_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD17": ("sdboot/libJit_a7r5_SD17.so", "8289778c6b58137b1b9366a05d68e56fd19bb3ffa02bee3e2b20a646a411ffd3", "RAM only: bring libJit_a7r5_S16.so (16712 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD30": ("sdboot/libJit_a7r5_SD30.so", "a4cdf6e35687ad49f6f293da0fe6804d2ec67252548aef05022fd5492b444d0e", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_a7r5_SD40.so", "814d5ae152d1b9f5094f6ab9319308f2586a8932a061e338861dcf25e13f7c35", "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"),
+    "SD41": ("sdboot/libJit_a7r5_SD41.so", "eed5041f3e8f8d86e32561fe515ae43012cf6825666e472ddff67869cca35723", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a7r5boot and RAM marks)"),
+    "SD42": ("sdboot/libJit_a7r5_SD42.so", "caa7487e9e1d8b716afb956b4a02c9eb7e4acbe6d32f58f28bf3e4fe9ac76c38", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD50": ("sdboot/libJit_a7r5_SD50.so", "39c5db1ce10c814e75782c7c15fa162557a6f288f2c7327921bfe604738bda87", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
+    "SD51": ("sdboot/libJit_a7r5_SD51.so", "24691d3539bb5ca8f4e1e5ac981f8226461a659aa698d0c8738b65a87a607667", "RAM only: choose the helper's plan for SD30: ogfull (3840x2560 open gate, full-height window R5+C16, 24p/25p)"),
+    "SD52": ("sdboot/libJit_a7r5_SD52.so", "333d042820cc829d055432f7588c623afde139a0ab9093c87b43e2bff12d98c6", "RAM only: choose the helper's plan for SD30: ogfullnometa (3840x2560 full-height window without MP4 headers)"),
+    "SD53": ("sdboot/libJit_a7r5_SD53.so", "8fb48ea1e4ef724052fc63b90f471ff10305f9e2353355fbbd1e4b61bf3ac280", "RAM only: choose the helper's plan for SD30: ogfullnoscreen (3840x2560 full-height window without screen step)"),
+    "SD54": ("sdboot/libJit_a7r5_SD54.so", "d78f5c6b1dd2f24288b4ce10992bebfbfa5dba74caf53e59f23a6cd74de5d48d", "RAM only: choose the helper's plan for SD30: ogfullrate30 (3840x2560 full-height window, 24p/25p/29.97p)"),
+    "SD55": ("sdboot/libJit_a7r5_SD55.so", "aedd746c27319f2bd6df45020acbbee14e9becc25f1c6fc011cc488834da95ed", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 L5+L16+S16, 24p/25p)"),
+    "SD56": ("sdboot/libJit_a7r5_SD56.so", "0b56a9e72ae9447db65649fa920bd054180bd48e49a5fa89e8e0a6937794a336", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
+    "SD57": ("sdboot/libJit_a7r5_SD57.so", "a7c1720e975a4abf69537ffea18de9632efba702936830ffecfdce5f7d43892d", "RAM only: choose the helper's plan for SD30: og2560rate30 (3840x2560 24p/25p/29.97p)"),
+    "SD58": ("sdboot/libJit_a7r5_SD58.so", "f60f5b0c582dce234b3e38c73037e1fcd38cdb3bcc153a62ab09f63b433fd068", "FLASH (one empty file): switch the start-up hook off (/etc/a7r5boot/off)"),
+    "SD59": ("sdboot/libJit_a7r5_SD59.so", "384a5171cbf24aabea18f98c86bf613ee788fe0fd5e4d4aafc58200edcca5ba4", "FLASH: switch the start-up hook on again (removes /etc/a7r5boot/off)"),
+    "SD60": ("sdboot/libJit_a7r5_SD60.so", "ff94c978f082b88f241ea2185fb49365854ca8e7d02be4939f91c4b0d90b0d07", "RAM only: choose the helper's plan for SD30: ogrealrows (3840x2560 R5 real-rows sensor without C16)"),
+}
+LOADER_STAGE = ("SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "SD10", "SD11", "SD12", "SD13", "SD14", "SD15", "SD16", "SD17")
+LOADER_PLANS = {"check": "SD50", "ogfull": "SD51", "ogfullnometa": "SD52", "ogfullnoscreen": "SD53", "ogfullrate30": "SD54", "og2560": "SD55", "og2560nometa": "SD56", "og2560rate30": "SD57", "ogrealrows": "SD60"}
+LOADER_FLASH = ("SD40", "SD41", "SD58", "SD59")
+LOADER_BUILD = "a7r5boot_v1"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+LEVELS.update({k: PREFIX_BASES[p] + n for k in WRITE_STEPS for p, n in [_step_split(k)]})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -168,7 +225,7 @@ def write_result(data):
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_split(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -549,7 +606,8 @@ def run_helper(data):
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
                     else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        lvl = _step_split(WHICH)[1]
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl, lvl)
         return text.encode(), "canned"
     try:
         import emu_a7r5
@@ -825,9 +883,12 @@ def main():
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
+    ap.add_argument("--writes-flash", action="store_true", help="needed besides --writes-memory for a start-up loader step that can write the camera's flash (%s)" % ", ".join(LOADER_FLASH))
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use a7r5_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in LOADER_FLASH and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s can write the camera's FLASH: %s. It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     lib = use(a.which)
     if a.dry_run or a.selftest:
         if a.selftest:                              # --dry-run and --selftest win over --go (the launchers always pass --go): nothing is sent
