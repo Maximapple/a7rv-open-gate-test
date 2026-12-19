@@ -1,0 +1,37 @@
+/* Generated for ntsc30_hevc_a7r5_v1 (ILCE-7RM5 4.00). */
+#define DESIGN_NAME "ntsc30_hevc_a7r5_v1"
+#define MODEL_NAME  "ILCE-7RM5"
+#define FW_VERSION  "4.00"
+
+#define RD_FUNC_OFF 0x358a410UL
+#define RD_FUNC_LEN 0xe2cUL
+#define S_FUNC_OFF  0x3584a08UL
+#define S_FUNC_LEN  0x1e34UL
+#define MAX_FUNC_LEN 0x1e34UL
+
+static const u8 RD_FUNC_SHA[32] = {246,61,216,202,49,219,50,65,141,156,158,189,132,110,92,131,223,115,81,195,54,91,181,219,101,10,111,113,53,86,208,103};
+static const u8 S_FUNC_SHA[32]  = {76,229,70,6,116,196,134,222,196,37,221,74,79,203,6,95,154,101,71,254,26,81,114,209,57,143,156,106,112,162,115,162};
+
+#define RD_420_MOV_OFF 0x358a878UL
+#define RD_420_MOV_OLD 0xb90473bfU
+#define RD_420_MOV_NEW 0x528000a0U
+
+#define RD_420_B_OFF   0x358a87cUL
+#define RD_420_B_OLD   0x17ffffdfU
+#define RD_420_B_NEW   0x17ffffdeU
+
+#define RD_422_MOV_OFF 0x358a880UL
+#define RD_422_MOV_OLD 0x52800040U
+#define RD_422_MOV_NEW 0x528000e0U
+
+#define S_420_MOV_OFF  0x3584d80UL
+#define S_420_MOV_OLD  0xb900027fU
+#define S_420_MOV_NEW  0x528000a0U
+
+#define S_420_B_OFF    0x3584d84UL
+#define S_420_B_OLD    0x17fffff5U
+#define S_420_B_NEW    0x17fffff4U
+
+#define S_422_MOV_OFF  0x3584d50UL
+#define S_422_MOV_OLD  0x52800040U
+#define S_422_MOV_NEW  0x528000e0U
