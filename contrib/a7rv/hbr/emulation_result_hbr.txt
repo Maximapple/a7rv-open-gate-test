@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: hbr_a7r5_v1 (A7R V 4.00)
+e19: libJit_a7r5_e19.so 27560 B sha256=cbd84e7fd749f90363e7e2ff6327521fe6731a896afe6a2a7d39df81b8ac0217
+e20: libJit_a7r5_e20.so 27568 B sha256=d46aa083082a4965ecfa910cf9257272a61c35e5127549a5448938cea6f8f07e
+PASS apply: 0B lm + 458B av writes (160 sites, 40 profiles: 16x 300M/L6.1 + 24x 200M/L6.0)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (0 lm + av restored writes)
+PASS 1-bit flip refusals: 204/204 (0 writes)
+PASS 4224-width conflict refusal: 0 writes
