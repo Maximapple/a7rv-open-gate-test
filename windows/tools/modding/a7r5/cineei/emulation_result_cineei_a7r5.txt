@@ -1,0 +1,10 @@
+=== Part 3 AArch64 ELF Helper Lifecycle & Firmware Behavior Emulation ===
+PASS  BK36/37/38 ELF lifecycle, idempotence, guard refusal & lose_write=2 rollback
+PASS  CB36/37/38 ELF lifecycle, idempotence, guard refusal & lose_write=1 rollback
+PASS  CE36/37/38 ELF lifecycle, idempotence, guard refusal & lose_write=2 rollback
+PASS  bkclamp3 (CK+BK chained) x 10 BKIDs x 6 callers
+PASS  bk4_clamp_1 & bk4_clamp_2 (w23=0x849 clamps >1->1, preserves [x25] & x0)
+PASS  step8_seq_1 & step8_seq_2 (Flex passthrough, Cine EI Low->0x0e 800, High->0x13 2500)
+PASS  ceiiso HAITA rule 0x053ca630 (stock->lo+0x050bce30 hold, CB37->0 unlocked)
+PASS  PRED[0x849] == [1, 1, 1, 1] and 23 col-16 menu bytes enabled
+Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.

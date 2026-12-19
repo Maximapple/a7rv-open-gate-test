@@ -1,0 +1,408 @@
+{
+  "design": "bkclamp3_a7r5_v1",
+  "build": "a7r5_400",
+  "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+  "levels": [
+    "BK36",
+    "BK37",
+    "BK38"
+  ],
+  "level_base": 5600,
+  "persistent_writes": false,
+  "generated_by": "windows/tools/modding/a7r5/cineei/build_cineei_a7r5.py",
+  "library": "appFw.so",
+  "title": "Backup-only clamp for Cine EI / Base ISO / Log Shooting (OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware): hooks STUB+4 (0x016db044, chains cleanly after CK at 0x016db040) to clamp 11 Cine EI / Base ISO BKIDs at Backup_write without mutating live RAM",
+  "artifact_sha256": {
+    "appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7"
+  },
+  "hooks": [
+    "0x16db044"
+  ],
+  "window": [
+    "0x16bc200",
+    "0x16bc440"
+  ],
+  "rx_code_bytes": 536,
+  "rw_state": "0x8e83c80",
+  "slots": [
+    "0x8e83c80",
+    "0x8e83c90"
+  ],
+  "bkids": [
+    "0x2cf04a1",
+    "0x2cf1316",
+    "0x2cf148b",
+    "0x2cf148d",
+    "0x2cf03c7",
+    "0x2cf03c8",
+    "0x2cf03ca",
+    "0x2cf03cb",
+    "0x2cf03cc",
+    "0x2cf03c9",
+    "0x2cf154e"
+  ],
+  "callers": [
+    "0x2ffbea8",
+    "0x3012758",
+    "0x301330c",
+    "0x3025a5c",
+    "0x3025dd0",
+    "0x35b889c"
+  ],
+  "not_checked": [
+    "on a physical A7R V camera (OFFLINE-EMULATED ONLY)"
+  ],
+  "patches": [
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc200",
+      "va": "0x16bc200",
+      "old": "d057780500000000010100001a020000",
+      "new": "621000b42f948052ef59a0723f000f6b",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc210",
+      "va": "0x16bc210",
+      "old": "0000000000000000a059780500000000",
+      "new": "c10000544e004039df050071890f0054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc220",
+      "va": "0x16bc220",
+      "old": "010100001a0200000000000000000000",
+      "new": "3000805252000014cf628252ef59a072",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc230",
+      "va": "0x16bc230",
+      "old": "785b780500000000010100001a020000",
+      "new": "3f000f6bc10000544e004039df050071",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc240",
+      "va": "0x16bc240",
+      "old": "0000000000000000485d780500000000",
+      "new": "690e005430008052490000146f918252",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc250",
+      "va": "0x16bc250",
+      "old": "010100001a0200000000000000000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc260",
+      "va": "0x16bc260",
+      "old": "185f780500000000010100001a020000",
+      "new": "6e0d00b41000805241000014af918252",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc270",
+      "va": "0x16bc270",
+      "old": "0000000000000000e860780500000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc280",
+      "va": "0x16bc280",
+      "old": "010100001a0200000000000000000000",
+      "new": "6e0c00b41000805239000014ef788052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc290",
+      "va": "0x16bc290",
+      "old": "b862780500000000010100001a020000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2a0",
+      "va": "0x16bc2a0",
+      "old": "00000000000000008864780500000000",
+      "new": "6e0b00b410008052310000140f798052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2b0",
+      "va": "0x16bc2b0",
+      "old": "010100001a0200000000000000000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2c0",
+      "va": "0x16bc2c0",
+      "old": "5866780500000000010100001a020000",
+      "new": "6e0a00b410008052290000144f798052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2d0",
+      "va": "0x16bc2d0",
+      "old": "00000000000000002868780500000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2e0",
+      "va": "0x16bc2e0",
+      "old": "010100001a0200000000000000000000",
+      "new": "6e0900b410008052210000146f798052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc2f0",
+      "va": "0x16bc2f0",
+      "old": "f869780500000000010100001a020000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc300",
+      "va": "0x16bc300",
+      "old": "0000000000000000c86b780500000000",
+      "new": "6e0800b410008052190000148f798052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc310",
+      "va": "0x16bc310",
+      "old": "010100001a0200000000000000000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc320",
+      "va": "0x16bc320",
+      "old": "986d780500000000010100001a020000",
+      "new": "6e0700b410008052110000142f798052",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc330",
+      "va": "0x16bc330",
+      "old": "0000000000000000686f780500000000",
+      "new": "ef59a0723f000f6ba10000544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc340",
+      "va": "0x16bc340",
+      "old": "010100001a0200000000000000000000",
+      "new": "6e0600b41000805209000014cfa98252",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc350",
+      "va": "0x16bc350",
+      "old": "5071780500000000010100001a020000",
+      "new": "ef59a0723f000f6ba10500544e004039",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc360",
+      "va": "0x16bc360",
+      "old": "0000000000000000a072780500000000",
+      "new": "6e0500b410008052010000140f000010",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc370",
+      "va": "0x16bc370",
+      "old": "010100001a0200000000000000000000",
+      "new": "916d9852712da072ef0111cbce030fcb",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc380",
+      "va": "0x16bc380",
+      "old": "9876780500000000010100001a020000",
+      "new": "11d59752f15fa072df0111eb00030054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc390",
+      "va": "0x16bc390",
+      "old": "00000000000000005078780500000000",
+      "new": "11eb84523160a072df0111eb80020054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3a0",
+      "va": "0x16bc3a0",
+      "old": "010100001a0200000000000000000000",
+      "new": "916186523160a072df0111eb00020054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3b0",
+      "va": "0x16bc3b0",
+      "old": "207a780500000000010100001a020000",
+      "new": "914b8b525160a072df0111eb80010054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3c0",
+      "va": "0x16bc3c0",
+      "old": "0000000000000000f87b780500000000",
+      "new": "11ba8b525160a072df0111eb00010054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3d0",
+      "va": "0x16bc3d0",
+      "old": "010100001a0200000000000000000000",
+      "new": "91139152716ba072df0111eb81010054",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3e0",
+      "va": "0x16bc3e0",
+      "old": "c87d780500000000010100001a020000",
+      "new": "31be03f0314232910300001431be03f0",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc3f0",
+      "va": "0x16bc3f0",
+      "old": "0000000000000000987f780500000000",
+      "new": "310232914e0040f9cefd48d3cedd78d3",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc400",
+      "va": "0x16bc400",
+      "old": "010100001a0200000000000000000000",
+      "new": "ce0110aa2e0200f9e20311aa90160290",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "file_off": "0x16bc410",
+      "va": "0x16bc410",
+      "old": "6881780500000000010100001a020000",
+      "new": "113e47f90d7b0014010100001a020000",
+      "code": true,
+      "note": "bkclamp3 cave chunk"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-hook",
+      "file_off": "0x16db044",
+      "va": "0x16db044",
+      "old": "113e47f9",
+      "new": "6f84ff17",
+      "code": true,
+      "note": "hook_bkclamp3_backup_write_stub_plus4"
+    }
+  ],
+  "pb_build": "ee15934e141dfae8e2ddae8e006c41bc"
+}

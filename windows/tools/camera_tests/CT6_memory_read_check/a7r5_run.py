@@ -129,19 +129,50 @@ WRITE_STEPS = {
             "apply De-Squeeze dsqmenu_v7_a7r5_v3og (the same menu with the open-gate 3:2 preview rectangles)"),
     "O38": ("libJit_a7r5_O38.so", "0e3100a1196c967e4db83125bec3f95df1f8acc055a9876dc0043e409ee86179",
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
+    # Disjoint Part 3 RX cave at 0x016BC020..0x016C2020 + RW .bss at 0x08E83C00..0x08E83D00 (source: modding/a7r5/cineei/build_cineei_a7r5.py).
+    "BK36": ("libJit_a7r5_BK36.so", "36b6d6e9d6819d60bb35910500b6544b2a09fdbc008abb1768f24b631873b075",
+             "check (read-only) Cine EI Backup_write clamp bkclamp3_a7r5_v1: STUB+4 hook & cave; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "BK37": ("libJit_a7r5_BK37.so", "21d947c1496c4814f3862a7aa4c10cf12eac92a5da38849c616550fad265b02e",
+             "apply Cine EI Backup_write clamp bkclamp3_a7r5_v1 before CB37/CE37 (chains at STUB+4 after CK37; OFFLINE-EMULATED ONLY)"),
+    "BK38": ("libJit_a7r5_BK38.so", "36137fed1a8fc9f82adaad26a7e4fe27a6e2ee9afc455860c942a0653a0a3e92",
+             "put back Cine EI Backup_write clamp bkclamp3_a7r5_v1 (after CE38/CB38)"),
+    "CB36": ("libJit_a7r5_CB36.so", "d3c50ab700804c0fd864dffe360297b7b63bc8fe160c9387b9bd8add838a9d72",
+             "check (read-only) Cine EI ISO unblock ceiiso_a7r5_v1: HAITA rule 0x053ca630 slot[1]; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CB37": ("libJit_a7r5_CB37.so", "525a1ed001bc7dd99ca0ba9a3a8dbec159f7d9b389cebe1fa127d93bfa75e0fc",
+             "apply Cine EI ISO unblock ceiiso_a7r5_v1 (clears HAITA rule 0x053ca630 slot[1]; OFFLINE-EMULATED ONLY)"),
+    "CB38": ("libJit_a7r5_CB38.so", "e5045208e00c8a5b5c4608794b35759375f0cc23a9a4a20baee0563e21a2d62c",
+             "put back Cine EI ISO unblock ceiiso_a7r5_v1"),
+    "CE36": ("libJit_a7r5_CE36.so", "e5de11f29f058b49271f2cb6c4b5d9695efa9506692a933d5f61418df257c94a",
+             "check (read-only) Cine EI + Base ISO cineei2_a7r5_v1: RX cave, hooks, col-16 menu/PRED bytes, counters & undo; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CE37": ("libJit_a7r5_CE37.so", "a6fb076d2550fd51eab628c9aa6046154c0bb062d1f958351b6e3f66b94b7398",
+             "apply Cine EI / Cine EI Quick / Base ISO (800 / 2500) cineei2_a7r5_v1 in appFw.so RAM (after BK37 & CB37; OFFLINE-EMULATED ONLY)"),
+    "CE38": ("libJit_a7r5_CE38.so", "af67f143152128f4da9dc029c4eeb90cbc54e74309584cc253a3647afe47f9e8",
+             "put back Cine EI + Base ISO cineei2_a7r5_v1 (clamps Log Shooting <= 1 & Base ISO -> 0 before restoring hooks/counters)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
 DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6633f4fa3a799930af76", "G38": "85df5c95d7bd6633f4fa3a799930af76"}
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"CE%d" % n: "50ef69ea3b78f234a4caa0c85a902f06" for n in (36, 37, 38)})   # cineei2_a7r5_v1
+DESIGN_BUILD.update({"CB%d" % n: "b20e710ed963c7391ab9b9c9e3c4f3bb" for n in (36, 37, 38)})   # ceiiso_a7r5_v1
+DESIGN_BUILD.update({"BK%d" % n: "ee15934e141dfae8e2ddae8e006c41bc" for n in (36, 37, 38)})   # bkclamp3_a7r5_v1
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og",
+               "CE": "cineei2_a7r5_v1", "CB": "ceiiso_a7r5_v1", "BK": "bkclamp3_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "CE36", "CB36", "BK36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "A": 2900, "C": 3000, "O": 3100}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+def _step_split(k):
+    for i, ch in enumerate(k):
+        if ch.isdigit():
+            return k[:i], k[i:]
+    raise ValueError(k)
+
+
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "CE": 5400, "CB": 5500, "BK": 5600}
+LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")
@@ -168,7 +199,7 @@ def write_result(data):
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % WHICH[1:]),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % _step_split(WHICH)[1]),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -545,11 +576,11 @@ def run_helper(data):
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_a7r5/emu_a7r5_write.py; here only the session flow is simulated
         if WHICH in DESIGN_BUILD:                   # the real libraries' first lines (the map's emu_pb.py runs their code)
             head = "readcheck 1 level %s\neuid 0\n== level %s: %s the sites of %s in appFw.so\nbuild %s\n" % (
-                WHICH[1:], WHICH[1:], {"36": "check (read-only)", "37": "apply", "38": "put back"}[WHICH[1:]], DESIGN_NAME[WHICH[0]], DESIGN_BUILD[WHICH])
+                _step_split(WHICH)[1], _step_split(WHICH)[1], {"36": "check (read-only)", "37": "apply", "38": "put back"}[_step_split(WHICH)[1]], DESIGN_NAME[_step_split(WHICH)[0]], DESIGN_BUILD[WHICH])
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
-                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if WHICH[1:] == "37" else "put back"))
+                    else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if _step_split(WHICH)[1] == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (WHICH[1:], WHICH[1:])
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (_step_split(WHICH)[1], _step_split(WHICH)[1])
         return text.encode(), "canned"
     try:
         import emu_a7r5

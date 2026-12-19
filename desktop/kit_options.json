@@ -1,285 +1,315 @@
 {
- "format": 1,
- "kit": "A7R V",
- "title": "A7R V open gate (kit 0.3)",
- "version": "0.3",
- "kit_name": "A7R V open gate test kit",
- "kit_build": "66325139acca2235db994f40a9a5ba96",
- "contributors": "Maximapple (device serial kept out of the session log), leogenot (macOS launchers and USB takeover, from the A7 IV kit), gsaintmartin (Linux launchers, NixOS shell and USB takeover, from the A7C II kit), lynchseattle (De-Squeeze Display and the full-height sensor window, run on an A7R V)",
- "subtitle": "Firmware 4.00 · UNTESTED on an A7R V · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
- "apply": "windows/tools/camera_tests/CT6_memory_read_check/a7r5_apply.py",
- "sessions": "windows/camera_private",
- "python": {
-  "windows": "windows/.venv/Scripts/python.exe",
-  "macos": "macos/.venv/bin/python",
-  "linux": "linux/.venv/bin/python"
- },
- "systems": [
-  "windows",
-  "macos",
-  "linux"
- ],
- "choices": [],
- "boxes": [
-  {
-   "name": "Replug between steps",
-   "args": [
-    "--replug"
-   ],
-   "default": false,
-   "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). Off: the read-only check and every step in ONE connection."
+  "format": 1,
+  "kit": "A7R V",
+  "title": "A7R V open gate (kit 0.3)",
+  "version": "0.3",
+  "kit_name": "A7R V open gate test kit",
+  "kit_build": "66325139acca2235db994f40a9a5ba96",
+  "contributors": "Maximapple (device serial kept out of the session log), leogenot (macOS launchers and USB takeover, from the A7 IV kit), gsaintmartin (Linux launchers, NixOS shell and USB takeover, from the A7C II kit), lynchseattle (De-Squeeze Display and the full-height sensor window, run on an A7R V)",
+  "subtitle": "Firmware 4.00 \u00b7 UNTESTED on an A7R V \u00b7 memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
+  "apply": "windows/tools/camera_tests/CT6_memory_read_check/a7r5_apply.py",
+  "sessions": "windows/camera_private",
+  "python": {
+    "windows": "windows/.venv/Scripts/python.exe",
+    "macos": "macos/.venv/bin/python",
+    "linux": "linux/.venv/bin/python"
   },
-  {
-   "name": "Movie check after apply",
-   "args": [
-    "--movie-check"
-   ],
-   "default": false,
-   "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
-  },
-  {
-   "name": "Big 6 Home Screen",
-   "args": [
-    "--big6"
-   ],
-   "default": false,
-   "text": "With apply: one more step at the end, G37: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, any key > HOME; C3 is free on this kit). In movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. With putback: its put back first (G38). Three bytes of the custom-key table; not with screen or the tests. Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
-  }
- ],
- "extra": [
-  "--no-screen",
-  "--no-si",
-  "--no-meta",
-  "--real-rows",
-  "--rate30",
-  "--big6",
-  "--full-window",
-  "--no-real-rows",
-  "--dsq"
- ],
- "modes": [
-  {
-   "name": "Self-test",
-   "args": [
-    "--selftest"
-   ]
-  },
-  {
-   "name": "Dry run",
-   "args": [
-    "--dry-run"
-   ]
-  }
- ],
- "before": [
-  "Nothing of this kit has run on an A7R V. Cold boot the camera (battery out for 10 seconds), then switch it on in stills (the Still/Movie/S&Q dial on Still; P, A, S or M).",
-  "SteadyShot OFF. USB Connection Mode: Mass Storage (MSC). Keep the camera switched on from the first step to the last.",
-  "Run test0 first, then test5, then the open gate. Afterwards unplug the cable and set Movie; watch for a restart (a black screen for a few seconds)."
- ],
- "actions": [
-  {
-   "name": "Test0 sensor band",
-   "args": [
-    "test0",
-    "--movie-check"
-   ],
-   "text": "TEST 0 (run this FIRST, from a cold boot, SteadyShot OFF): only the sensor's window registers at full height, everything else stock. EXPECTED in Movie: a normal 16:9 picture framed about 9% HIGHER than stock (more above, less below). The same framing as stock: the sensor keeps its 16:9 band. Then one read-only session."
-  },
-  {
-   "name": "Test0 putback",
-   "args": [
-    "putback-test0"
-   ],
-   "text": "put back test0 (B6). After any other test use its own put back, open_gate_putback or a cold boot."
-  },
-  {
-   "name": "Test5 bottom band",
-   "args": [
-    "test5",
-    "--movie-check"
-   ],
-   "text": "TEST 5 (after test0; cold boot, SteadyShot OFF): the full-height sensor step with the stock-size picture taken from the BOTTOM of the frame. In MOVIE compare with stock (tripod) at the BOTTOM edge: A) a normal 16:9 picture framed about 9% LOWER, no band, no restart, or B) a purple/black band at the bottom and/or a restart? Then one read-only session."
-  },
-  {
-   "name": "Test5 putback",
-   "args": [
-    "putback-test5"
-   ],
-   "text": "put back test5 (T6). After any other test use its own put back, open_gate_putback or a cold boot."
-  },
-  {
-   "name": "Test1 sensor only",
-   "args": [
-    "test1",
-    "--movie-check"
-   ],
-   "text": "TEST 1 (optional; cold boot, SteadyShot OFF): only the sensor step L5 (full-height window, squeezed). In Movie: the whole sensor squeezed into the 16:9 view, no purple/black band, no restart? Then one read-only session. Put back with open_gate_putback."
-  },
-  {
-   "name": "Test2 real rows only",
-   "args": [
-    "test2",
-    "--movie-check"
-   ],
-   "text": "TEST 2 (optional; cold boot, SteadyShot OFF): only the real-rows sensor step R5. In Movie: a 16:9 picture, no purple/black band, no restart? Then one read-only session. Put back with open_gate_putback_real_rows."
-  },
-  {
-   "name": "Open gate apply",
-   "args": [
-    "apply"
-   ],
-   "text": "THE OPEN GATE (after test0 and test5; cold boot, SteadyShot OFF): the read-only check, then L5, L16, L19, I19, S16, all in ONE USB session. True 3840x2560 XAVC HS / S / S-I 4K at 23.98p (25p PAL), the rear screen at 3:2. 29.97p is NOT set up (see open_gate_apply_rate30). 8K cannot record while it is applied."
-  },
-  {
-   "name": "Open gate apply rate30",
-   "args": [
-    "apply",
-    "--rate30"
-   ],
-   "text": "the open gate with 29.97p as well as 23.98p and 25p: the read-only check, then L5, L16, M19, J19, S16, all in ONE USB session."
-  },
-  {
-   "name": "Open gate apply no screen",
-   "args": [
-    "apply",
-    "--no-screen"
-   ],
-   "text": "the open gate without the screen step: the read-only check, then L5, L16, L19, I19, all in ONE USB session (use this if the check says the rear panel is not type 3)."
-  },
-  {
-   "name": "Open gate apply real rows",
-   "args": [
-    "apply",
-    "--real-rows"
-   ],
-   "text": "the open gate with the real-rows sensor step (the first scaler makes 4336x2560): the read-only check, then R5, L16, L19, I19, S16, all in ONE USB session. Only after the default apply has worked."
-  },
-  {
-   "name": "Open gate apply no meta",
-   "args": [
-    "apply",
-    "--no-meta"
-   ],
-   "text": "the open gate with the MP4 headers left at 3840x2160 (N19 for L19)."
-  },
-  {
-   "name": "Open gate putback",
-   "args": [
-    "putback"
-   ],
-   "text": "put every step back to stock: S17, J20, M20, L17, L6 (steps that find stock say NOTHING TO DO; J20 and M20 put back whichever encoder steps were applied)."
-  },
-  {
-   "name": "Open gate putback real rows",
-   "args": [
-    "putback",
-    "--real-rows"
-   ],
-   "text": "put every step back to stock after open_gate_apply_real_rows or test2 (R6 for L6)."
-  },
-  {
-   "name": "Open gate full apply",
-   "args": [
-    "apply",
+  "systems": [
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "choices": [],
+  "boxes": [
+    {
+      "name": "Replug between steps",
+      "args": [
+        "--replug"
+      ],
+      "default": false,
+      "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved read-only check must say READY first). Off: the read-only check and every step in ONE connection."
+    },
+    {
+      "name": "Movie check after apply",
+      "args": [
+        "--movie-check"
+      ],
+      "default": false,
+      "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
+    },
+    {
+      "name": "Big 6 Home Screen",
+      "args": [
+        "--big6"
+      ],
+      "default": false,
+      "text": "With apply: one more step at the end, G37: Sony's HOME function on the movie custom keys (MENU > Setup > Custom Key, movie, any key > HOME; C3 is free on this kit). In movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. With putback: its put back first (G38). Three bytes of the custom-key table; not with screen or the tests. Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
+    },
+    {
+      "name": "Cine EI / Base ISO (Log Shooting)",
+      "args": [
+        "--cineei"
+      ],
+      "default": false,
+      "text": "With apply: add BK37 (bkclamp3_a7r5_v1 Backup_write clamp) + CB37 (ceiiso_a7r5_v1 ISO unblock) + CE37 (cineei2_a7r5_v1, OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware) to unlock Cine EI / Cine EI Quick / Dual Base ISO (800 / 2500) with zero persistent NVRAM writes; with putback: puts back CE38, CB38, BK38 first."
+    }
+  ],
+  "extra": [
+    "--no-screen",
+    "--no-si",
+    "--no-meta",
+    "--real-rows",
+    "--rate30",
+    "--big6",
     "--full-window",
-    "--dsq"
-   ],
-   "text": "THE OPEN GATE WITH THE WHOLE SENSOR AND DE-SQUEEZE (cold boot, SteadyShot OFF): the read-only check, then R5, C16, L16, L19, I19, S16, O37, all in ONE USB session. C16 = the full-height fine sensor window (vwin_a7r5_v2); O37 = De-Squeeze Display for the open gate. Run on an A7R V 4.00: 3840x2560 XAVC HS 4K at 23.98p with the whole 3:2 sensor, no band. MENU > Setup > Display Option > De-Squeeze Display; cover the eye sensor once after picking a ratio: the rear screen then shows the picture unsqueezed (display only; the recording is unchanged)."
-  },
-  {
-   "name": "Open gate full putback",
-   "args": [
-    "putback",
-    "--full-window",
-    "--dsq"
-   ],
-   "text": "put back Open gate full apply: O38, S17, J20, M20, L17, C17, R6, all in ONE USB session."
-  },
-  {
-   "name": "Open gate apply full window",
-   "args": [
-    "apply",
-    "--full-window"
-   ],
-   "text": "the open gate with the full-height fine sensor window and real rows: the read-only check, then R5, C16, L16, L19, I19, S16 (no De-Squeeze)."
-  },
-  {
-   "name": "Open gate putback full window",
-   "args": [
-    "putback",
-    "--full-window"
-   ],
-   "text": "put back Open gate apply full window: S17, J20, M20, L17, C17, R6."
-  },
-  {
-   "name": "Screen apply",
-   "args": [
-    "screen"
-   ],
-   "text": "only the screen step S16 (the 3:2 rear screen filled, the focus frames moved), on top of an applied open gate. Sent only if the read-only check reads rear panel type 3."
-  },
-  {
-   "name": "Screen putback",
-   "args": [
-    "screen-putback"
-   ],
-   "text": "put back only the screen step (S17)."
-  },
-  {
-   "name": "Big 6 Home Screen only",
-   "args": [
-    "--big6-only"
-   ],
-   "text": "Standalone RAM-only step G37 (big6_a7r5_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), any key (C3 as well: this kit has no C-key routine) > HOME: in movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state (no open-gate check first: the library checks its own sites and guards). Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
-  },
-  {
-   "name": "Put back Big 6",
-   "args": [
-    "--big6-putback"
-   ],
-   "text": "Put back the Big 6 step (G38, big6_a7r5_v1): HOME leaves the movie custom-key lists; a cold boot does the same. A key already set to HOME keeps that setting and still opens the Big 6 screen (the Custom Key menu may show it as blank): set it to another function to stop that."
-  },
-  {
-   "name": "Big 6 check",
-   "args": [
-    "big6-check"
-   ],
-   "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
-  },
-  {
-   "name": "De-Squeeze only",
-   "args": [
-    "dsq"
-   ],
-   "text": "Standalone RAM-only step A37 (dsqmenu_v7_a7r5_v3) on the stock 16:9 gate: MENU > Setup > Display Option > De-Squeeze Display, nine ratios; cover the eye sensor once after picking a ratio: the rear screen then shows the picture unsqueezed (display only; the recording is unchanged). No open-gate check first (the library checks its own sites and guards). Run on an A7R V 4.00. With the open gate use Open gate full apply (or De-Squeeze (open gate) only on top of it)."
-  },
-  {
-   "name": "Put back De-Squeeze",
-   "args": [
-    "dsq-putback"
-   ],
-   "text": "Put back the De-Squeeze step (A38). A cold boot does the same."
-  },
-  {
-   "name": "De-Squeeze check",
-   "args": [
-    "dsq-check"
-   ],
-   "text": "Read-only (A36, dsqmenu_v7_a7r5_v3): what the De-Squeeze sites, guards, pointers and menu-tree links hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
-  },
-  {
-   "name": "De-Squeeze (open gate) only",
-   "args": [
-    "dsq-og"
-   ],
-   "text": "Standalone step O37 (dsqmenu_v7_a7r5_v3og): De-Squeeze Display with the open-gate 3:2 preview rectangles, on top of an applied open gate. Never switch between the two De-Squeeze builds in one power-on: put one back, or cold boot, first."
-  },
-  {
-   "name": "Put back De-Squeeze (open gate)",
-   "args": [
-    "dsq-og-putback"
-   ],
-   "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
-  }
- ]
+    "--no-real-rows",
+    "--dsq",
+    "--cineei"
+  ],
+  "modes": [
+    {
+      "name": "Self-test",
+      "args": [
+        "--selftest"
+      ]
+    },
+    {
+      "name": "Dry run",
+      "args": [
+        "--dry-run"
+      ]
+    }
+  ],
+  "before": [
+    "Nothing of this kit has run on an A7R V. Cold boot the camera (battery out for 10 seconds), then switch it on in stills (the Still/Movie/S&Q dial on Still; P, A, S or M).",
+    "SteadyShot OFF. USB Connection Mode: Mass Storage (MSC). Keep the camera switched on from the first step to the last.",
+    "Run test0 first, then test5, then the open gate. Afterwards unplug the cable and set Movie; watch for a restart (a black screen for a few seconds)."
+  ],
+  "actions": [
+    {
+      "name": "Test0 sensor band",
+      "args": [
+        "test0",
+        "--movie-check"
+      ],
+      "text": "TEST 0 (run this FIRST, from a cold boot, SteadyShot OFF): only the sensor's window registers at full height, everything else stock. EXPECTED in Movie: a normal 16:9 picture framed about 9% HIGHER than stock (more above, less below). The same framing as stock: the sensor keeps its 16:9 band. Then one read-only session."
+    },
+    {
+      "name": "Test0 putback",
+      "args": [
+        "putback-test0"
+      ],
+      "text": "put back test0 (B6). After any other test use its own put back, open_gate_putback or a cold boot."
+    },
+    {
+      "name": "Test5 bottom band",
+      "args": [
+        "test5",
+        "--movie-check"
+      ],
+      "text": "TEST 5 (after test0; cold boot, SteadyShot OFF): the full-height sensor step with the stock-size picture taken from the BOTTOM of the frame. In MOVIE compare with stock (tripod) at the BOTTOM edge: A) a normal 16:9 picture framed about 9% LOWER, no band, no restart, or B) a purple/black band at the bottom and/or a restart? Then one read-only session."
+    },
+    {
+      "name": "Test5 putback",
+      "args": [
+        "putback-test5"
+      ],
+      "text": "put back test5 (T6). After any other test use its own put back, open_gate_putback or a cold boot."
+    },
+    {
+      "name": "Test1 sensor only",
+      "args": [
+        "test1",
+        "--movie-check"
+      ],
+      "text": "TEST 1 (optional; cold boot, SteadyShot OFF): only the sensor step L5 (full-height window, squeezed). In Movie: the whole sensor squeezed into the 16:9 view, no purple/black band, no restart? Then one read-only session. Put back with open_gate_putback."
+    },
+    {
+      "name": "Test2 real rows only",
+      "args": [
+        "test2",
+        "--movie-check"
+      ],
+      "text": "TEST 2 (optional; cold boot, SteadyShot OFF): only the real-rows sensor step R5. In Movie: a 16:9 picture, no purple/black band, no restart? Then one read-only session. Put back with open_gate_putback_real_rows."
+    },
+    {
+      "name": "Open gate apply",
+      "args": [
+        "apply"
+      ],
+      "text": "THE OPEN GATE (after test0 and test5; cold boot, SteadyShot OFF): the read-only check, then L5, L16, L19, I19, S16, all in ONE USB session. True 3840x2560 XAVC HS / S / S-I 4K at 23.98p (25p PAL), the rear screen at 3:2. 29.97p is NOT set up (see open_gate_apply_rate30). 8K cannot record while it is applied."
+    },
+    {
+      "name": "Open gate apply rate30",
+      "args": [
+        "apply",
+        "--rate30"
+      ],
+      "text": "the open gate with 29.97p as well as 23.98p and 25p: the read-only check, then L5, L16, M19, J19, S16, all in ONE USB session."
+    },
+    {
+      "name": "Open gate apply no screen",
+      "args": [
+        "apply",
+        "--no-screen"
+      ],
+      "text": "the open gate without the screen step: the read-only check, then L5, L16, L19, I19, all in ONE USB session (use this if the check says the rear panel is not type 3)."
+    },
+    {
+      "name": "Open gate apply real rows",
+      "args": [
+        "apply",
+        "--real-rows"
+      ],
+      "text": "the open gate with the real-rows sensor step (the first scaler makes 4336x2560): the read-only check, then R5, L16, L19, I19, S16, all in ONE USB session. Only after the default apply has worked."
+    },
+    {
+      "name": "Open gate apply no meta",
+      "args": [
+        "apply",
+        "--no-meta"
+      ],
+      "text": "the open gate with the MP4 headers left at 3840x2160 (N19 for L19)."
+    },
+    {
+      "name": "Open gate putback",
+      "args": [
+        "putback"
+      ],
+      "text": "put every step back to stock: S17, J20, M20, L17, L6 (steps that find stock say NOTHING TO DO; J20 and M20 put back whichever encoder steps were applied)."
+    },
+    {
+      "name": "Open gate putback real rows",
+      "args": [
+        "putback",
+        "--real-rows"
+      ],
+      "text": "put every step back to stock after open_gate_apply_real_rows or test2 (R6 for L6)."
+    },
+    {
+      "name": "Open gate full apply",
+      "args": [
+        "apply",
+        "--full-window",
+        "--dsq"
+      ],
+      "text": "THE OPEN GATE WITH THE WHOLE SENSOR AND DE-SQUEEZE (cold boot, SteadyShot OFF): the read-only check, then R5, C16, L16, L19, I19, S16, O37, all in ONE USB session. C16 = the full-height fine sensor window (vwin_a7r5_v2); O37 = De-Squeeze Display for the open gate. Run on an A7R V 4.00: 3840x2560 XAVC HS 4K at 23.98p with the whole 3:2 sensor, no band. MENU > Setup > Display Option > De-Squeeze Display; cover the eye sensor once after picking a ratio: the rear screen then shows the picture unsqueezed (display only; the recording is unchanged)."
+    },
+    {
+      "name": "Open gate full putback",
+      "args": [
+        "putback",
+        "--full-window",
+        "--dsq"
+      ],
+      "text": "put back Open gate full apply: O38, S17, J20, M20, L17, C17, R6, all in ONE USB session."
+    },
+    {
+      "name": "Open gate apply full window",
+      "args": [
+        "apply",
+        "--full-window"
+      ],
+      "text": "the open gate with the full-height fine sensor window and real rows: the read-only check, then R5, C16, L16, L19, I19, S16 (no De-Squeeze)."
+    },
+    {
+      "name": "Open gate putback full window",
+      "args": [
+        "putback",
+        "--full-window"
+      ],
+      "text": "put back Open gate apply full window: S17, J20, M20, L17, C17, R6."
+    },
+    {
+      "name": "Screen apply",
+      "args": [
+        "screen"
+      ],
+      "text": "only the screen step S16 (the 3:2 rear screen filled, the focus frames moved), on top of an applied open gate. Sent only if the read-only check reads rear panel type 3."
+    },
+    {
+      "name": "Screen putback",
+      "args": [
+        "screen-putback"
+      ],
+      "text": "put back only the screen step (S17)."
+    },
+    {
+      "name": "Big 6 Home Screen only",
+      "args": [
+        "--big6-only"
+      ],
+      "text": "Standalone RAM-only step G37 (big6_a7r5_v1): Sony's HOME function on the movie custom keys. Then MENU > Setup > Custom Key (movie), any key (C3 as well: this kit has no C-key routine) > HOME: in movie that key opens Sony's Big 6 Home Screen, the FX2's (frame rate, shutter, ISO, white balance, iris, picture look); the same key, or the dial on stills, leaves it. Works alone or on top of an open-gate state (no open-gate check first: the library checks its own sites and guards). Ran on an A7R V: works. A key set to HOME keeps that setting after a cold boot and still opens the Big 6 screen, even before the step is applied again; the Custom Key menu may then show that key as blank. To stop it, set the key to another function."
+    },
+    {
+      "name": "Put back Big 6",
+      "args": [
+        "--big6-putback"
+      ],
+      "text": "Put back the Big 6 step (G38, big6_a7r5_v1): HOME leaves the movie custom-key lists; a cold boot does the same. A key already set to HOME keeps that setting and still opens the Big 6 screen (the Custom Key menu may show it as blank): set it to another function to stop that."
+    },
+    {
+      "name": "Big 6 check",
+      "args": [
+        "big6-check"
+      ],
+      "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+    },
+    {
+      "name": "De-Squeeze only",
+      "args": [
+        "dsq"
+      ],
+      "text": "Standalone RAM-only step A37 (dsqmenu_v7_a7r5_v3) on the stock 16:9 gate: MENU > Setup > Display Option > De-Squeeze Display, nine ratios; cover the eye sensor once after picking a ratio: the rear screen then shows the picture unsqueezed (display only; the recording is unchanged). No open-gate check first (the library checks its own sites and guards). Run on an A7R V 4.00. With the open gate use Open gate full apply (or De-Squeeze (open gate) only on top of it)."
+    },
+    {
+      "name": "Put back De-Squeeze",
+      "args": [
+        "dsq-putback"
+      ],
+      "text": "Put back the De-Squeeze step (A38). A cold boot does the same."
+    },
+    {
+      "name": "De-Squeeze check",
+      "args": [
+        "dsq-check"
+      ],
+      "text": "Read-only (A36, dsqmenu_v7_a7r5_v3): what the De-Squeeze sites, guards, pointers and menu-tree links hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+    },
+    {
+      "name": "De-Squeeze (open gate) only",
+      "args": [
+        "dsq-og"
+      ],
+      "text": "Standalone step O37 (dsqmenu_v7_a7r5_v3og): De-Squeeze Display with the open-gate 3:2 preview rectangles, on top of an applied open gate. Never switch between the two De-Squeeze builds in one power-on: put one back, or cold boot, first."
+    },
+    {
+      "name": "Put back De-Squeeze (open gate)",
+      "args": [
+        "dsq-og-putback"
+      ],
+      "text": "Put back the open-gate De-Squeeze step (O38). A cold boot does the same."
+    },
+    {
+      "name": "Cine EI only",
+      "args": [
+        "cineei"
+      ],
+      "text": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware. Standalone RAM-only steps BK37 (bkclamp3_a7r5_v1 Backup_write clamp) + CB37 (ceiiso_a7r5_v1 ISO unblock) + CE37 (cineei2_a7r5_v1): enables Log Shooting Cine EI / Cine EI Quick and Dual Base ISO (800 / 2500) while clamping all 11 Cine EI / Base ISO BKIDs back to stock before flash save; cold boot returns to stock."
+    },
+    {
+      "name": "Put back Cine EI",
+      "args": [
+        "cineei-putback"
+      ],
+      "text": "Put back Cine EI / Base ISO (CE38 cineei2_a7r5_v1, CB38 ceiiso_a7r5_v1, BK38 bkclamp3_a7r5_v1). A cold boot does the same."
+    },
+    {
+      "name": "Cine EI check",
+      "args": [
+        "cineei-check"
+      ],
+      "text": "Read-only (BK36 bkclamp3_a7r5_v1 + CB36 ceiiso_a7r5_v1 + CE36 cineei2_a7r5_v1): what the Cine EI clamp, ISO unblock, and menu/cave sites in appFw.so hold now (READY, APPLIED, or NOT READY). Nothing is written."
+    }
+  ]
 }
