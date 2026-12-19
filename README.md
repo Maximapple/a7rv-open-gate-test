@@ -183,3 +183,9 @@ If you use this work, or anything taken from it (code, designs, patch sites and 
 Contributors keep the copyright in their own contributions (see NOTICE). Not affiliated with Sony. This kit comes with ABSOLUTELY NO WARRANTY; patching a camera is at your own risk.
 
 The USB service login uses a pinned copy of Sony-PMCA-RE by ma1co (MIT licence, `windows/tools/third_party/sony-pmca-re`).
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_a7r5_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7RM5 4.00, site `0xa6bce8` (getter `0xa6bce2+6`), `9c100078` -> `9c100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a7r5/lensaf/README.md`](contrib/a7r5/lensaf/README.md).
