@@ -28,7 +28,7 @@ import a7r5_run as A7R5  # noqa: E402
 FIRMWARE = "4.00"
 MODEL = "ILCE-7RM5"
 LIB_PATH = HERE / "libJit_a7r5_usb_ssd_ram.so"
-LIB_SHA256 = "50444029af751f7a995a1a7d9d82a88a012113d27921333cc7818257d2eb69ba"
+LIB_SHA256 = "eee93098d3f6a21b2660f69f0b9086cea830b18025b69104e6c401d0c820fc24"
 DEVINFO = CT6 / "helper_a7r5" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
