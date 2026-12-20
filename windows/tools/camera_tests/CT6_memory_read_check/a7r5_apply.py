@@ -146,6 +146,8 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "histogram-level-overlay": ("HL16",), "histogram-level-overlay-putback": ("HL17",),
          "lcd-display-cal": ("DC16",), "lcd-display-cal-putback": ("DC17",),
          "video-nr-off": ("VN16",), "video-nr-off-putback": ("VN17",),
+         # Wave 28B: remaining-time 300M fix — STRICTLY for hbr_a7r5_v1 300M subset (no 300M Open Gate design exists for ILCE-7RM5 4.00; OFFLINE-EMULATED ONLY)
+         "og-remaintime-300m": ("RT16",), "og-remaintime-300m-putback": ("RT17",),
          # the clip-XML step alone (on top of an applied open gate; it rides apply/putback as --xmlmeta)
          "xmlmeta": ("K19",), "xmlmeta-putback": ("K20",),
          # the MP4 codec-level step alone (on top of an applied open gate; it rides apply/putback as --codeclevel)
@@ -162,11 +164,12 @@ SHUTTER = ("shutter", "shutter-putback", "shutter-check")
 CINEEI = ("cineei", "cineei-putback", "cineei-check")
 HEVC25P = ("hevc25p", "hevc25p-putback", "hevc25p-check")
 AWB_LENS = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback", "lenscompat", "lenscompat-putback", "lut-custom-keys", "lut-custom-keys-putback",
-            "histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "video-nr-off", "video-nr-off-putback")
+            "histogram-level-overlay", "histogram-level-overlay-putback", "lcd-display-cal", "lcd-display-cal-putback", "video-nr-off", "video-nr-off-putback",
+            "og-remaintime-300m", "og-remaintime-300m-putback")
 PB_ALONE = BIG6 + DSQ + SHUTTER + CINEEI + HEVC25P + AWB_LENS  # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "cineei-check", "hevc25p-check")
 PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei", "hevc25p", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys",
-            "histogram-level-overlay", "lcd-display-cal", "video-nr-off")
+            "histogram-level-overlay", "lcd-display-cal", "video-nr-off", "og-remaintime-300m")
 SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                   "appFw.so Unicorn emulation passed).")
 SHUTTER_NOTES = [

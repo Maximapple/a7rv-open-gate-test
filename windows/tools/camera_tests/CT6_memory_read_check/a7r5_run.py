@@ -191,6 +191,10 @@ WRITE_STEPS = {
     "DC17": ("libJit_a7r5_lcddcal_putback.so", "2b3c94cdbac83f830ee6cafc70b28794e497b98381d6fc3e1a66461f797240d0", "put back lcddcal_a7r5_v1 (restore stock VPH P1 hooks and cave; OFFLINE-EMULATED ONLY)"),
     "VN16": ("libJit_a7r5_vnroff_apply.so", "ddc060295519f6b7ac90068e9ec4e076554774b8a0f741d5de14b46db3abe9b8", "apply vnroff_a7r5_v1 (Video NR Off Temporal+Spatial Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
     "VN17": ("libJit_a7r5_vnroff_putback.so", "1758fce8f3672a6618a09062b4b0ccb0c1defa2d74d00f8b0074049a562fe7c6", "put back vnroff_a7r5_v1 (restore stock CamNrv/CAMNRS/IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
+    # Wave 28B: og-remaintime-300m (og_rt300_a7r5_v1; libmpr.so, DT_NEEDED=[], 100 B cave @ 0x2e82a4 + 1 bl hook @ 0x12ba84).
+    # STRICTLY for hbr_a7r5_v1 300M subset (11/16 23.98p/25p 300.0M keys); no 300M Open Gate design exists for ILCE-7RM5 4.00; never pair w/ --rate100. OFFLINE-EMULATED ONLY.
+    "RT16": ("libJit_a7r5_rt300_apply.so", "986e82a460f37eeef15485f0c7f1b5059748766f8e5719efcd86ade0800e28b1", "apply og_rt300_a7r5_v1 (MovieRemain::CalcRecordableTime 300M fix; STRICTLY hbr_a7r5_v1 300M subset, never pair w/ --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_a7r5_rt300_putback.so", "3eb3a212503574a07b538bde409ab1a1246ce915da7df957fb0e8dfdf6713887", "put back og_rt300_a7r5_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
     # HEVC 25p (2026-12-09): the FX2 kit's s4khevc ported as hevc25p_a7r5_v1. XAVC S 4K 4:2:2 10-bit records HEVC (VideoParamComb 7, the
     # XAVC HS 4K 4:2:2 stream) instead of AVC (VPC 2): for PAL, where Sony offers XAVC HS 4K at 50p only, this gives HEVC at 25p (and with
     # the open gate 3840x2560 HEVC 25p: descriptor 428 is one of L19's). Two code words of appFw.so (mov w0,#2 -> #7: the record path
@@ -260,7 +264,8 @@ def _step_split(k):
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
                 "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 3200, "K": 3300, "Q": 3400, "o": 4200,
                 "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "m": 5700, "h": 5800,
-                "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "HL": 7500, "DC": 7600, "VN": 7900}
+                "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "HL": 7500, "DC": 7600, "VN": 7900, "RT": 8500}
+STEP_LEVEL_NUM = {"RT16": "8516", "RT17": "8517"}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
@@ -289,7 +294,7 @@ def write_result(data):
             problems.append("!! the library reports build %s, not %s: it is not the library this kit pins" % (got or "(none)", want_build))
             outcome = "NOT DONE (not this kit's library)"
     good = ("READY", "APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % lvl_num),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % STEP_LEVEL_NUM.get(WHICH, lvl_num)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
@@ -671,7 +676,7 @@ def run_helper(data):
             tail = ("== level 36 verdict: READY: every guard is as in the file and every site holds the stock bytes (canned)\n" if WHICH in READ_ONLY_STEPS
                     else "DONE: every site holds the target bytes (%s) (canned)\n" % ("apply" if lvl_num == "37" else "put back"))
             return (head + tail + "== done, bytes written before this line: 0\n").encode(), "canned"
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (lvl_num, lvl_num)
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (STEP_LEVEL_NUM.get(WHICH, lvl_num), STEP_LEVEL_NUM.get(WHICH, lvl_num))
         return text.encode(), "canned"
     try:
         import emu_a7r5
