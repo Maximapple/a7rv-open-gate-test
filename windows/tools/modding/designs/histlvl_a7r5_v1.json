@@ -1,0 +1,41 @@
+{
+  "design": "histlvl_a7r5_v1",
+  "model": "ILCE-7RM5",
+  "firmware": "4.00",
+  "artifact": "appFw.so",
+  "artifact_sha256": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Electronic level on EVF/LCD Histogram DISP screens (2 raw .rodata bytes in appFw.so, 0 caves, 0 hooks). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x0",
+      "bytes": "7f454c46020101030000000000000000",
+      "rw": false
+    },
+    {
+      "addr": "0x4257b26",
+      "bytes": "0000010001",
+      "rw": false
+    },
+    {
+      "addr": "0x425ebe0",
+      "bytes": "0000010001010101",
+      "rw": false
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x4257b29",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    },
+    {
+      "addr": "0x425ebe3",
+      "old": "00",
+      "new": "01",
+      "rw": false
+    }
+  ]
+}

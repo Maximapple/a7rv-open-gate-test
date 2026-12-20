@@ -1,0 +1,41 @@
+{
+  "design": "vnroff_a7r5_v1",
+  "model": "ILCE-7RM5",
+  "firmware": "4.00",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Video NR Off (Temporal CamNrv D840 + Spatial CAMNRS/IsCamNrsDisabled, Gen-2, 3x1 B writes in cpapp-b.bin, 0 caves; 0 overlap with existing a7rv designs). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x74bb24",
+      "bytes": "06e0002313604df6400290f8240088500120c1f810097047"
+    },
+    {
+      "addr": "0x374358",
+      "bytes": "392099f88a01012805d100207082c6e90000b060f1e099f8"
+    },
+    {
+      "addr": "0x375cd8",
+      "bytes": "1af80010032902d201f0010004e00ff6444098f3d2f00020"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x74bb32",
+      "old": "88",
+      "new": "8b"
+    },
+    {
+      "addr": "0x374360",
+      "old": "05",
+      "new": "ff"
+    },
+    {
+      "addr": "0x375ce0",
+      "old": "01",
+      "new": "41"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "design": "lcddcal_a7r5_v1",
+  "model": "ILCE-7RM5",
+  "firmware": "4.00",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "RAM-only LCD-only (r4==0) VPH P1 calibration preset warm-d65 (132 B compact Thumb-2 stub in .text RX tail 0x00bef168..0x00bef1f0, +4 B spare before hdmi32 guard, 3 BL hooks; EVF stock; zero dcal.bin). Note: disjoint from all in-repo designs (hdmi32 0xbef1f0+, waveform2_ram 0xbef3c0+); external unmerged hearts_ace_aux_veneers claims 0xbef1e0..0xbef220. OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0xbef168",
+      "bytes": "00000000000000000000000000000000"
+    },
+    {
+      "addr": "0xbef1e4",
+      "bytes": "0000000000000000"
+    },
+    {
+      "addr": "0xba0b9c",
+      "bytes": "05f0c4fa"
+    },
+    {
+      "addr": "0x5303fc",
+      "bytes": "75f2bdf6"
+    },
+    {
+      "addr": "0x53040c",
+      "bytes": "75f235f7"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0xbef168",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "0cb1b6f7ddbf7fb518a46b460326186814f8015b68434030a0f3c81001c3013ef5d10fbcb6f7ccff70bd04b910a0b6f7f0bf0cb1b7f76db870b5cab00ba4e58a6a46932340f2005630f8024b6c4304f50074a40ab44288bf344622f8024b013bf2d16846b7f755f84ab070bd858078000002000000000000000200000000000000020004"
+    },
+    {
+      "addr": "0xba0b9c",
+      "old": "05f0c4fa",
+      "new": "4ef0e4fa"
+    },
+    {
+      "addr": "0x5303fc",
+      "old": "75f2bdf6",
+      "new": "bef2c9f6"
+    },
+    {
+      "addr": "0x53040c",
+      "old": "75f235f7",
+      "new": "bef2c5f6"
+    }
+  ],
+  "preset": "warm-d65",
+  "cave": "0x00bef168..0x00bef1f0",
+  "stub_bytes": 132,
+  "spare_bytes": 4
+}

@@ -165,6 +165,12 @@ WRITE_STEPS = {
     "LC17": ("libJit_a7r5_lenscp.so", "f0fe61790d9449ba9e659ae6f7ef81a9f1fd3337de9b326996d93cbc1a3c650a", "put back lensaf_a7r5_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
     "LK16": ("libJit_a7r5_lutck_apply.so", "ea0fb85e17f8aaf5bf8ab3d00a40f9b40638e49bf090a39d9869dd686814ade3", "apply lutck_a7r5_v1 (Display LUT Switch 0x59c + Select LUT 0x1f5; Still=0; OFFLINE-EMULATED ONLY)"),
     "LK17": ("libJit_a7r5_lutck_putback.so", "c982d11a4b637e964c70cf21f2df4ac7a4d72116eed695ffe5425934dea77c0f", "put back lutck_a7r5_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
+    "HL16": ("libJit_a7r5_histlvl_apply.so", "2f63e3d0c2941ea86ab26610fdd446734cef1ebeef5204d9d9aedc4332271b3a", "apply histlvl_a7r5_v1 (electronic level on EVF/LCD Histogram DISP; 2 .rodata bytes; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_a7r5_histlvl_putback.so", "f328a071137877e1bba08f3b9820b63f461a773c1ba94ece75b8d77212e5a5eb", "put back histlvl_a7r5_v1 (restore stock Histogram DISP visibility; OFFLINE-EMULATED ONLY)"),
+    "DC16": ("libJit_a7r5_lcddcal_apply.so", "432996b8e87e59092301495f83b5cff2f6b657b2b1f7b56d2b72ac8666826fde", "apply lcddcal_a7r5_v1 (LCD-only r4==0 warm-d65 VPH P1 cal, 132 B stub @ 0x00bef168..0x00bef1f0, +4 B spare, EVF stock; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_a7r5_lcddcal_putback.so", "2b3c94cdbac83f830ee6cafc70b28794e497b98381d6fc3e1a66461f797240d0", "put back lcddcal_a7r5_v1 (restore stock VPH P1 hooks and cave; OFFLINE-EMULATED ONLY)"),
+    "VN16": ("libJit_a7r5_vnroff_apply.so", "ddc060295519f6b7ac90068e9ec4e076554774b8a0f741d5de14b46db3abe9b8", "apply vnroff_a7r5_v1 (Video NR Off Temporal+Spatial Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "VN17": ("libJit_a7r5_vnroff_putback.so", "1758fce8f3672a6618a09062b4b0ccb0c1defa2d74d00f8b0074049a562fe7c6", "put back vnroff_a7r5_v1 (restore stock CamNrv/CAMNRS/IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -190,7 +196,7 @@ def _step_split(k):
 
 # Disjoint level bases: 5100+ keeps Part 1 (SA) and Cine EI (CE/CB/BK) disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "HL": 7500, "DC": 7600, "VN": 7900}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
