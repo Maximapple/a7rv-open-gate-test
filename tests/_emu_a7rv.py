@@ -88,8 +88,9 @@ def parse_pb(p):
         return s[:s.index("};")]
     site = r"\{ (0x[0-9a-f]+), (\d+), (\d+), \{ ([^}]*) \}, \{ ([^}]*) \} \}"
     s0 = [(int(o, 16), int(n), int(k), _b(st)[:int(n)], _b(ch)[:int(n)]) for o, n, k, st, ch in re.findall(site, table("s0"))]
-    ds = [(int(o, 16), int(n), int(k), _b(st)[:int(n)], _b(ch)[:int(n)]) for o, n, k, st, ch in re.findall(site, table("ds"))]
-    foff = [int(x, 16) for x in re.search(r"pb_ds_foff\[\d+\] = \{([^}]*)\}", t).group(1).split(",")]
+    nds = int(re.search(r"#define PB_N_DS (\d+)", t).group(1))
+    ds = [(int(o, 16), int(n), int(k), _b(st)[:int(n)], _b(ch)[:int(n)]) for o, n, k, st, ch in re.findall(site, table("ds"))][:nds]
+    foff = [int(x, 16) for x in re.search(r"pb_ds_foff\[\d+\] = \{([^}]*)\}", t).group(1).split(",")][:nds]
     ptr = [tuple(int(x, 16) for x in m) for m in re.findall(r"\{ (0x[0-9a-f]+), (0x[0-9a-f]+), (0x[0-9a-f]+), (0x[0-9a-f]+) \}", table("ptr"))]
     trees = [(int(a, 16), int(k), int(o), int(n)) for a, k, o, n in re.findall(r"\{ (0x[0-9a-f]+), (-?\d+), (-?\d+), (-?\d+) \}", table("trees"))]
     blk = bytes(int(x, 16) for x in re.findall(r"0x([0-9a-f]{2})", t[t.index("pb_block["):].split("{", 1)[1].split("};")[0]))

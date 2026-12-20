@@ -189,6 +189,12 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 `windows/tools/modding/a7r5/dsqmenu/` (README there) and `windows/tools/modding/a7r5/gen_vwin_a7r5.py`; offline tests in `tests/`
 (`test_dsqmenu_a7rv.py`, `test_vwin_a7rv.py`; they run the real libraries in Unicorn when the firmware files are given).
 
+## Shutter Angle (Movie & S&Q, OFFLINE-EMULATED ONLY)
+
+**Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Built from A7R V 4.00 `appFw.so` and verified in full Unicorn emulation (AArch64 ELF helper lifecycle + real `appFw.so` execution), ported from the hardware-verified A7 IV `shutterangle3` design (`windows/tools/modding/a7r5/shutter3/`):
+
+- **`shutter_angle_apply`** / **`shutter_angle_putback`** / **`shutter_angle_check`** (`shutter` / `shutter-putback` / `shutter-check`, steps `SA37` / `SA38` / `SA36`): standalone RAM-only shutter angle mode (19 stops `360°`..`5.6°`, default `180°`) in Movie and S&Q `S` / `M` / `Flex Manual Tv`; C1 toggles ON/OFF in active Movie/S&Q modes (passes straight through in Stills); `--shutter` also rides `apply` / `putback`. Uses volatile RAM-only `.bss` state (`0x08E83800`) and a disjoint `.rela.dyn` RX cave (`0x016B0020`); zero flash/NVRAM writes, cold boot returns to stock.
+
 ## What to send back
 
 Zip `windows/camera_private` (every OS writes there; the Android app has an Export logs button) and say:
