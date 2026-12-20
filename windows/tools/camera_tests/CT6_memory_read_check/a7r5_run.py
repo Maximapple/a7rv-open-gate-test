@@ -156,9 +156,9 @@ READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins an
 # SD40 installs on flash (/etc/a7r5boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/a7r5boot/off.
 # Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
 LOADER_STEPS = {
-    "SD1": ("sdboot/libJit_a7r5_SD1.so", "3a17309642b68409242f78a36e54341056c2646632de6f8e8cee5342d35c2302", "RAM only: bring a7r5boot_helper (31808 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD1": ("sdboot/libJit_a7r5_SD1.so", "146ffded88c91b7546c92d148fb84bd2b5800bb124cca451a1dbfb74f87566a9", "RAM only: bring a7r5boot_helper (32472 bytes) of the start-up loader to the camera's RAM disk"),
     "SD2": ("sdboot/libJit_a7r5_SD2.so", "a877ab1d1f40b4d87871e1d4b7eef5b0485e4a595c981b13c6d94a76a251320d", "RAM only: bring a7r5boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD3": ("sdboot/libJit_a7r5_SD3.so", "41c7f5646b3b16b1bf60f198e0c654546de3b3e4c0c6b23d82737a66168efafc", "RAM only: bring a7r5boot_hook.so (7608 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_a7r5_SD3.so", "41b767632032d6e6caa0e155f110bb7124673e0fc28d477572076c2950a04c5b", "RAM only: bring a7r5boot_hook.so (7608 bytes) of the start-up loader to the camera's RAM disk"),
     "SD4": ("sdboot/libJit_a7r5_SD4.so", "28087d24047499c079b0c0c01767add64a53eb0f84f059c14ae46cb22ba42ec4", "RAM only: bring libJit_a7r5_X61.so (40920 bytes) of the start-up loader to the camera's RAM disk"),
     "SD5": ("sdboot/libJit_a7r5_SD5.so", "8bedfb6213dc02333f4df913f3208af1c019f4b23de47de1c934eb17220f946a", "RAM only: bring libJit_a7r5_X60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
     "SD6": ("sdboot/libJit_a7r5_SD6.so", "eddc611d99814348cc8bce15366a76b240a46f911933eca92f287c92b4309ecf", "RAM only: bring libJit_a7r5_X62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
@@ -173,10 +173,10 @@ LOADER_STEPS = {
     "SD15": ("sdboot/libJit_a7r5_SD15.so", "79a01a80379eec8cad6883d64987bddba9da2819dcecf4e6b694a1c49ce08458", "RAM only: bring libJit_a7r5_C16.so (16728 bytes) of the start-up loader to the camera's RAM disk"),
     "SD16": ("sdboot/libJit_a7r5_SD16.so", "2511939bdd70b715ba1aefbd6127bb1c841d049c57ca8427374626a400ecdcf0", "RAM only: bring libJit_a7r5_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
     "SD17": ("sdboot/libJit_a7r5_SD17.so", "8289778c6b58137b1b9366a05d68e56fd19bb3ffa02bee3e2b20a646a411ffd3", "RAM only: bring libJit_a7r5_S16.so (16712 bytes) of the start-up loader to the camera's RAM disk"),
-    "SD30": ("sdboot/libJit_a7r5_SD30.so", "a4cdf6e35687ad49f6f293da0fe6804d2ec67252548aef05022fd5492b444d0e", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
-    "SD40": ("sdboot/libJit_a7r5_SD40.so", "814d5ae152d1b9f5094f6ab9319308f2586a8932a061e338861dcf25e13f7c35", "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"),
+    "SD30": ("sdboot/libJit_a7r5_SD30.so", "8135feb8bfc2966826458815d99bb9e2ffe263d6d0d424098efc4c7336e0cff0", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_a7r5_SD40.so", "7d885eb5bd2a059c143491682e9fadffe4b51723a243204e5c90b5ff5272dfb6", "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_a7r5_SD41.so", "eed5041f3e8f8d86e32561fe515ae43012cf6825666e472ddff67869cca35723", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a7r5boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_a7r5_SD42.so", "caa7487e9e1d8b716afb956b4a02c9eb7e4acbe6d32f58f28bf3e4fe9ac76c38", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_a7r5_SD42.so", "265d1bf3821b94148ad2ec23380430e38ca619a11973c8480bb0d4d18c8ec075", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_a7r5_SD50.so", "39c5db1ce10c814e75782c7c15fa162557a6f288f2c7327921bfe604738bda87", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_a7r5_SD51.so", "24691d3539bb5ca8f4e1e5ac981f8226461a659aa698d0c8738b65a87a607667", "RAM only: choose the helper's plan for SD30: ogfull (3840x2560 open gate, full-height window R5+C16, 24p/25p)"),
     "SD52": ("sdboot/libJit_a7r5_SD52.so", "333d042820cc829d055432f7588c623afde139a0ab9093c87b43e2bff12d98c6", "RAM only: choose the helper's plan for SD30: ogfullnometa (3840x2560 full-height window without MP4 headers)"),

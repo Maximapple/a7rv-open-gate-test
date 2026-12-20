@@ -146,15 +146,15 @@
  },
  "files": {
   "a7r5boot_helper": {
-   "sha256": "f3e06f9daccdcf73ffb16adda5e7e53093a822da68ce051c093639c8ff48985d",
-   "size": 31808
+   "sha256": "734d63cc435c9dbd7ecbd794143680a68bbfda2a47618c899a67126e60c908e5",
+   "size": 32472
   },
   "a7r5boot_cp.so": {
    "sha256": "2eaa01a94f19516cfe9e084c56f15bf0370c18d32d74bc5e18813442ed63847b",
    "size": 6064
   },
   "a7r5boot_hook.so": {
-   "sha256": "40bade64b04b0eb24460e17d4c953813d22696ea88f57f6898ed992dcee1c1fb",
+   "sha256": "c7f0fd1e00cafe3f30bf2a9b67e59564727ec693d268c5cb9bdada64a787adc8",
    "size": 7608
   },
   "libJit_a7r5_X61.so": {
@@ -271,9 +271,9 @@
   },
   "SD1": {
    "file": "libJit_a7r5_SD1.so",
-   "sha256": "3a17309642b68409242f78a36e54341056c2646632de6f8e8cee5342d35c2302",
-   "size": 38656,
-   "what": "RAM only: bring a7r5boot_helper (31808 bytes) of the start-up loader to the camera's RAM disk"
+   "sha256": "146ffded88c91b7546c92d148fb84bd2b5800bb124cca451a1dbfb74f87566a9",
+   "size": 39392,
+   "what": "RAM only: bring a7r5boot_helper (32472 bytes) of the start-up loader to the camera's RAM disk"
   },
   "SD2": {
    "file": "libJit_a7r5_SD2.so",
@@ -283,7 +283,7 @@
   },
   "SD3": {
    "file": "libJit_a7r5_SD3.so",
-   "sha256": "41c7f5646b3b16b1bf60f198e0c654546de3b3e4c0c6b23d82737a66168efafc",
+   "sha256": "41b767632032d6e6caa0e155f110bb7124673e0fc28d477572076c2950a04c5b",
    "size": 14528,
    "what": "RAM only: bring a7r5boot_hook.so (7608 bytes) of the start-up loader to the camera's RAM disk"
   },
@@ -373,13 +373,13 @@
   },
   "SD30": {
    "file": "libJit_a7r5_SD30.so",
-   "sha256": "a4cdf6e35687ad49f6f293da0fe6804d2ec67252548aef05022fd5492b444d0e",
+   "sha256": "8135feb8bfc2966826458815d99bb9e2ffe263d6d0d424098efc4c7336e0cff0",
    "size": 11368,
    "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
   },
   "SD40": {
    "file": "libJit_a7r5_SD40.so",
-   "sha256": "814d5ae152d1b9f5094f6ab9319308f2586a8932a061e338861dcf25e13f7c35",
+   "sha256": "7d885eb5bd2a059c143491682e9fadffe4b51723a243204e5c90b5ff5272dfb6",
    "size": 14808,
    "what": "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"
   },
@@ -391,7 +391,7 @@
   },
   "SD42": {
    "file": "libJit_a7r5_SD42.so",
-   "sha256": "caa7487e9e1d8b716afb956b4a02c9eb7e4acbe6d32f58f28bf3e4fe9ac76c38",
+   "sha256": "265d1bf3821b94148ad2ec23380430e38ca619a11973c8480bb0d4d18c8ec075",
    "size": 20800,
    "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
   },
