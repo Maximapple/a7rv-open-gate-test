@@ -176,7 +176,7 @@ LOADER_STEPS = {
     "SD30": ("sdboot/libJit_a7r5_SD30.so", "8135feb8bfc2966826458815d99bb9e2ffe263d6d0d424098efc4c7336e0cff0", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
     "SD40": ("sdboot/libJit_a7r5_SD40.so", "7d885eb5bd2a059c143491682e9fadffe4b51723a243204e5c90b5ff5272dfb6", "FLASH: install the start-up loader (copies its checked files to /etc/a7r5boot and writes /etc/ld.so.preload)"),
     "SD41": ("sdboot/libJit_a7r5_SD41.so", "eed5041f3e8f8d86e32561fe515ae43012cf6825666e472ddff67869cca35723", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/a7r5boot and RAM marks)"),
-    "SD42": ("sdboot/libJit_a7r5_SD42.so", "265d1bf3821b94148ad2ec23380430e38ca619a11973c8480bb0d4d18c8ec075", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD42": ("sdboot/libJit_a7r5_SD42.so", "ca7374c502351ac4ce3cc02ace7b8c530eea4169b20d8f06be0eb93d07a4b802", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
     "SD50": ("sdboot/libJit_a7r5_SD50.so", "39c5db1ce10c814e75782c7c15fa162557a6f288f2c7327921bfe604738bda87", "RAM only: choose the helper's plan for SD30: check (read-only X61 from outside im.elf)"),
     "SD51": ("sdboot/libJit_a7r5_SD51.so", "24691d3539bb5ca8f4e1e5ac981f8226461a659aa698d0c8738b65a87a607667", "RAM only: choose the helper's plan for SD30: ogfull (3840x2560 open gate, full-height window R5+C16, 24p/25p)"),
     "SD52": ("sdboot/libJit_a7r5_SD52.so", "333d042820cc829d055432f7588c623afde139a0ab9093c87b43e2bff12d98c6", "RAM only: choose the helper's plan for SD30: ogfullnometa (3840x2560 full-height window without MP4 headers)"),
