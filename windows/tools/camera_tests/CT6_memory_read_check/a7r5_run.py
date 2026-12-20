@@ -156,6 +156,13 @@ WRITE_STEPS = {
              "apply Cine EI / Cine EI Quick / Base ISO (800 / 2500) cineei2_a7r5_v1 in appFw.so RAM (after BK37 & CB37; OFFLINE-EMULATED ONLY)"),
     "CE38": ("libJit_a7r5_CE38.so", "af67f143152128f4da9dc029c4eeb90cbc54e74309584cc253a3647afe47f9e8",
              "put back Cine EI + Base ISO cineei2_a7r5_v1 (clamps Log Shooting <= 1 & Base ISO -> 0 before restoring hooks/counters)"),
+    # FX2-style AWB priority & third-party lens AF filter bypass (cpapp-b.bin volatile RAM only; OFFLINE-EMULATED ONLY).
+    "AW16": ("libJit_a7r5_awb97a.so", "d4690e4ddbbff46f392e02a1a6514a6f6d977d143e40b0e083b874e5982377bc", "apply awbprio97_a7r5_v1 (FX2-style AWB priority erlla-97: -1/0/97, volatile CP RX only; OFFLINE-EMULATED ONLY)"),
+    "AW17": ("libJit_a7r5_awb97p.so", "d3f7cfad4b3b3587beb352eac138bae6a09eea7d7879027e7586242e838f5410", "put back awbprio97_a7r5_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    "AE16": ("libJit_a7r5_awb88a.so", "7b4c0c96202c41fac67bc5e62b0c76c8bf384482e54405fa73cf3185b58d6cde", "apply awbprio88_a7r5_v1 (FX2-style AWB priority fx2-stock-88: -1/0/88, exact FX2 1.01 BK4 factory; OFFLINE-EMULATED ONLY)"),
+    "AE17": ("libJit_a7r5_awb88p.so", "5b6a6236a7bd920089f6a1828ddc3182e6b2d669d5e83f1409133c26487fc0e2", "put back awbprio88_a7r5_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
+    "LC16": ("libJit_a7r5_lensca.so", "617a6ac4e853708803b5e7ab8906f847e3037522aaab0fce3bd43d74573e7df3", "apply lensaf_a7r5_v1 (third-party lens AF filter bypass, 4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)"),
+    "LC17": ("libJit_a7r5_lenscp.so", "f0fe61790d9449ba9e659ae6f7ef81a9f1fd3337de9b326996d93cbc1a3c650a", "put back lensaf_a7r5_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -181,7 +188,7 @@ def _step_split(k):
 
 # Disjoint level bases: 5100+ keeps Part 1 (SA) and Cine EI (CE/CB/BK) disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

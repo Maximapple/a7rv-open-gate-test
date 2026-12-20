@@ -123,14 +123,19 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Shutter Angle (shutterangle3_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
-         "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",)}
+         "shutter": ("SA37",), "shutter-putback": ("SA38",), "shutter-check": ("SA36",),
+         # FX2-style AWB priority & third-party lens AF filter bypass (volatile CP RAM only; OFFLINE-EMULATED ONLY)
+         "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
+         "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
+         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 SHUTTER = ("shutter", "shutter-putback", "shutter-check")
 CINEEI = ("cineei", "cineei-putback", "cineei-check")
-PB_ALONE = BIG6 + DSQ + SHUTTER + CINEEI           # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+AWB_LENS = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback", "lenscompat", "lenscompat-putback")
+PB_ALONE = BIG6 + DSQ + SHUTTER + CINEEI + AWB_LENS           # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "cineei-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei", "awbprio", "awbprio-88", "lenscompat")
 SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                   "appFw.so Unicorn emulation passed).")
 SHUTTER_NOTES = [

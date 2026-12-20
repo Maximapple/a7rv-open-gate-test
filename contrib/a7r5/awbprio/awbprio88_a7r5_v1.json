@@ -1,0 +1,54 @@
+{
+  "design": "awbprio88_a7r5_v1",
+  "build": "a7r5_400",
+  "camera": "ILCE-7RM5, firmware 4.00",
+  "preset": "fx2-stock-88",
+  "ambience": -1,
+  "standard": 0,
+  "white": 88,
+  "title": "FX2-style AWB priority (fx2-stock-88: -1/0/88, volatile CP RX override, zero backup writes)",
+  "artifact_sha256": {
+    "cpapp-b.bin": "3269bf62426339791fcfbe8529698cd4accbe6c3d2ea61cd7c368a90ab7ee7c8"
+  },
+  "volatile_ram_only": true,
+  "in_backup_block": false,
+  "guards": [
+    {
+      "addr": "0x24adf4",
+      "bytes": "bbf1020f"
+    },
+    {
+      "addr": "0x24ae00",
+      "bytes": "323906e0"
+    },
+    {
+      "addr": "0x24ae08",
+      "bytes": "96f8"
+    },
+    {
+      "addr": "0x24ae0e",
+      "bytes": "00210023"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0x24adf8",
+      "len": 4,
+      "old": "09d196f8",
+      "new": "09d14ff0"
+    },
+    {
+      "ram_address": "0x24adfc",
+      "len": 4,
+      "old": "301996f8",
+      "new": "580196f8"
+    },
+    {
+      "ram_address": "0x24ae04",
+      "len": 4,
+      "old": "96f83119",
+      "new": "4ff0ff01"
+    }
+  ],
+  "status": "OFFLINE-EMULATED ONLY -- not yet tested on physical hardware"
+}

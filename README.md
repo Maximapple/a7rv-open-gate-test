@@ -235,7 +235,13 @@ The USB service login uses a pinned copy of Sony-PMCA-RE by ma1co (MIT licence, 
 
 > **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
-Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7RM5 4.00, site `0xa6bce8` (getter `0xa6bce2+6`), `9c100078` -> `9c100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a7r5/lensaf/README.md`](contrib/a7r5/lensaf/README.md).
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7RM5 4.00, site `0xa6bce8` (getter `0xa6bce2+6`), `9c100078` -> `9c100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. Wired as `a7r5_apply.py lenscompat` / `lenscompat-putback` (`LC16`/`LC17`, `libJit_a7r5_lensca.so` / `libJit_a7r5_lenscp.so`). No guarantee of faster AF, burst fps, or first-party parity. See [`contrib/a7r5/lensaf/README.md`](contrib/a7r5/lensaf/README.md).
+
+## Optional: FX2-Style AWB Priority (`awbprio97_a7r5_v1` / `awbprio88_a7r5_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Volatile `cpapp-b.bin` RX `LDRB.W` overrides (`0x24adfa` White / `0x24ae04` Ambience, 3 aligned 4-byte words; zero BK4/backup writes). `a7r5_apply.py awbprio` (`AW16`/`AW17`, `erlla-97` `-1/0/97`, default) or `awbprio-88` (`AE16`/`AE17`, `fx2-stock-88` `-1/0/88`, exact official `ILME-FX2 1.01` BK4 factory values), with `-putback`. No guarantee of improved white balance in every scene.
 
 ## Cine EI / Cine EI Quick / Dual Base ISO (OFFLINE-EMULATED ONLY)
 
