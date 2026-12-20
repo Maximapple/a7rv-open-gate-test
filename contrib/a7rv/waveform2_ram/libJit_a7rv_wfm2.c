@@ -11,14 +11,12 @@
  *   - Refuses cleanly (0 bytes written) on ANY old-value or zero-cave guard mismatch.
  *   - Compiles with ziglang cc -target aarch64-linux-gnu.2.17 -nostdlib -ffreestanding.
  *
- * Note on CP MMU unlock (NOT CALLABLE YET):
- *   On physical Cortex-A9 MPCore hardware, WFM2_CP_CAVE_VA (0x00CB9000) is mapped XN=1
- *   and no verified live-USB runtime mechanism exists yet to invoke wfm2_cp_mmu_stub
- *   (0x00BEF168 -> mmu_map) from the AP process. Therefore, the shipped apply helper
- *   performs Phase 1 read-only guard/zero-cave checks ONLY and refuses unconditionally
- *   with 0 bytes written (no RWX mmap, no CP/AP writes).
+ * Note on CP RX placement (no MMU unlock needed on A7R V 4.00):
+ *   WFM2_CP_CAVE_VA (0x00BEF220) lies inside cpapp-b.bin's .text RX (XN=0) pure-zero
+ *   tail (0x00BEF220..0x00BEFF30, 3,344 B free before ddxbase 0x00BEFF30). No
+ *   wfm2_cp_mmu_stub or XN=1 -> XN=0 MMU unlock is required or written.
  *   Putback restores all 5 AP hooks + 5 CP hooks first (with reverse rollback on
- *   partial failure), then zeroes AP relays, CP code cave, CP stub, and CP RW state.
+ *   partial failure), then zeroes AP relays, CP code cave, and CP RW state.
  */
 #include <stdint.h>
 #include <stddef.h>
@@ -29,9 +27,10 @@
 #define WFM2_MODE_APPLY 1
 #endif
 
-#ifndef WFM2_ALLOW_UNVERIFIED_XN_APPLY
-#define WFM2_ALLOW_UNVERIFIED_XN_APPLY 0
-#endif
+_Static_assert(WFM2_CP_CAVE_VA >= 0x00bef220u
+               && WFM2_CP_CAVE_VA + WFM2_CP_CAVE_SIZE <= WFM2_CP_CAVE_LIMIT
+               && WFM2_CP_CAVE_LIMIT <= 0x00beff30u,
+               "CP cave must stay inside .text RX zero tail [0x00bef220..0x00beff30)");
 
 typedef int64_t i64;
 typedef uint64_t u64;
@@ -98,11 +97,9 @@ static int all_zero(const u8 *p, u64 n) {
 }
 #endif
 
-#if !WFM2_MODE_APPLY || WFM2_ALLOW_UNVERIFIED_XN_APPLY
 static void zero_mem(u8 *p, u64 n) {
     for (u64 i = 0; i < n; i++) p[i] = 0;
 }
-#endif
 
 static void copy_mem(u8 *d, const u8 *s, u64 n) {
     for (u64 i = 0; i < n; i++) d[i] = s[i];
@@ -172,7 +169,6 @@ static int cp_read_range(u64 phys, u8 *buf, u32 va, u32 len) {
     return sen_dma_transfer(0, base, phys, end - base) ? -1 : 0;
 }
 
-#if !WFM2_MODE_APPLY || WFM2_ALLOW_UNVERIFIED_XN_APPLY
 static int cp_write_chunk(u64 phys, u8 *buf, u32 va, const u8 *src, u32 len) {
     u32 off = 0;
     while (off < len) {
@@ -188,7 +184,6 @@ static int cp_write_chunk(u64 phys, u8 *buf, u32 va, const u8 *src, u32 len) {
     }
     return 0;
 }
-#endif
 
 #if WFM2_MODE_APPLY
 static int cp_check_zero(u64 phys, u8 *buf, u32 va, u32 len) {
@@ -205,7 +200,6 @@ static int cp_check_zero(u64 phys, u8 *buf, u32 va, u32 len) {
 }
 #endif
 
-#if !WFM2_MODE_APPLY || WFM2_ALLOW_UNVERIFIED_XN_APPLY
 static void flush_icache_line(u64 va, u64 len) {
     u64 end = va + len;
     u64 p = va & ~63ULL;
@@ -219,23 +213,20 @@ static void flush_icache_line(u64 va, u64 len) {
     }
     __asm__ volatile("dsb ish\nisb" ::: "memory");
 }
-#endif
 
 static int pm_rd(i64 pm, u64 va, void *out, u64 n) {
     return sc6(NR_pread64, pm, (i64)out, (i64)n, (i64)va, 0, 0) == (i64)n;
 }
 
-#if !WFM2_MODE_APPLY || WFM2_ALLOW_UNVERIFIED_XN_APPLY
 static int pm_wr(i64 pm, u64 va, const void *in, u64 n) {
     return sc6(NR_pwrite64, pm, (i64)in, (i64)n, (i64)va, 0, 0) == (i64)n;
 }
-#endif
 
 static void run_wfm2(void) {
     g_log_fd = sc6(NR_openat, AT_FDCWD, (i64)"/tmp/jiritsu/result.txt",
                    O_WRONLY | O_CREAT | O_TRUNC, 0644, 0, 0);
     log_str(WFM2_MODE_APPLY
-            ? "waveform2_a7rv_v1 apply (NOT CALLABLE YET — OFFLINE-EMULATED ONLY)\n"
+            ? "waveform2_a7rv_v1 apply (OFFLINE-EMULATED ONLY)\n"
             : "waveform2_a7rv_v1 putback (OFFLINE-EMULATED ONLY)\n");
 
     u64 ap_base = find_appfw_base();
@@ -313,9 +304,8 @@ static void run_wfm2(void) {
     }
 
 #if WFM2_MODE_APPLY
-    /* Verify zero caves on CP and AP PH[0] relay tail before writing a single byte. */
+    /* Verify zero caves on CP (.text RX XN=0 tail + RW state) and AP PH[0] relay tail before writing a single byte. */
     if (cp_check_zero(phys, buf, WFM2_CP_CAVE_VA, WFM2_CP_CAVE_SIZE) != 0
-        || cp_check_zero(phys, buf, WFM2_CP_STUB_VA, WFM2_CP_STUB_SIZE) != 0
         || cp_check_zero(phys, buf, WFM2_CP_RW_VA, 2048u) != 0) {
         log_str("REFUSED: cp cave not pure zero\n");
         goto cleanup;
@@ -327,11 +317,6 @@ static void run_wfm2(void) {
         goto cleanup;
     }
 
-#if !WFM2_ALLOW_UNVERIFIED_XN_APPLY
-    /* Do NOT map RWX or write CP/AP hooks while XN=1 -> XN=0 CP MMU unlock has no live-USB call path. */
-    log_str("REFUSED: cp mmu unlock not yet callable over USB on real hardware (0 bytes written)\n");
-    goto cleanup;
-#else
     /* Phase 2: Map RWX body for AP, copy image, fill ASLR-resolved wfm2_ap_env. */
     i64 body_map = sc6(NR_mmap, 0, WFM2_AP_BODY_MEMSZ, PROT_RWX, MAP_ANON_PV, -1, 0);
     if (body_map < 0 && body_map > -4096) {
@@ -364,17 +349,12 @@ static void run_wfm2(void) {
     env->plt_osal_set_src = (void (*)(void *, uint32_t))(uintptr_t)(ap_base + WFM2_OFF_OSAL_SETSRC);
     flush_icache_line(body, WFM2_AP_BODY_MEMSZ);
 
-    /* Phase 3: Write CP code cave, MMU stub, and AP 5x16 B relays (with full rollback). */
-    int cp_pay_done = 0, cp_stub_done = 0;
+    /* Phase 3: Write CP code into .text RX tail (0x00BEF220, XN=0) and AP 5x16 B relays (with full rollback). */
+    int cp_pay_done = 0;
     u32 relays_done = 0, cp_hooks_done = 0, ap_hooks_done = 0;
     cp_pay_done = 1;
     if (cp_write_chunk(phys, buf, WFM2_CP_CAVE_VA, k_wfm2_cp_bin, WFM2_CP_CAVE_SIZE) != 0) {
         log_str("ERROR: cp payload write failed\n");
-        goto apply_rollback;
-    }
-    cp_stub_done = 1;
-    if (cp_write_chunk(phys, buf, WFM2_CP_STUB_VA, k_wfm2_stub_bin, WFM2_CP_STUB_SIZE) != 0) {
-        log_str("ERROR: cp stub write failed\n");
         goto apply_rollback;
     }
     for (u32 i = 0; i < 5u; i++) {
@@ -418,7 +398,7 @@ static void run_wfm2(void) {
 apply_rollback:
     {
         u8 zeros[128];
-        _Static_assert(sizeof(zeros) >= WFM2_CP_STUB_SIZE && sizeof(zeros) >= 80u && sizeof(zeros) >= 64u, "zeros buffer too small");
+        _Static_assert(sizeof(zeros) >= 80u && sizeof(zeros) >= 64u, "zeros buffer too small");
         zero_mem(zeros, sizeof(zeros));
         while (ap_hooks_done > 0u) {
             ap_hooks_done--;
@@ -437,9 +417,6 @@ apply_rollback:
             (void)pm_wr(pm, ap_base + h->relay_va, zeros, 16u);
             flush_icache_line(ap_base + h->relay_va, 16u);
         }
-        if (cp_stub_done) {
-            (void)cp_write_chunk(phys, buf, WFM2_CP_STUB_VA, zeros, WFM2_CP_STUB_SIZE);
-        }
         if (cp_pay_done) {
             u32 off = 0;
             while (off < WFM2_CP_CAVE_SIZE) {
@@ -450,7 +427,6 @@ apply_rollback:
         }
         (void)sc6(NR_munmap, body_map, WFM2_AP_BODY_MEMSZ, 0, 0, 0, 0);
     }
-#endif
 #else
     /* Putback: restore all 5 AP hooks and all 5 CP hooks FIRST, then zero caves + CP RW state.
      * Note: an anonymous AP body mapping allocated by a separate apply process cannot be unmapped here. */
@@ -490,7 +466,7 @@ apply_rollback:
         cp_restored = i + 1u;
     }
     u8 zeros[128];
-    _Static_assert(sizeof(zeros) >= WFM2_CP_STUB_SIZE && sizeof(zeros) >= 80u && sizeof(zeros) >= 64u, "zeros buffer too small");
+    _Static_assert(sizeof(zeros) >= 80u && sizeof(zeros) >= 64u, "zeros buffer too small");
     zero_mem(zeros, sizeof(zeros));
     int zero_ok = 1;
     if (!pm_wr(pm, ap_base + WFM2_AP_RELAY_VA, zeros, 80u)) zero_ok = 0;
@@ -501,7 +477,6 @@ apply_rollback:
         if (cp_write_chunk(phys, buf, WFM2_CP_CAVE_VA + off, zeros, take) != 0) zero_ok = 0;
         off += take;
     }
-    if (cp_write_chunk(phys, buf, WFM2_CP_STUB_VA, zeros, WFM2_CP_STUB_SIZE) != 0) zero_ok = 0;
     off = 0;
     while (off < 2048u) {
         u32 take = (2048u - off > 64u) ? 64u : (2048u - off);

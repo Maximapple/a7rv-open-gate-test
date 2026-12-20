@@ -2,10 +2,12 @@
  * RAM-only Waveform V2 CP hook trampolines for Sony ILCE-7RM5 (4.00).
  * Adapted from Hearts-Ace/sony-a7r5-custom-firmware (waveform-display-v2).
  *
- * Linked directly into the unreferenced 4 KB pure-zero page 0x00CB9000..0x00CBA000
- * (0 nonzero bytes, 0 literal refs in stock cpapp-b.bin; disjoint from ddxbase,
- * desqueeze_af, hdmi32, ibisroll, lensaf, lcdfill). All 5 hook sites sit within
- * +/-11.02 MB of 0x00CB9000 (inside Thumb-2 B.W/BL +/-16 MB), requiring ZERO veneers:
+ * Linked directly into the pure-zero .text RX (XN=0) tail 0x00BEF220..0x00BEFF30
+ * (3,344 B free; payload 2,864 B at 0x00BEF220..0x00BEFD50; 0 nonzero bytes, 0 literal
+ * refs in stock cpapp-b.bin; disjoint from ddxbase 0x00BEFF30..0x00BF0000 and upstream
+ * hearts-ace aux veneers 0x00BEF1E0..0x00BEF220). No MMU XN unlock stub is needed.
+ * All 5 hook sites sit within +/-10.74 MB of 0x00BEF220 (inside Thumb-2 B.W/BL +/-16 MB),
+ * requiring ZERO veneers:
  *
  *   1. 0x002EE810 (BL,  old 85f8e047: strb.w r4, [r5, #0x7e0]) -> wfm2_cp_opd_publish_hook
  *   2. 0x00B8705A (B.W, old 45ea0104: orr.w  r4, r5, r1)       -> wfm2_cp_vsync_arm_hook

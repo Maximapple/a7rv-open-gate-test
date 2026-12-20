@@ -1,4 +1,11 @@
 /*
+ * LEGACY / UNUSED ON ILCE-7RM5 4.00 — kept for cross-body reference only.
+ * On A7R V 4.00, wfm2_cp_ram.bin (2,864 B) is linked directly into the already-RX
+ * (XN=0) .text zero tail at 0x00BEF220..0x00BEFD50, so neither this stub nor any
+ * mmu_map XN=1 -> XN=0 unlock is built or written by build_waveform2_ram_a7rv.py /
+ * libJit_a7rv_wfm2_{apply,putback}.so.
+ *
+ * Original note:
  * Optional one-shot ARM-mode MMU unlock stub for RAM-only Waveform V2 on ILCE-7RM5 4.00.
  * Placed in pure-zero unreferenced tail @ 0x00BEF168..0x00BEF1E0 (120 B; 0 nonzero,
  * 0 literal refs; disjoint from ddxbase 0x00BEFF30..0x00BF0000 and upstream 0x00BEF1E0..0x00BEF220).

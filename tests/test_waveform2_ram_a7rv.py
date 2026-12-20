@@ -22,8 +22,12 @@ def test_manifest_and_zero_flash_invariants():
     assert manifest["flash_writes"] == 0
     assert manifest["uxc_edits"] == 0
     assert manifest["setting_writes"] == 0
-    assert manifest["cp"]["size_bytes"] <= manifest["cp"]["max_bytes"] == 4096
-    assert manifest["cp"]["mmu_stub_size_bytes"] <= 120
+    assert manifest["cp"]["load_va"] == "0xbef220"
+    assert manifest["cp"]["requires_mmu_unlock"] is False
+    assert "mmu_stub_bin" not in manifest["cp"]
+    assert not (OUT / "wfm2_cp_mmu_stub.bin").exists()
+    assert manifest["cp"]["size_bytes"] <= manifest["cp"]["max_bytes"] == 3344
+    assert int(manifest["cp"]["load_va"], 16) + manifest["cp"]["size_bytes"] <= 0x00BEFF30
     assert len(manifest["cp"]["hooks"]) == 5
     assert len(manifest["ap"]["hooks"]) == 5
     assert manifest["ap"]["relay_size_bytes"] == 80

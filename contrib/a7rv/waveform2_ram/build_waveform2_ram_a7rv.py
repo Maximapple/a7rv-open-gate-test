@@ -8,16 +8,19 @@ Strictly RAM-only:
   - ZERO appFw.so PH[28..29] rebuilds, ZERO .rela.dyn menu-table edits.
   - ZERO cpapp-b.bin cold-boot / .stream flash edits.
 
-Disjoint zero caves (0 overlap with hdmi32, desqueeze_af, ddxbase, ibisroll, lensaf,
-cineei, shutterangle3, aspect-markers, nrmenu):
-  - CP code cave:     0x00CB9000..0x00CBA000 (4,096 B, 0 nonzero, 0 lit_refs)
-  - CP MMU stub cave: 0x00BEF168..0x00BEF1E0 (120 B, 0 nonzero, 0 lit_refs)
+Disjoint zero caves (0 overlap with sibling features on this branch: ddxbase,
+desqueeze_af, ibisroll, lensaf, cineei, shutterangle3, aspect-markers, nrmenu,
+lcdfill, and hearts-ace aux veneers):
+  - CP code cave:     0x00BEF220..0x00BEFF30 (3,344 B free in .text RX XN=0 tail,
+                      0 nonzero, 0 literal refs; payload 2,864 B at 0x00BEF220..0x00BEFD50)
   - CP RW state cave: 0x00126000..0x00127000 (4,096 B, 0 nonzero, 0 lit_refs)
   - AP PH[0] relays:  0x0500FBC0..0x0500FC10 (80 B inside 1,097 B pure-zero RX tail)
 
+Note: unmerged sibling branch origin/feat/wave3-video-a7rv claims 0x00BEF1F0..0x00BEF638
+(hdmi32, hdmi32_pro, desqueeze_af); rebundling both requires relocating one side.
+
 Outputs:
   - out/wfm2_cp_ram.bin
-  - out/wfm2_cp_mmu_stub.bin
   - out/wfm2_ap_ram.bin
   - out/waveform2_a7rv_v1.json
   - out/libJit_a7rv_wfm2_apply.so   (GLIBC 2.17, <= 65,520 B)
@@ -38,12 +41,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CP_BASE = 0x00108000
-CP_CAVE_VA = 0x00CB9000
-CP_CAVE_MAX = 0x1000
+CP_CAVE_VA = 0x00BEF220
+CP_CAVE_END = 0x00BEFF30  # strictly before ddxbase_a7r5_v1 (0x00BEFF30..0x00BF0000)
+CP_CAVE_MAX = CP_CAVE_END - CP_CAVE_VA  # 3,344 B contiguous free in .text RX (XN=0)
 CP_RW_VA = 0x00126000
 CP_RW_HI = 0x00127000
-CP_MMU_STUB_VA = 0x00BEF168
-CP_MMU_STUB_MAX = 0x78
 
 AP_RELAY_VA = 0x0500FBC0  # inside appFw.so PH[0] mapped pure-zero RX tail (0x0500FBB7..0x05010000)
 
@@ -232,7 +234,6 @@ def check_a64_no_lse(ap_bytes: bytes, text_size: int) -> None:
 def check_zero_overlap() -> None:
     ours_cp = [
         ("cp_code", CP_CAVE_VA, CP_CAVE_VA + CP_CAVE_MAX),
-        ("cp_stub", CP_MMU_STUB_VA, CP_MMU_STUB_VA + CP_MMU_STUB_MAX),
         ("cp_rw",   CP_RW_VA, CP_RW_HI),
     ]
     for onm, os_, oe in ours_cp:
@@ -262,8 +263,6 @@ def verify_stock_guards(cp_path: Path | None, ap_path: Path | None) -> dict:
             raise RuntimeError(f"CP cave {CP_CAVE_VA:#x} not pure zero!")
         if any(cp[CP_RW_VA - CP_BASE:CP_RW_HI - CP_BASE]):
             raise RuntimeError(f"CP RW cave {CP_RW_VA:#x} not pure zero!")
-        if any(cp[CP_MMU_STUB_VA - CP_BASE:CP_MMU_STUB_VA - CP_BASE + CP_MMU_STUB_MAX]):
-            raise RuntimeError(f"CP MMU stub cave {CP_MMU_STUB_VA:#x} not pure zero!")
         verified["cp_guards"] = True
         verified["cp_sha256_prefix"] = sha[:16]
 
@@ -299,7 +298,7 @@ def verify_stock_guards(cp_path: Path | None, ap_path: Path | None) -> dict:
     return verified
 
 
-def emit_c_header(header_path: Path, cp_bin: bytes, stub_bin: bytes, ap_bin: bytes,
+def emit_c_header(header_path: Path, cp_bin: bytes, ap_bin: bytes,
                   ap_total_memsz: int, ap_env_off: int, ap_syms: dict,
                   cp_hooks: list[dict], ap_hooks: list[dict]) -> None:
     def fmt_bytes(b: bytes, cols: int = 16) -> str:
@@ -334,8 +333,8 @@ def emit_c_header(header_path: Path, cp_bin: bytes, stub_bin: bytes, ap_bin: byt
 
 #define WFM2_CP_CAVE_VA      {CP_CAVE_VA:#x}u
 #define WFM2_CP_CAVE_SIZE    {len(cp_bin)}u
-#define WFM2_CP_STUB_VA      {CP_MMU_STUB_VA:#x}u
-#define WFM2_CP_STUB_SIZE    {len(stub_bin)}u
+#define WFM2_CP_CAVE_MAX     {CP_CAVE_MAX}u
+#define WFM2_CP_CAVE_LIMIT   {CP_CAVE_END:#x}u
 #define WFM2_CP_RW_VA        {CP_RW_VA:#x}u
 #define WFM2_CP_RW_SIZE      {CP_RW_HI - CP_RW_VA}u
 
@@ -375,10 +374,6 @@ static const uint8_t k_wfm2_cp_bin[{len(cp_bin)}] = {{
 {fmt_bytes(cp_bin)}
 }};
 
-static const uint8_t k_wfm2_stub_bin[{len(stub_bin)}] = {{
-{fmt_bytes(stub_bin)}
-}};
-
 static const uint8_t k_wfm2_ap_bin[{len(ap_bin)}] = {{
 {fmt_bytes(ap_bin)}
 }};
@@ -397,7 +392,7 @@ def build(out_dir: Path, cp_path: Path | None, ap_path: Path | None, sencore_pat
     with tempfile.TemporaryDirectory(prefix="wfm2_a7rv_") as td:
         tmp = Path(td)
 
-        # 1. Build CP Thumb-2 flat image @ 0x00CB9000
+        # 1. Build CP Thumb-2 flat image @ 0x00BEF220 (.text RX zero tail, already XN=0)
         cp_ld = tmp / "wfm2_cp_ram.ld"
         cp_ld.write_text(f"""
 SECTIONS {{
@@ -413,7 +408,7 @@ SECTIONS {{
   .rodata : ALIGN(4) {{ *(.rodata .rodata.*) }}
   .data : ALIGN(4) {{ *(.data .data.*) }}
   .bss : ALIGN(4) {{ *(.bss .bss.* COMMON) }}
-  ASSERT(. <= {CP_CAVE_VA + CP_CAVE_MAX:#x}, "wfm2_cp_ram overflow > 4096 B")
+  ASSERT(. <= {CP_CAVE_VA + CP_CAVE_MAX:#x}, "wfm2_cp_ram overflow > {CP_CAVE_MAX} B")
   /DISCARD/ : {{ *(.ARM.attributes) *(.note*) *(.comment*) }}
 }}
 """, encoding="ascii")
@@ -439,33 +434,11 @@ SECTIONS {{
         if len(cp_bin) > CP_CAVE_MAX or cp_bss_sz != 0:
             raise RuntimeError(f"CP image invalid: size={len(cp_bin)} bss={cp_bss_sz}")
         (out_dir / "wfm2_cp_ram.bin").write_bytes(cp_bin)
+        stale_stub = out_dir / "wfm2_cp_mmu_stub.bin"
+        if stale_stub.exists():
+            stale_stub.unlink()
 
-        # 2. Build CP ARM-mode one-shot mmu_map unlock stub @ 0x00BEF168
-        stub_ld = tmp / "wfm2_cp_mmu_stub.ld"
-        stub_ld.write_text(f"""
-SECTIONS {{
-  . = {CP_MMU_STUB_VA:#x};
-  .text : ALIGN(4) {{ *(.text.wfm2_cp_mmu_unlock_stub) }}
-  ASSERT(. <= {CP_MMU_STUB_VA + CP_MMU_STUB_MAX:#x}, "mmu stub overflow > 120 B")
-  /DISCARD/ : {{ *(.ARM.attributes) *(.note*) *(.comment*) }}
-}}
-""", encoding="ascii")
-        stub_elf = tmp / "wfm2_cp_mmu_stub.elf"
-        run_cmd(zig + [
-            "cc", "-target", "arm-freestanding-eabi", "-mcpu=cortex_a9-neon-vfp3", "-marm", "-g",
-            "-nostdlib", "-Wl,--build-id=none", "-Wl,-u,wfm2_cp_mmu_unlock_stub",
-            "-Wl,-T," + str(stub_ld),
-            str(HERE / "wfm2_cp_mmu_stub.S"),
-            "-o", str(stub_elf),
-        ])
-        stub_elf_bytes = stub_elf.read_bytes()
-        stub_secs, stub_syms, stub_undefs = parse_elf_sections_and_syms(stub_elf_bytes)
-        if stub_undefs:
-            raise RuntimeError(f"MMU stub undefined symbols: {stub_undefs}")
-        stub_bin, _ = extract_flat_image(stub_elf_bytes, stub_secs, CP_MMU_STUB_VA)
-        (out_dir / "wfm2_cp_mmu_stub.bin").write_bytes(stub_bin)
-
-        # 3. Build AP AArch64 position-independent flat image (base-relative 0x0)
+        # 2. Build AP AArch64 position-independent flat image (base-relative 0x0)
         ap_ld = tmp / "wfm2_ap_ram.ld"
         ap_ld.write_text("""
 SECTIONS {
@@ -537,11 +510,11 @@ SECTIONS {
                 "symbol_offset": hex(ap_syms[sym]),
             })
 
-        # 4. Generate payload header and build live USB libJit_a7rv_wfm2_{apply,putback}.so
+        # 3. Generate payload header and build live USB libJit_a7rv_wfm2_{apply,putback}.so
         so_info = {}
         hdr = tmp / "wfm2_a7rv_payload.h"
         emit_c_header(
-            hdr, cp_bin, stub_bin, ap_bin,
+            hdr, cp_bin, ap_bin,
             ap_syms["__wfm2_end"], ap_syms["g_wfm2_ap_env"], ap_syms,
             cp_patch_entries, ap_patch_entries,
         )
@@ -574,7 +547,7 @@ SECTIONS {
         "schema": 1,
         "design": "waveform2_a7rv_v1",
         "target": "Sony ILCE-7RM5 (A7R V) firmware 4.00",
-        "status": "NOT CALLABLE YET over USB (CP XN=1->XN=0 unlock uninvoked) — OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (CP relocated into .text RX XN=0 tail 0x00bef220; no mmu_map unlock needed)",
         "ram_only": True,
         "flash_writes": 0,
         "uxc_edits": 0,
@@ -584,21 +557,20 @@ SECTIONS {
             "cp": [f"{nm}:{s:#x}..{e:#x}" for nm, s, e in DISJOINT_CAVES_CP],
             "ap": [f"{nm}:{s:#x}..{e:#x}" for nm, s, e in DISJOINT_CAVES_AP],
         },
+        "unmerged_sibling_note": "origin/feat/wave3-video-a7rv claims CP 0x00bef1f0..0x00bef638 (hdmi32, hdmi32_pro, desqueeze_af); not merged on this branch.",
         "toolchain": {"zig": Path(zig[0]).name if len(zig) == 1 else "python -m ziglang"},
         "cp": {
             "bin": "wfm2_cp_ram.bin",
             "size_bytes": len(cp_bin),
             "sha256": hashlib.sha256(cp_bin).hexdigest(),
             "load_va": hex(CP_CAVE_VA),
+            "end_va": hex(CP_CAVE_VA + len(cp_bin)),
             "max_bytes": CP_CAVE_MAX,
+            "headroom_bytes": CP_CAVE_MAX - len(cp_bin),
+            "requires_mmu_unlock": False,
+            "region": ".text RX (XN=0) zero tail before ddxbase 0x00beff30",
             "rw_state_va": hex(CP_RW_VA),
             "rw_state_hi": hex(CP_RW_HI),
-            "mmu_stub_bin": "wfm2_cp_mmu_stub.bin",
-            "mmu_stub_va": hex(CP_MMU_STUB_VA),
-            "mmu_stub_size_bytes": len(stub_bin),
-            "mmu_stub_sha256": hashlib.sha256(stub_bin).hexdigest(),
-            "mmu_ctx_va": "0x19541e8",
-            "mmu_map_va": "0x5f13cc",
             "hooks": cp_patch_entries,
             "symbols": {k: hex(v) for k, v in sorted(cp_syms.items()) if k.startswith("wfm2_")},
         },
@@ -636,7 +608,7 @@ def main() -> int:
     sc_p = args.sencore if str(args.sencore) not in ("", ".") else None
     m = build(args.out_dir, cp_p, ap_p, sc_p)
     print(f"Built waveform2_a7rv_v1 -> {args.out_dir}")
-    print(f"  CP: {m['cp']['size_bytes']} B (sha256 {m['cp']['sha256'][:16]}), stub: {m['cp']['mmu_stub_size_bytes']} B")
+    print(f"  CP: {m['cp']['size_bytes']} B @ {m['cp']['load_va']}..{m['cp']['end_va']} (headroom {m['cp']['headroom_bytes']} B, sha256 {m['cp']['sha256'][:16]}, XN=0 native)")
     print(f"  AP: {m['ap']['size_bytes']} B + {m['ap']['bss_bytes']} B bss (sha256 {m['ap']['sha256'][:16]})")
     for nm, info in m["helpers"].items():
         print(f"  SO: {nm} = {info['size_bytes']} B (sha256 {info['sha256'][:16]})")
