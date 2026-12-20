@@ -163,6 +163,8 @@ WRITE_STEPS = {
     "AE17": ("libJit_a7r5_awb88p.so", "5b6a6236a7bd920089f6a1828ddc3182e6b2d669d5e83f1409133c26487fc0e2", "put back awbprio88_a7r5_v1 (restore stock AWB priority LDRB.W sites; OFFLINE-EMULATED ONLY)"),
     "LC16": ("libJit_a7r5_lensca.so", "617a6ac4e853708803b5e7ab8906f847e3037522aaab0fce3bd43d74573e7df3", "apply lensaf_a7r5_v1 (third-party lens AF filter bypass, 4B volatile CP RAM; OFFLINE-EMULATED ONLY; no guarantee of faster AF/fps)"),
     "LC17": ("libJit_a7r5_lenscp.so", "f0fe61790d9449ba9e659ae6f7ef81a9f1fd3337de9b326996d93cbc1a3c650a", "put back lensaf_a7r5_v1 (restore stock cp_Mount_IsModelIdFiltered; OFFLINE-EMULATED ONLY)"),
+    "LK16": ("libJit_a7r5_lutck_apply.so", "ea0fb85e17f8aaf5bf8ab3d00a40f9b40638e49bf090a39d9869dd686814ade3", "apply lutck_a7r5_v1 (Display LUT Switch 0x59c + Select LUT 0x1f5; Still=0; OFFLINE-EMULATED ONLY)"),
+    "LK17": ("libJit_a7r5_lutck_putback.so", "c982d11a4b637e964c70cf21f2df4ac7a4d72116eed695ffe5425934dea77c0f", "put back lutck_a7r5_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -188,7 +190,7 @@ def _step_split(k):
 
 # Disjoint level bases: 5100+ keeps Part 1 (SA) and Cine EI (CE/CB/BK) disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

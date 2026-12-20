@@ -1,0 +1,51 @@
+{
+  "design": "lutck_a7r5_v1",
+  "model": "ILCE-7RM5",
+  "firmware": "4.00",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "zero_code_slots": true,
+  "still_flags_zero": true,
+  "artifact": "appFw.so (PT_LOAD[0] RX flag bytes only; zero flash/backup writes)",
+  "appfw_sha256": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7",
+  "model_col": 19,
+  "ncols": 20,
+  "display_lut_switch_menu_id": "0x59c",
+  "select_lut_menu_id": "0x1f5",
+  "overlaps_native_3dlut": false,
+  "hw_caveat": "Unverified on physical hardware whether stock User-LUT bodies use legacy menu IDs or a separate LUT key path.",
+  "words": [
+    {
+      "va": "0x3eb0fb4",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x3eb0fb8",
+      "stock": "00000000",
+      "patched": "00010000"
+    },
+    {
+      "va": "0x3f0a6e0",
+      "stock": "00000000",
+      "patched": "01010000"
+    },
+    {
+      "va": "0x3f0a6e4",
+      "stock": "00000000",
+      "patched": "00010101"
+    }
+  ],
+  "libs": {
+    "apply": {
+      "file": "libJit_a7r5_lutck_apply.so",
+      "bytes": 6096,
+      "sha256": "ea0fb85e17f8aaf5bf8ab3d00a40f9b40638e49bf090a39d9869dd686814ade3"
+    },
+    "putback": {
+      "file": "libJit_a7r5_lutck_putback.so",
+      "bytes": 6056,
+      "sha256": "c982d11a4b637e964c70cf21f2df4ac7a4d72116eed695ffe5425934dea77c0f"
+    }
+  }
+}

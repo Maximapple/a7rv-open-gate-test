@@ -127,15 +127,16 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # FX2-style AWB priority & third-party lens AF filter bypass (volatile CP RAM only; OFFLINE-EMULATED ONLY)
          "awbprio": ("AW16",), "awbprio-putback": ("AW17",),
          "awbprio-88": ("AE16",), "awbprio-88-putback": ("AE17",),
-         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",)}
+         "lenscompat": ("LC16",), "lenscompat-putback": ("LC17",),
+         "lut-custom-keys": ("LK16",), "lut-custom-keys-putback": ("LK17",)}
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 SHUTTER = ("shutter", "shutter-putback", "shutter-check")
 CINEEI = ("cineei", "cineei-putback", "cineei-check")
-AWB_LENS = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback", "lenscompat", "lenscompat-putback")
+AWB_LENS = ("awbprio", "awbprio-putback", "awbprio-88", "awbprio-88-putback", "lenscompat", "lenscompat-putback", "lut-custom-keys", "lut-custom-keys-putback")
 PB_ALONE = BIG6 + DSQ + SHUTTER + CINEEI + AWB_LENS           # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
 PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "cineei-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei", "awbprio", "awbprio-88", "lenscompat")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei", "awbprio", "awbprio-88", "lenscompat", "lut-custom-keys")
 SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                   "appFw.so Unicorn emulation passed).")
 SHUTTER_NOTES = [
