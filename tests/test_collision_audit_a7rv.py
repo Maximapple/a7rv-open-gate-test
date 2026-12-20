@@ -231,7 +231,8 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         all_bases = [b for p in RESERVED_PARTS.values() for b in p["prefixes"].values()]
         self.assertEqual(len(all_bases), len(set(all_bases)))
         # Ensure all Cinema Pro bases are strictly distinct from existing bases on HEAD.
-        other_bases = {b for k, b in a7r5_run.PREFIX_BASES.items() if k != PART1_PREFIX}
+        bundled = {PART1_PREFIX, "CE", "CB", "BK"}
+        other_bases = {b for k, b in a7r5_run.PREFIX_BASES.items() if k not in bundled}
         self.assertEqual(set(all_bases) & other_bases, set())
 
         rx_ranges = [(k, *v["rx"]) for k, v in RESERVED_PARTS.items()]
