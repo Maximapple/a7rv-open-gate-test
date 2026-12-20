@@ -12,8 +12,9 @@
  *   - Compiles with ziglang cc -target aarch64-linux-gnu.2.17 -nostdlib -ffreestanding.
  *
  * Note on CP RX placement (no MMU unlock needed on A7R V 4.00):
- *   WFM2_CP_CAVE_VA (0x00BEF220) lies inside cpapp-b.bin's .text RX (XN=0) pure-zero
- *   tail (0x00BEF220..0x00BEFF30, 3,344 B free before ddxbase 0x00BEFF30). No
+ *   WFM2_CP_CAVE_VA (0x00BEF3C0) lies inside cpapp-b.bin's .text RX (XN=0) pure-zero
+ *   tail (0x00BEF3C0..0x00BEFF30, 2,928 B free after hdmi32/hdmi32_pro guards up to
+ *   0x00BEF3A4 and before ddxbase guard at 0x00BEFF30). No
  *   wfm2_cp_mmu_stub or XN=1 -> XN=0 MMU unlock is required or written.
  *   Putback restores all 5 AP hooks + 5 CP hooks first (with reverse rollback on
  *   partial failure), then zeroes AP relays, CP code cave, and CP RW state.
@@ -27,10 +28,10 @@
 #define WFM2_MODE_APPLY 1
 #endif
 
-_Static_assert(WFM2_CP_CAVE_VA >= 0x00bef220u
+_Static_assert(WFM2_CP_CAVE_VA >= 0x00bef3c0u
                && WFM2_CP_CAVE_VA + WFM2_CP_CAVE_SIZE <= WFM2_CP_CAVE_LIMIT
                && WFM2_CP_CAVE_LIMIT <= 0x00beff30u,
-               "CP cave must stay inside .text RX zero tail [0x00bef220..0x00beff30)");
+               "CP cave must stay inside .text RX zero tail [0x00bef3c0..0x00beff30)");
 
 typedef int64_t i64;
 typedef uint64_t u64;
@@ -349,7 +350,7 @@ static void run_wfm2(void) {
     env->plt_osal_set_src = (void (*)(void *, uint32_t))(uintptr_t)(ap_base + WFM2_OFF_OSAL_SETSRC);
     flush_icache_line(body, WFM2_AP_BODY_MEMSZ);
 
-    /* Phase 3: Write CP code into .text RX tail (0x00BEF220, XN=0) and AP 5x16 B relays (with full rollback). */
+    /* Phase 3: Write CP code into .text RX tail (0x00BEF3C0, XN=0) and AP 5x16 B relays (with full rollback). */
     int cp_pay_done = 0;
     u32 relays_done = 0, cp_hooks_done = 0, ap_hooks_done = 0;
     cp_pay_done = 1;

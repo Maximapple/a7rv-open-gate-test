@@ -17,7 +17,7 @@ from unicorn import arm64_const as A64
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 CP_BASE = 0x00108000
-CP_CAVE = 0x00BEF220
+CP_CAVE = 0x00BEF3C0
 CP_CAVE_LIMIT = 0x00BEFF30
 CP_RW = 0x00126000
 
@@ -81,7 +81,7 @@ def run_cp_tests(cp_img: bytes, manifest: dict) -> list[str]:
     stop = 0x20000100
     mu = _make_cp_uc(cp_img, manifest)
 
-    # 1. Verify .text RX (XN=0) tail placement [0x00BEF220..0x00BEFD50], untouched pre-tail/ddxbase, and 5 hooks
+    # 1. Verify .text RX (XN=0) tail placement [0x00BEF3C0..0x00BEFEF0], untouched hdmi32/ddxbase, and 5 hooks
     assert int(manifest["cp"]["load_va"], 16) == CP_CAVE
     assert manifest["cp"]["requires_mmu_unlock"] is False
     assert "mmu_stub_bin" not in manifest["cp"]

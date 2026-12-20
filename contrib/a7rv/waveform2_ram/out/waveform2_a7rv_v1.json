@@ -2,7 +2,7 @@
   "schema": 1,
   "design": "waveform2_a7rv_v1",
   "target": "Sony ILCE-7RM5 (A7R V) firmware 4.00",
-  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware (CP relocated into .text RX XN=0 tail 0x00bef220; no mmu_map unlock needed)",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware (CP relocated into .text RX XN=0 tail 0x00bef3c0; disjoint from hdmi32/hdmi32_pro and ddxbase; no mmu_map unlock needed)",
   "ram_only": true,
   "flash_writes": 0,
   "uxc_edits": 0,
@@ -19,7 +19,9 @@
       "desqueeze_af_a7r5:0x12852c..0x128618",
       "desqueeze_af_a7r5_2:0x129924..0x129a0a",
       "lcdfill_a7r5_v1:0xc8b7e0..0xc8b800",
-      "hearts_ace_aux_veneers:0xbef1e0..0xbef220"
+      "hearts_ace_aux_veneers:0xbef1e0..0xbef220",
+      "hdmi32_a7rv_w_guards:0xbef1f0..0xbef240",
+      "hdmi32_pro_w_guards:0xbef290..0xbef3a4"
     ],
     "ap": [
       "aspect_markers_a7rv:0x5010048..0x5010080",
@@ -29,18 +31,18 @@
       "ceiiso_a7r5_v1:0x50bce30..0x50bce40"
     ]
   },
-  "unmerged_sibling_note": "origin/feat/wave3-video-a7rv claims CP 0x00bef1f0..0x00bef638 (hdmi32, hdmi32_pro, desqueeze_af); not merged on this branch.",
+  "unmerged_sibling_note": "Disjoint from maximapple.hdmi32 (0x00bef1f0..0x00bef240) and hdmi32_pro (0x00bef290..0x00bef3a4) incl. guards and 64 B DMA lines; unmerged origin/feat/wave3-video-a7rv desqueeze_af still claims up to 0x00bef638.",
   "toolchain": {
     "zig": "python-zig"
   },
   "cp": {
     "bin": "wfm2_cp_ram.bin",
     "size_bytes": 2864,
-    "sha256": "1d78d1c469d5978acca8a86d0be4f08df23c5fc7502d8112b079a693f6357146",
-    "load_va": "0xbef220",
-    "end_va": "0xbefd50",
-    "max_bytes": 3344,
-    "headroom_bytes": 480,
+    "sha256": "76b9e3c5f0b9f3eaf703ef4dc0fd3c7da6566078cda698c3e752537961abe478",
+    "load_va": "0xbef3c0",
+    "end_va": "0xbefef0",
+    "max_bytes": 2928,
+    "headroom_bytes": 64,
     "requires_mmu_unlock": false,
     "region": ".text RX (XN=0) zero tail before ddxbase 0x00beff30",
     "rw_state_va": "0x126000",
@@ -51,55 +53,55 @@
         "va": "0x2ee810",
         "type": "BL",
         "old_hex": "85f8e047",
-        "new_hex": "00f106dd",
-        "target_va": "0xbef221"
+        "new_hex": "00f1d6dd",
+        "target_va": "0xbef3c1"
       },
       {
         "name": "vsync_arm",
         "va": "0xb8705a",
         "type": "B.W",
         "old_hex": "45ea0104",
-        "new_hex": "68f0ebb8",
-        "target_va": "0xbef235"
+        "new_hex": "68f0bbb9",
+        "target_va": "0xbef3d5"
       },
       {
         "name": "vdf_div",
         "va": "0x6a47ec",
         "type": "BL",
         "old_hex": "99f8cd01",
-        "new_hex": "4af130f5",
-        "target_va": "0xbef251"
+        "new_hex": "4af100f6",
+        "target_va": "0xbef3f1"
       },
       {
         "name": "notify",
         "va": "0x1b319e",
         "type": "B.W",
         "old_hex": "0bf10a01",
-        "new_hex": "3cf25d98",
-        "target_va": "0xbef25d"
+        "new_hex": "3cf22d99",
+        "target_va": "0xbef3fd"
       },
       {
         "name": "orient_rx",
         "va": "0x496022",
         "type": "B.W",
         "old_hex": "25f07040",
-        "new_hex": "59f323b1",
-        "target_va": "0xbef26d"
+        "new_hex": "59f3f3b1",
+        "target_va": "0xbef40d"
       }
     ],
     "symbols": {
-      "wfm2_cp_notify_hook": "0xbef25d",
-      "wfm2_cp_on_opd_publish": "0xbef30d",
-      "wfm2_cp_on_opd_publish.k_aspect_den": "0xbefc68",
-      "wfm2_cp_on_opd_publish.k_aspect_num": "0xbefc60",
-      "wfm2_cp_on_orient_msg": "0xbef29d",
-      "wfm2_cp_opd_publish_hook": "0xbef221",
-      "wfm2_cp_orient_rx_hook": "0xbef26d",
-      "wfm2_cp_override_vsync_arm": "0xbefb15",
-      "wfm2_cp_pack_notify": "0xbefb33",
+      "wfm2_cp_notify_hook": "0xbef3fd",
+      "wfm2_cp_on_opd_publish": "0xbef4ad",
+      "wfm2_cp_on_opd_publish.k_aspect_den": "0xbefe08",
+      "wfm2_cp_on_opd_publish.k_aspect_num": "0xbefe00",
+      "wfm2_cp_on_orient_msg": "0xbef43d",
+      "wfm2_cp_opd_publish_hook": "0xbef3c1",
+      "wfm2_cp_orient_rx_hook": "0xbef40d",
+      "wfm2_cp_override_vsync_arm": "0xbefcb5",
+      "wfm2_cp_pack_notify": "0xbefcd3",
       "wfm2_cp_ram.c": "0x0",
-      "wfm2_cp_vdf_div_hook": "0xbef251",
-      "wfm2_cp_vsync_arm_hook": "0xbef235"
+      "wfm2_cp_vdf_div_hook": "0xbef3f1",
+      "wfm2_cp_vsync_arm_hook": "0xbef3d5"
     }
   },
   "ap": {
@@ -213,11 +215,11 @@
   "helpers": {
     "libJit_a7rv_wfm2_apply.so": {
       "size_bytes": 23504,
-      "sha256": "1936eea65666674aa91c07db6083bf5830381eeae2075c749da0254ffc772e85"
+      "sha256": "ecfc7032585d79243aff132091e08b965fc2ad84090da09bd0d619ef84c7cfef"
     },
     "libJit_a7rv_wfm2_putback.so": {
       "size_bytes": 7104,
-      "sha256": "08c06b209a6cf24367d71e9fa4b5c1d5d838e17cc992514833b7d9667fcde1f7"
+      "sha256": "c9037579959339da03db267c0e0205f84f15d4bb73ef99ce74a0e53e8059db95"
     }
   }
 }

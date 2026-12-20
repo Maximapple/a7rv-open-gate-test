@@ -11,13 +11,16 @@ Strictly RAM-only:
 Disjoint zero caves (0 overlap with sibling features on this branch: ddxbase,
 desqueeze_af, ibisroll, lensaf, cineei, shutterangle3, aspect-markers, nrmenu,
 lcdfill, and hearts-ace aux veneers):
-  - CP code cave:     0x00BEF220..0x00BEFF30 (3,344 B free in .text RX XN=0 tail,
-                      0 nonzero, 0 literal refs; payload 2,864 B at 0x00BEF220..0x00BEFD50)
+  - CP code cave:     0x00BEF3C0..0x00BEFF30 (2,928 B free in .text RX XN=0 tail,
+                      0 nonzero, 0 literal refs; payload 2,864 B at 0x00BEF3C0..0x00BEFEF0;
+                      64 B-aligned window 0x00BEF3C0..0x00BEFF00, 28 B clear after
+                      hdmi32_pro trailing guard 0x00BEF3A4 and 64 B clear before ddxbase 0x00BEFF30)
   - CP RW state cave: 0x00126000..0x00127000 (4,096 B, 0 nonzero, 0 lit_refs)
   - AP PH[0] relays:  0x0500FBC0..0x0500FC10 (80 B inside 1,097 B pure-zero RX tail)
 
 Note: unmerged sibling branch origin/feat/wave3-video-a7rv claims 0x00BEF1F0..0x00BEF638
-(hdmi32, hdmi32_pro, desqueeze_af); rebundling both requires relocating one side.
+(hdmi32, hdmi32_pro, desqueeze_af); hdmi32 + hdmi32_pro (0x00BEF1F0..0x00BEF3A4 incl. guards)
+are now completely disjoint from 0x00BEF3C0..0x00BEFF00.
 
 Outputs:
   - out/wfm2_cp_ram.bin
@@ -41,9 +44,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CP_BASE = 0x00108000
-CP_CAVE_VA = 0x00BEF220
+CP_CAVE_VA = 0x00BEF3C0
 CP_CAVE_END = 0x00BEFF30  # strictly before ddxbase_a7r5_v1 (0x00BEFF30..0x00BF0000)
-CP_CAVE_MAX = CP_CAVE_END - CP_CAVE_VA  # 3,344 B contiguous free in .text RX (XN=0)
+CP_CAVE_MAX = CP_CAVE_END - CP_CAVE_VA  # 2,928 B contiguous free in .text RX (XN=0)
 CP_RW_VA = 0x00126000
 CP_RW_HI = 0x00127000
 
@@ -93,6 +96,8 @@ DISJOINT_CAVES_CP = (
     ("desqueeze_af_a7r5_2",   0x00129924, 0x00129A0A),
     ("lcdfill_a7r5_v1",       0x00C8B7E0, 0x00C8B800),
     ("hearts_ace_aux_veneers",0x00BEF1E0, 0x00BEF220),
+    ("hdmi32_a7rv_w_guards",  0x00BEF1F0, 0x00BEF240),
+    ("hdmi32_pro_w_guards",   0x00BEF290, 0x00BEF3A4),
 )
 DISJOINT_CAVES_AP = (
     ("aspect_markers_a7rv",   0x05010048, 0x05010080),
@@ -392,7 +397,7 @@ def build(out_dir: Path, cp_path: Path | None, ap_path: Path | None, sencore_pat
     with tempfile.TemporaryDirectory(prefix="wfm2_a7rv_") as td:
         tmp = Path(td)
 
-        # 1. Build CP Thumb-2 flat image @ 0x00BEF220 (.text RX zero tail, already XN=0)
+        # 1. Build CP Thumb-2 flat image @ 0x00BEF3C0 (.text RX zero tail, already XN=0)
         cp_ld = tmp / "wfm2_cp_ram.ld"
         cp_ld.write_text(f"""
 SECTIONS {{
@@ -547,7 +552,7 @@ SECTIONS {
         "schema": 1,
         "design": "waveform2_a7rv_v1",
         "target": "Sony ILCE-7RM5 (A7R V) firmware 4.00",
-        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (CP relocated into .text RX XN=0 tail 0x00bef220; no mmu_map unlock needed)",
+        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (CP relocated into .text RX XN=0 tail 0x00bef3c0; disjoint from hdmi32/hdmi32_pro and ddxbase; no mmu_map unlock needed)",
         "ram_only": True,
         "flash_writes": 0,
         "uxc_edits": 0,
@@ -557,7 +562,7 @@ SECTIONS {
             "cp": [f"{nm}:{s:#x}..{e:#x}" for nm, s, e in DISJOINT_CAVES_CP],
             "ap": [f"{nm}:{s:#x}..{e:#x}" for nm, s, e in DISJOINT_CAVES_AP],
         },
-        "unmerged_sibling_note": "origin/feat/wave3-video-a7rv claims CP 0x00bef1f0..0x00bef638 (hdmi32, hdmi32_pro, desqueeze_af); not merged on this branch.",
+        "unmerged_sibling_note": "Disjoint from maximapple.hdmi32 (0x00bef1f0..0x00bef240) and hdmi32_pro (0x00bef290..0x00bef3a4) incl. guards and 64 B DMA lines; unmerged origin/feat/wave3-video-a7rv desqueeze_af still claims up to 0x00bef638.",
         "toolchain": {"zig": Path(zig[0]).name if len(zig) == 1 else "python -m ziglang"},
         "cp": {
             "bin": "wfm2_cp_ram.bin",
