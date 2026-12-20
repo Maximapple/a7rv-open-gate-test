@@ -219,8 +219,8 @@ class CollisionAuditA7rvTests(unittest.TestCase):
         self.assertEqual(len(all_sos), len(set(all_sos)))
 
     def test_step1_only_and_part_reservations_mutually_disjoint(self):
-        # Step 1 must NOT add Part 2 (CI/CK) or Part 3 (CE/CB/BK) yet.
-        for part in ("part2", "part3"):
+        # Bundle includes Part 3 (CE/CB/BK, cineei) alongside Part 1 (SA); Part 2 (CI/CK) is not yet added.
+        for part in ("part2",):
             for pfx in RESERVED_PARTS[part]["prefixes"]:
                 self.assertNotIn(pfx, a7r5_run.PREFIX_BASES)
                 for n in (36, 37, 38):
@@ -311,7 +311,7 @@ class CollisionAuditA7rvTests(unittest.TestCase):
 
         # 1) Check every other expected_pb_*.h on HEAD
         for hdr in sorted((CT6 / "helper").glob("expected_pb_*.h")):
-            if hdr.name == "expected_pb_shutterangle3_a7r5_v1.h":
+            if hdr.name in ("expected_pb_shutterangle3_a7r5_v1.h", "expected_pb_bkclamp3_a7r5_v1.h"):
                 continue
             txt = hdr.read_text(encoding="utf8")
             m = re.search(r'PB_LIB(?:_PATH)?\s+"([^"]+)"', txt)
