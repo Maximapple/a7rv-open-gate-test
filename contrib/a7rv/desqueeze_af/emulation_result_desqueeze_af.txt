@@ -1,0 +1,11 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+desqueeze_af_a7r5_v1 (d43..d49, strictly in-place, XN=0, 0 tail bytes)
+AF: 0x12853c..0x128614 (188 B), TRK: 0x129934..0x129a04 (148 B)
+PASS ARM32 Thumb-2 + VFP + XN=1: HDMI valid/OOB AF & TRK + bypass gates
+d43: libJit_a7r5_d43.so 15136 B sha256=7e476926546cb86a
+d44: libJit_a7r5_d44.so 16848 B sha256=cec14beafa3ac5d8
+d45: libJit_a7r5_d45.so 16848 B sha256=092b526e92616036
+d46: libJit_a7r5_d46.so 18016 B sha256=3353b3b86ada8d34
+d47: libJit_a7r5_d47.so 18016 B sha256=01e74de76c379167
+d48: libJit_a7r5_d48.so 16848 B sha256=16385f431682cece
+d49: libJit_a7r5_d49.so 16848 B sha256=5d4078d300d09619
