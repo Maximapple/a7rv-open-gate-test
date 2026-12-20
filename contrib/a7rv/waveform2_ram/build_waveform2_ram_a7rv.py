@@ -574,7 +574,7 @@ SECTIONS {
         "schema": 1,
         "design": "waveform2_a7rv_v1",
         "target": "Sony ILCE-7RM5 (A7R V) firmware 4.00",
-        "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+        "status": "NOT CALLABLE YET over USB (CP XN=1->XN=0 unlock uninvoked) — OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
         "ram_only": True,
         "flash_writes": 0,
         "uxc_edits": 0,

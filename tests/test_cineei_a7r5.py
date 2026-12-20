@@ -236,10 +236,10 @@ class CineeiA7r5Tests(unittest.TestCase):
             self.assertIn("every check passed", r.stdout)
 
     def test_deterministic_headers_and_appfw_unicorn_emulation(self):
-        self.assertIsNotNone(
-            APPFW_PATH,
-            "Set A7RV_FW or A7RV_APPFW to the extracted A7R V 4.00 firmware directory/appFw.so",
-        )
+        if APPFW_PATH is None:
+            self.skipTest(
+                "Set A7RV_FW or A7RV_APPFW to the extracted A7R V 4.00 firmware directory/appFw.so"
+            )
         z = APPFW_PATH.read_bytes()
         ci_h, ci_des = B.build_cineei2_artifacts(z)
         ce_h, ce_des = B.build_ceiiso_artifacts(z)

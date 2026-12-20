@@ -2,7 +2,7 @@
   "schema": 1,
   "design": "waveform2_a7rv_v1",
   "target": "Sony ILCE-7RM5 (A7R V) firmware 4.00",
-  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "status": "NOT CALLABLE YET over USB (CP XN=1->XN=0 unlock uninvoked) \u2014 OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
   "ram_only": true,
   "flash_writes": 0,
   "uxc_edits": 0,
@@ -213,12 +213,12 @@
   },
   "helpers": {
     "libJit_a7rv_wfm2_apply.so": {
-      "size_bytes": 23280,
-      "sha256": "29700f1d14533f9e0f91df0bd74209d8e2e2c485f4a060a555b49e31fdf558a3"
+      "size_bytes": 6480,
+      "sha256": "25d34c0717335e98492403bc23454840b87639d733ac473fbd7a3f1787408e65"
     },
     "libJit_a7rv_wfm2_putback.so": {
-      "size_bytes": 6624,
-      "sha256": "f348ef0dd4cc8eb017d1aeadc08339e09c395591ada455dc70e90c3f236cad01"
+      "size_bytes": 7136,
+      "sha256": "e8cb466b09c9deb871df1a5670d881b2cf76ce3f3d931e5bc481eaf5eee8f354"
     }
   }
 }

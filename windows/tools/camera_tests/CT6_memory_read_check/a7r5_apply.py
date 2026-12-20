@@ -531,6 +531,8 @@ def main():
             raise SystemExit("--%s runs the Shutter Angle step alone: it does not go with %s (use --shutter with apply or putback). Nothing was sent."
                              % ("shutter-only" if a.shutter_only else "shutter-putback", a.what))
         a.what = alone
+    if a.what is None and a.selftest:
+        a.what = "apply"
     if a.what is None:
         ap.error("say what to run: one of %s, or --big6-only / --big6-putback / --shutter-only / --shutter-putback" % ", ".join(sorted(STEPS)))
     if a.big6 and a.what not in WHOLE + ("big6", "big6-putback"):       # (with the Big 6 step alone the box changes nothing)

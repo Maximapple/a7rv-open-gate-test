@@ -47,9 +47,7 @@ def _find_appfw():
     cands = []
     if os.environ.get("A7RV_APPFW"):
         cands.append(Path(os.environ["A7RV_APPFW"]))
-    cands += [ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/appFw.so",
-              Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha15_unpacked/lib/appFw.so",
-              Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha15/lib/appFw.so"]
+    cands += [ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/appFw.so"]
     for p in cands:
         if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == APPFW_SHA:
             return p

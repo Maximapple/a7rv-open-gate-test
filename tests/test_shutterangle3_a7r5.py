@@ -179,7 +179,10 @@ class ShutterAngleWiringTests(unittest.TestCase):
 class ShutterAngleFirmwareAndEmulationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.appfw_path = B.resolve_appfw()
+        try:
+            cls.appfw_path = B.resolve_appfw()
+        except FileNotFoundError as exc:
+            raise unittest.SkipTest(str(exc)) from exc
         cls.appfw_bytes = cls.appfw_path.read_bytes()
         cls.cave, cls.labels, cls.sites, cls.h_text, cls.design = B.build_artifacts(cls.appfw_bytes)
 

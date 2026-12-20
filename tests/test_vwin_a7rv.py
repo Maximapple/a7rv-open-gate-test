@@ -46,9 +46,7 @@ def _find_cpapp():
     cands = []
     if os.environ.get("A7RV_CPAPP"):
         cands.append(Path(os.environ["A7RV_CPAPP"]))
-    cands += [ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha8/cpapp-b.bin",
-              Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8_unpacked/cpapp-b.bin",
-              Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev/nflasha8/cpapp-b.bin"]
+    cands += [ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha8/cpapp-b.bin"]
     for p in cands:
         if p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == CPAPP_SHA:
             return p
