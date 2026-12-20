@@ -92,6 +92,15 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           modding/a7r5/dsqmenu/) and the full-height fine
                           sensor window (vwin_a7r5_v2, C16/C17), both run
                           on an A7R V 4.00
+                          and the clip-XML step (xmlmeta_a7r5_v1, K19/K20,
+                          modding/a7r5/xmlmeta/) and the MP4 codec-level
+                          step (codeclevel_a7r5_v1, Q19/Q20,
+                          modding/a7r5/codeclevel/), and the HEVC 25p
+                          step (hevc25p_a7r5_v1, H36-H38, the FX2 kit's
+                          s4khevc ported: modding/a7r5/hevc25p/), and the
+                          4K 59.94p open gate (og60_a7r5_v6, m5/m6;
+                          ogfile2560_60p_a7r5_v1, o19/o20; encmem_a7r5_v1,
+                          h19/h20; modding/a7r5/og60/)
 
 Their work is credited in the git history and in the files they wrote.
 

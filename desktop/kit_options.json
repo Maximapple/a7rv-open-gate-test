@@ -60,6 +60,46 @@
    ],
    "default": false,
    "text": "With apply: add BK37 (bkclamp3_a7r5_v1 Backup_write clamp) + CB37 (ceiiso_a7r5_v1 ISO unblock) + CE37 (cineei2_a7r5_v1, OFFLINE-EMULATED ONLY — not yet tested on physical hardware) to unlock Cine EI / Cine EI Quick / Dual Base ISO (800 / 2500) with zero persistent NVRAM writes; with putback: puts back CE38, CB38, BK38 first."
+  },
+  {
+   "name": "Clip XML 3840x2560 3:2",
+   "args": [
+    "--xmlmeta"
+   ],
+   "default": false,
+   "text": "With apply: one more step, K19 (xmlmeta_a7r5_v1, libmpr.so): the clip XML of a new open-gate recording (Cxxxx M01.XML and its copy in the MP4) says numOfVerticalLine 2560 and aspectRatio 3:2 instead of 2160 and 16:9. With putback: its put back first (K20). Not with --no-meta. A stock camera reads 3:2 as no aspect and plays the clip. Ran on an A7R V 4.00 (2026-12-09, this build; the same design 2026-12-08)."
+  },
+  {
+   "name": "MP4 codec level 4K",
+   "args": [
+    "--codeclevel"
+   ],
+   "default": false,
+   "text": "With apply: one more step, Q19 (codeclevel_a7r5_v1, libmpr.so): the codec level in the MP4 of a new open-gate recording (hvcC / avcC) is the 4K one, HEVC 5.0 (5.1 at 50/60p) instead of 4.1, as the bitstream itself says; AVC 5.1 instead of 4.0. With putback: its put back first (Q20). Not with --no-meta. A label only; every stock size keeps its level. Ran on an A7R V 4.00 (2026-12-09): hvcC 5.0 / avcC 5.1 on open-gate clips; stock sizes checked in emulation."
+  },
+  {
+   "name": "HEVC at 25p (XAVC S 4K)",
+   "args": [
+    "--hevc25p"
+   ],
+   "default": false,
+   "text": "With apply: one more step, H37 (hevc25p_a7r5_v1, appFw.so): XAVC S 4K 4:2:2 10-bit records HEVC (the XAVC HS stream) instead of AVC, at the menu's frame rate and bit rate. On a camera set to PAL, Sony's XAVC HS 4K is 50p only: this gives HEVC at 25p, and with the open gate 3840x2560 HEVC 25p. XAVC S 4K 4:2:0 and every other format are unchanged. With putback: its put back first (H38). Two code words of the camera application; a cold boot undoes them. Ran on an A7R V 4.00 set to PAL (2026-12-09; a 3-minute open-gate take 2026-12-11)."
+  },
+  {
+   "name": "4K 59.94p open gate",
+   "args": [
+    "--og60"
+   ],
+   "default": false,
+   "text": "With apply --full-window: two more steps, m5 (og60_a7r5_v6, the image coprocessor) and o19 (ogfile2560_60p_a7r5_v1, av-cam): XAVC HS 4K at 59.94p (50p PAL) records 3840x2560 from the whole sensor, read 3x3 and scaled 1.21x up (softer than the 24p open gate). XAVC HS 4K 4:2:2 10-bit also needs \"HS 4:2:2 encoder memory\". BEFORE the apply, in Movie: XAVC HS 4K, 59.94p, full frame, SteadyShot Off, Proxy Off; then the dial on Still and a cold boot. Afterwards change no movie setting; no XAVC S-I 4K at 59.94p / 50p, no 8K, 100p / 120p, S&Q, S35 or HD 59.94p while it is applied. With putback: its put back (o20, m6). Ran on an A7R V 4.00 (2026-12-16 / 17, NTSC) with \"HS 4:2:2 encoder memory\": XAVC HS 4K 4:2:2 10-bit 200M, a 6 min 20 s take, no restart. In-camera playback of these clips stops with \"Movie file error\" (the files are whole)."
+  },
+  {
+   "name": "HS 4:2:2 encoder memory",
+   "args": [
+    "--hs422"
+   ],
+   "default": false,
+   "text": "With apply and \"4K 59.94p open gate\": one more step, h19 (encmem_a7r5_v1, av-cam): XAVC HS 4K 4:2:2 10-bit at 59.94p / 50p needs 59.0 MB of encoder memory and gets 50.8 MB, so without it REC restarts the camera; one word gives it a 100.8 MB block. With putback: its put back first (h20). Ran on an A7R V 4.00 (2026-12-16 / 17, NTSC): XAVC HS 4K 4:2:2 10-bit 59.94p 200M, a 6 min 20 s take, no restart."
   }
  ],
  "extra": [
@@ -73,7 +113,12 @@
   "--no-real-rows",
   "--dsq",
   "--shutter",
-  "--cineei"
+  "--cineei",
+  "--xmlmeta",
+  "--codeclevel",
+  "--hevc25p",
+  "--og60",
+  "--hs422"
  ],
  "modes": [
   {
@@ -214,6 +259,32 @@
    "text": "put back Open gate full apply: O38, S17, J20, M20, L17, C17, R6, all in ONE USB session."
   },
   {
+   "name": "Open gate 60p apply",
+   "args": [
+    "apply",
+    "--full-window",
+    "--dsq",
+    "--xmlmeta",
+    "--codeclevel",
+    "--og60",
+    "--hs422"
+   ],
+   "text": "THE OPEN GATE AT 4K 59.94p (BEFORE: in Movie XAVC HS 4K, 59.94p, 4:2:2 10-bit, full frame, SteadyShot Off, Proxy Off; then the dial on Still and a cold boot): the read-only check, then R5, C16, m5, L16, L19, o19, h19, I19, S16, O37, K19, Q19, all in ONE USB session. 3840x2560 from the whole sensor, 3x3 read, 1.21x up. Afterwards set Movie and change no setting there. Ran on an A7R V 4.00 (2026-12-16 / 17, NTSC): XAVC HS 4K 4:2:2 10-bit 200M, a 6 min 20 s take, no restart. 50p (PAL) not tested."
+  },
+  {
+   "name": "Open gate 60p putback",
+   "args": [
+    "putback",
+    "--full-window",
+    "--dsq",
+    "--xmlmeta",
+    "--codeclevel",
+    "--og60",
+    "--hs422"
+   ],
+   "text": "put back Open gate 60p apply: Q20, K20, O38, S17, J20, h20, o20, M20, L17, m6, C17, R6, all in ONE USB session. A cold boot (battery out for 10 seconds; the power switch alone is not enough) does the same."
+  },
+  {
    "name": "Open gate apply full window",
    "args": [
     "apply",
@@ -263,6 +334,27 @@
     "big6-check"
    ],
    "text": "Read-only (G36, big6_a7r5_v1): what the three Big 6 sites and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
+  },
+  {
+   "name": "HEVC 25p only",
+   "args": [
+    "hevc25p"
+   ],
+   "text": "Standalone RAM-only step H37 (hevc25p_a7r5_v1): XAVC S 4K 4:2:2 10-bit records HEVC (XAVC HS) instead of AVC, at the menu's frame rate and bit rate. For a camera set to PAL, where Sony's XAVC HS 4K is 50p only: XAVC S 4K 25p 4:2:2 then records HEVC 25p (140M). Works alone or on top of an open-gate state (then 3840x2560 HEVC 25p); no open-gate check first (the library checks its own two sites and nine guards). Ran on an A7R V 4.00 set to PAL (2026-12-09)."
+  },
+  {
+   "name": "Put back HEVC 25p",
+   "args": [
+    "hevc25p-putback"
+   ],
+   "text": "Put back the HEVC 25p step (H38): XAVC S 4K records AVC again. A cold boot does the same."
+  },
+  {
+   "name": "HEVC 25p check",
+   "args": [
+    "hevc25p-check"
+   ],
+   "text": "Read-only (H36, hevc25p_a7r5_v1): what the two HEVC 25p code words and their guards hold now: READY (stock), APPLIED, PARTLY APPLIED or NOT READY. Nothing is written."
   },
   {
    "name": "De-Squeeze only",

@@ -9,6 +9,7 @@
   python a7r5_run.py <write step> --go --writes-memory --firmware-shown 4.00      (a7r5_apply.py runs these)
   python a7r5_run.py G36 --go --firmware-shown 4.00                                (the Big 6 step's own read-only check)
   python a7r5_run.py A36 | O36 --go --firmware-shown 4.00                          (the De-Squeeze step's own read-only check)
+  python a7r5_run.py H36 --go --firmware-shown 4.00                                (the HEVC 25p step's own read-only check)
 
   check   identity of the camera's software and what every site of the open-gate designs holds now: READY / NOT READY
           (the screen step's words and the two panel-type bytes are reported as well, not counted)
@@ -79,6 +80,25 @@ WRITE_STEPS = {
     # words (modding/a7r5/gen_vwin_a7r5.py). RUN ON AN A7R V 4.00: with R5, the whole 3:2 sensor at 3840x2560, no band.
     "C16": ("libJit_a7r5_C16.so", "74b33bf605cf3520d6e488f3b8d07eb320684d26e1d5e3a968d303ff63b0b098", "apply vwin_a7r5_v2 on top of L5/R5: the full-height fine vertical window (column 11 start 73, size 1595; 5 words)"),
     "C17": ("libJit_a7r5_C17.so", "beb98619441547455f280a2897aa4d73702ee7bcebcf4fc1fea746a1a0e22d93", "put back vwin_a7r5_v2 (column 11 back to L5's)"),
+    # The clip XML of an open-gate recording (apply/putback --xmlmeta, 2026-12-08): xmlmeta_a7r5_v1, libmpr.so (the MP engine, levels
+    # 19/20): a 152-byte cave in .rela.dyn and two hooks, NrtMetaWrapper::Init (0x252e40: an open-gate recording, i.e. the wrapper says
+    # 3840x2160 while L19's combo row says 2560, gets the live size and aspect marker 5) and the clip-XML aspect writer (0x247638: 5 -> "3:2").
+    # Cxxxx M01.XML and the copy inside the MP4 then say <VideoLayout pixel="3840" numOfVerticalLine="2560" aspectRatio="3:2"/>; nothing
+    # changes for any other size or without L19. A stock camera reads "3:2" as no aspect. Source: modding/a7r5/xmlmeta/ (emulated 24/24 on
+    # libmpr.so's own code). The same header built with zig 0.17.1 ran on an A7R V 4.00 (2026-12-08, two sessions, stock playback after).
+    "K19": ("libJit_a7r5_K19.so", "56f85b023baa598e59e82f4987e2953024c69e742a2253a7ab957d52c2da6e51",
+            "apply xmlmeta_a7r5_v1: the clip XML of an open-gate recording says 3840 x 2560 and 3:2 (libmpr.so: 152-byte cave + 2 hooks; acts only while L19 is applied)"),
+    "K20": ("libJit_a7r5_K20.so", "dceb181359f3d30841dda5811e734d4507b0d0969c09aa80334e64ac1f456305",
+            "put back xmlmeta_a7r5_v1 (the two hooks first, then the cave)"),
+    # The MP4 codec level of an open-gate recording (apply/putback --codeclevel, 2026-12-09): codeclevel_a7r5_v1, libmpr.so (the MP engine,
+    # levels 19/20). CalcCodecLevel (0x2225b8) knows 1080 / 2160 / 4320 rows; 2560 got its fallback, hvcC 4.1 (avcC 4.0). One word in the
+    # AVC branch (0x2225f4 b.eq -> b.hs) and a one-word hook on the HEVC default return (0x222830 -> a 24-byte cave in .rela.dyn: height
+    # > 2160 and not 4320 -> the 2160 path) give a 3840x2560 clip the 2160 levels: hvcC 5.0/5.1/5.2 (the SPS's), avcC 5.1/5.2/6.0. Every
+    # stock size keeps its level. Source: modding/a7r5/codeclevel/ (emulated 24/24 on libmpr.so's own code). Ran on an A7R V 4.00 (2026-12-09).
+    "Q19": ("libJit_a7r5_Q19.so", "c4f22bd57e8c443cf5fbff11ecc9b2cb387a67040447f77232b02ce16dad237a",
+            "apply codeclevel_a7r5_v1: the MP4 avcC / hvcC level of a 3840 x 2560 clip is the 4K one (libmpr.so: 24-byte cave + AVC word + HEVC hook)"),
+    "Q20": ("libJit_a7r5_Q20.so", "acede564c7e81f685a980fd8fd831f12b96c1502472e04cfa16ad888067e2d77",
+            "put back codeclevel_a7r5_v1 (the hook first, then the AVC word, then the cave)"),
     # L19: the encoder side with the MP4 header heights (ogfile2560_hs_s_a7r5_v2: tkhd, stsd and Sony's PROF say 3840x2560), 23.98p and 25p.
     # N19 = the same without the heights (apply --no-meta). M19 = the same with 29.97p as well (apply --rate30), in L19's place: L19's
     # sites are M19's with the same bytes, and N19's are L19's. M20 therefore puts back any of the three, and it is the put back the kit
@@ -171,6 +191,47 @@ WRITE_STEPS = {
     "DC17": ("libJit_a7r5_lcddcal_putback.so", "2b3c94cdbac83f830ee6cafc70b28794e497b98381d6fc3e1a66461f797240d0", "put back lcddcal_a7r5_v1 (restore stock VPH P1 hooks and cave; OFFLINE-EMULATED ONLY)"),
     "VN16": ("libJit_a7r5_vnroff_apply.so", "ddc060295519f6b7ac90068e9ec4e076554774b8a0f741d5de14b46db3abe9b8", "apply vnroff_a7r5_v1 (Video NR Off Temporal+Spatial Gen-2, 3x1 B in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
     "VN17": ("libJit_a7r5_vnroff_putback.so", "1758fce8f3672a6618a09062b4b0ccb0c1defa2d74d00f8b0074049a562fe7c6", "put back vnroff_a7r5_v1 (restore stock CamNrv/CAMNRS/IsCamNrsDisabled; OFFLINE-EMULATED ONLY)"),
+    # HEVC 25p (2026-12-09): the FX2 kit's s4khevc ported as hevc25p_a7r5_v1. XAVC S 4K 4:2:2 10-bit records HEVC (VideoParamComb 7, the
+    # XAVC HS 4K 4:2:2 stream) instead of AVC (VPC 2): for PAL, where Sony offers XAVC HS 4K at 50p only, this gives HEVC at 25p (and with
+    # the open gate 3840x2560 HEVC 25p: descriptor 428 is one of L19's). Two code words of appFw.so (mov w0,#2 -> #7: the record path
+    # 0x358a880 and the status path 0x3584d50), 9 guards. helper/readcheck.c levels 36/37/38 with -DPB_H="expected_pb_hevc25p_a7r5_v1.h"
+    # exactly as the Big 6 (source: modding/a7r5/hevc25p/). Emulated (emu_hevc25p_a7r5.py, 23/23); ran on an A7R V 4.00 set to PAL (2026-12-09). Main-processor
+    # memory only; independent of every other step.
+    "H36": ("libJit_a7r5_H36.so", "b7f66610055b28d5b9e915e3c5a86de3870a48179740f21f908f15e75ee3a08b",
+            "check (read-only) the HEVC 25p step hevc25p_a7r5_v1: its 2 code words and 9 guards in appFw.so; nothing is written"),
+    "H37": ("libJit_a7r5_H37.so", "a5b620f3b64a066a069ce804b4659b5a5e273fa60bfa876791658bab6b8445d5",
+            "apply the HEVC 25p step hevc25p_a7r5_v1 (XAVC S 4K 4:2:2 10-bit records HEVC: 2 code words of appFw.so)"),
+    "H38": ("libJit_a7r5_H38.so", "4c1557de93497ce5aaaaed7529b19209b4dbc5f34d2fef051935c4f183b4f669",
+            "put back the HEVC 25p step hevc25p_a7r5_v1 (XAVC S 4K records AVC again)"),
+    # The 4K 59.94p / 50p open gate (og60, 2026-12-16; apply/putback --og60, or og60 / og60-putback on top of an applied open gate).
+    # m5/m6: og60_a7r5_v6, levels 5/6 with MULTI_REC (one mode): mode 0x820 (4K 59.94p / 50p) moved from its 2x2 16:9 band (column 10) to
+    # column 6 (sensor mode 0x47, the 3x3 movie read of FF HD) opened to the full sensor height by the sensor's fine vertical window (six
+    # register-matrix words), 3168x2112; index 21's table rows as 0xb20's at the full height, its two sensor-class rows set to the 3x3 class,
+    # its 60 Hz timing row 513 1/3 x 2340 (FF HD's frame time with more rows: the full-height picture records need 2,302); picture records
+    # 2/3 (the 4K pipe's left / right halves) made for 3168x2112 -> 3840x2560 (1.21x up, both axes) with every stage size as stock records
+    # have them; 0x820's two phase-detect (ZPD) records for the 3x3 read; and the stored record of 0x820 from the camera's own calculator
+    # (60 Hz and 50 Hz). 21 table spans + 1 stored record; no byte shared with R5/L5/C16 (it changes neither 0x880 nor 0x8c0). Records 2/3
+    # are also the picture records of modes 0x2c2 / 0x282: do not use those while m5 is applied. o19/o20: ogfile2560_60p_a7r5_v1, levels
+    # 19/20: the 26 XAVC HS 4K / XAVC S 4K descriptors at 59.94p and 50p and their profiles, height 2160 -> 2560 (AL's build_ogfile at rate
+    # codes 0 and 1); it needs an encoder step's per-format bytes (N19 / L19 / M19), which its header lists as guards: o19 refuses unless
+    # one is applied, and o20 runs before M20 in a put back. Source: modding/a7r5/og60/gen_og60_a7r5.py (headers from the designs).
+    # RAN ON AN A7R V (2026-12-16 / 17, NTSC 59.94p, with h19): 3840x2560 XAVC HS 4K 4:2:2 10-bit 200M, a 6 min 20 s take, no restart.
+    "m5": ("libJit_a7r5_m5.so", "459eb1b80effb5ca42d42ddfa622bb0c87c45fc6088a11d0ea35dd8788c6c767",
+           "apply the 59.94p / 50p sensor step og60_a7r5_v6 (mode 0x820 on the 3x3 full-height read, 3168x2112 -> 3840x2560: 21 table spans and the stored record of 0x820)"),
+    "m6": ("libJit_a7r5_m6.so", "6debd7ed5d128c4680addc2d5fd254b7b88d381cc408d98e9d3e2285ce212053", "put back the 59.94p / 50p sensor step og60_a7r5_v6"),
+    "o19": ("libJit_a7r5_o19.so", "a2d0f2db05ffb807262a40244d2aac776134fcc64a4d13f42fbab0c6c3b07918",
+            "apply the 59.94p / 50p file step ogfile2560_60p_a7r5_v1 (26 XAVC HS 4K / XAVC S 4K descriptors and their profiles: 90 sites; "
+            "needs an encoder step: L19, N19 or M19)"),
+    "o20": ("libJit_a7r5_o20.so", "5e7843ce57ee8b2b60f3f2adf22224388ee0912294212dbde9c0ac3e86ce8775", "put back the 59.94p / 50p file step ogfile2560_60p_a7r5_v1"),
+    # The encoder memory of XAVC HS 4K 4:2:2 10-bit at 59.94p / 50p (--hs422): at 3840x2560 the stream needs 59.0 MB of one block (LD), the
+    # block is 50.8 MB, the encoder refuses the channel and the main processor restarts on REC. h19/h20 = encmem_a7r5_v1, levels 19/20: one
+    # word of av-cam.bin, unit-type row 3's LD block id 0x474 -> 0x486 (100.8 MB; no long-GOP 3840x2560 format uses it otherwise). On top
+    # of an encoder step (L19 / N19 / M19: guards); after o19, put back before o20 and M20 (they list the row). hs422 / hs422-putback or
+    # apply/putback --og60 --hs422. Source: gen_og60_a7r5.py. RAN ON AN A7R V (2026-12-16 / 17, with m5 / o19): see above.
+    "h19": ("libJit_a7r5_h19.so", "561a44798f93fad5a97ededfa11235113066a484872b38ccab51b667e3490248",
+            "apply encmem_a7r5_v1: the larger encoder block for XAVC HS 4K 4:2:2 10-bit at 59.94p / 50p (one word of av-cam.bin; needs an "
+            "encoder step: L19, N19 or M19)"),
+    "h20": ("libJit_a7r5_h20.so", "d93953b90e17abe57292cd0f130990fdf010b46e91fc57fdf367e97f9c8201fd", "put back encmem_a7r5_v1 (the encoder step's own block)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -181,11 +242,12 @@ DESIGN_BUILD.update({"SA%d" % n: "ac4bc091cad1f1c035b8bd03d34a1a58" for n in (36
 DESIGN_BUILD.update({"CE%d" % n: "50ef69ea3b78f234a4caa0c85a902f06" for n in (36, 37, 38)})   # cineei2_a7r5_v1
 DESIGN_BUILD.update({"CB%d" % n: "b20e710ed963c7391ab9b9c9e3c4f3bb" for n in (36, 37, 38)})   # ceiiso_a7r5_v1
 DESIGN_BUILD.update({"BK%d" % n: "ee15934e141dfae8e2ddae8e006c41bc" for n in (36, 37, 38)})   # bkclamp3_a7r5_v1
+DESIGN_BUILD.update({"H%d" % n: "842d01d82b75fbf7c32b05064243a668" for n in (36, 37, 38)})    # hevc25p_a7r5_v1
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "SA": "shutterangle3_a7r5_v1",
-               "CE": "cineei2_a7r5_v1", "CB": "ceiiso_a7r5_v1", "BK": "bkclamp3_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
-READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36", "CE36", "CB36", "BK36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+               "CE": "cineei2_a7r5_v1", "CB": "ceiiso_a7r5_v1", "BK": "bkclamp3_a7r5_v1", "H": "hevc25p_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36", "CE36", "CB36", "BK36", "H36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138, H (HEVC 25p) as 3236-3238: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
 def _step_split(k):
     for i, ch in enumerate(k):
@@ -194,9 +256,11 @@ def _step_split(k):
     raise ValueError(k)
 
 
-# Disjoint level bases: 5100+ keeps Part 1 (SA) and Cine EI (CE/CB/BK) disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
+# Disjoint level bases: keep Part 1 (SA), Cine EI (CE/CB/BK), Wave 24B (AW/AE/LC/LK/HL/DC/VN), and PR #9/#10 (H/K/Q/o/m/h) all disjoint.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "HL": 7500, "DC": 7600, "VN": 7900}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "H": 3200, "K": 3300, "Q": 3400, "o": 4200,
+                "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600, "m": 5700, "h": 5800,
+                "AW": 7100, "AE": 7200, "LC": 7300, "LK": 7400, "HL": 7500, "DC": 7600, "VN": 7900}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

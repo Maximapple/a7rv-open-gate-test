@@ -1,0 +1,123 @@
+{
+ "design": "xmlmeta_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "A7R V (ILCE-7RM5), firmware 4.00",
+ "status": "Ran on an A7R V 4.00 (2026-12-09); built and emulated offline first",
+ "title": "Clip XML says what an open-gate clip is: VideoLayout numOfVerticalLine 2560 and aspectRatio 3:2",
+ "credit": "Based on Arcane Lantern's kit (https://github.com/ArcaneLantern, GPL-3.0-only) and the hook point of PR #3 xml3x2_a7r5_v1",
+ "artifact_sha256": {
+  "libmpr.so": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af",
+  "av-cam.bin": "640740f3bbd7e20cf49be3288f496415b1d045020c5b9a46ea77fb187699ab04"
+ },
+ "cave": [
+  "0x6b000",
+  "0x6b098"
+ ],
+ "cave_b": "0x6b060",
+ "hooks": {
+  "A_init": "0x252e40",
+  "B_aspect_writer": "0x247638"
+ },
+ "returns": {
+  "A": "0x252e64",
+  "B": "0x24763c"
+ },
+ "comb_row0": "0x2d165c",
+ "aspect_marker": 5,
+ "sites": [
+  {
+   "off": "0x6b000",
+   "len": 16,
+   "old": "000000000000000048f42f0000000000",
+   "new": "80be4079894a40b91fc02171a1010054"
+  },
+  {
+   "off": "0x6b010",
+   "len": 16,
+   "old": "010400009a0500000000000000000000",
+   "new": "88ba40791f013c71410100542a1300d0"
+  },
+  {
+   "off": "0x6b020",
+   "len": 16,
+   "old": "50f42f0000000000010400003a030000",
+   "new": "485d46b90a7d10535fc12171a9000054"
+  },
+  {
+   "off": "0x6b030",
+   "len": 16,
+   "old": "000000000000000058f42f0000000000",
+   "new": "083d0053a87300b9e0030a2aa9008052"
+  },
+  {
+   "off": "0x6b040",
+   "len": 16,
+   "old": "01040000fd0e00000000000000000000",
+   "new": "bf030239a07700b928008052a8e30139"
+  },
+  {
+   "off": "0x6b050",
+   "len": 16,
+   "old": "70f42f00000000000104000058040000",
+   "new": "bfa30239bfaf00b9a97f00b9829f0714"
+  },
+  {
+   "off": "0x6b060",
+   "len": 16,
+   "old": "000000000000000078f42f0000000000",
+   "new": "090040b93f1500714101005409410091"
+  },
+  {
+   "off": "0x6b070",
+   "len": 16,
+   "old": "01040000650200000000000000000000",
+   "new": "090100f9690080d2090500f969468752"
+  },
+  {
+   "off": "0x6b080",
+   "len": 16,
+   "old": "80f42f0000000000010400008e0e0000",
+   "new": "4906a072091100b9e00308aac0035fd6"
+  },
+  {
+   "off": "0x6b090",
+   "len": 8,
+   "old": "0000000000000000",
+   "new": "fd7bbea96a710714"
+  },
+  {
+   "off": "0x252e40",
+   "len": 4,
+   "old": "80be4079",
+   "new": "7060f817"
+  },
+  {
+   "off": "0x247638",
+   "len": 4,
+   "old": "fd7bbea9",
+   "new": "8a8ef817"
+  }
+ ],
+ "guards": {
+  "libmpr.so": [
+   "0x0",
+   "0x6aff0",
+   "0x6b100",
+   "0x252e30",
+   "0x252e44",
+   "0x252e54",
+   "0x247628",
+   "0x24763c"
+  ],
+  "av-cam.bin": [
+   "0x38ae28",
+   "0x38ced4"
+  ]
+ },
+ "restore": "K20 puts back (hooks first, cave last) or a cold boot",
+ "not_changed": [
+  "videoCodec (no 3840x2560 entry in the clip-XML codec table; see HANDOFF)",
+  "MEDIAPRO.XML aspectRatio",
+  "the HEVC level in the bitstream"
+ ]
+}

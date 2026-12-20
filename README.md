@@ -1,6 +1,6 @@
 # Sony A7R V (ILCE-7RM5) open gate test kit — firmware 4.00
 
-**PARTLY TESTED. What has run on an A7R V 4.00 (it works): `open_gate_full` (the open gate with the full-height window and De-Squeeze, and its put back; XAVC HS 4K at 23.98p), De-Squeeze on its own and the Big 6 Home Screen key. Everything else (the plain `open_gate_apply`, its other options and frame rates, XAVC S and S-I, the tests) has not run on an A7R V:** it was built from the A7R V's own firmware 4.00 files and checked in
+**PARTLY TESTED. What has run on an A7R V 4.00 (it works): `open_gate_full` (the open gate with the full-height window and De-Squeeze, and its put back; XAVC HS 4K at 23.98p), De-Squeeze on its own, the Big 6 Home Screen key, and with `open_gate_full` the clip-XML step (`--xmlmeta`), the MP4 codec-level step (`--codeclevel`) and HEVC at 25p (`--hevc25p`, also on its own; XAVC S 4K 25p on a camera set to PAL), and the 4K 59.94p open gate (`open_gate_60p_apply`: `--og60 --hs422` with the steps above; XAVC HS 4K 4:2:2 10-bit 200M on an NTSC camera). Everything else (the plain `open_gate_apply`, its other options and frame rates, XAVC S-I, the tests) has not run on an A7R V:** it was built from the A7R V's own firmware 4.00 files and checked in
 emulation only, and the script names those steps before it writes. It is a test kit for people who accept that. This is kit 0.3; every launcher shows the kit version and build id when it starts.
 
 **Tested on an A7R V body:** the full-height window and De-Squeeze Display additions ([below](#full-height-window-and-de-squeeze-display-optional-tested-on-an-a7r-v-400-body))
@@ -123,9 +123,11 @@ then send the folder (see below). The dump copies the camera's own logs, which n
   `open_gate_apply_rate30` sets it up as well (untested like everything else).
 - **8K (7680x4320) cannot record** while the encoder step is applied (it gives the 8K memory class to the 4K modes): do not try it. Put
   the kit back, or restart the camera from a cold boot, for 8K.
-- Do not record 50p/60p, 100p/120p, S&Q, with APS-C S35 Shooting or with Proxy Recording.
-- Keep the camera switched on between the steps. A cold boot clears the patch, and so does a restart of the camera core; whether the
-  power switch alone does is not known on the A7R V.
+- Do not record 50p/60p (except with `--og60`: see [4K 59.94p open gate](#4k-5994p-open-gate-optional---og60---hs422)), 100p/120p, S&Q, with APS-C
+  S35 Shooting or with Proxy Recording.
+- Keep the camera switched on between the steps. A cold boot clears the patch, and so does a restart of the camera core. The power
+  switch alone does not: on the A7R V it suspends the camera, and the encoder steps (av-cam) stay applied (2026-12-17). Take the
+  battery out for 10 seconds to return to stock.
 - With the screen step every 16:9 picture on the rear screen is stretched over the 3:2 panel (the open-gate live view is then right;
   other movie formats and 16:9 playback look stretched until the put back). The viewfinder is not changed: it shows the open-gate picture
   squeezed into 16:9.
@@ -185,7 +187,7 @@ Launchers:
 Tested on the body: XAVC HS 4K (HEVC 4:2:2 10-bit) at 23.98p, full frame; De-Squeeze applied, used and put back in both builds, and
 every put back checked back to READY. **XAVC S 4K and XAVC S-I 4K with the full window are not tested yet.** Never switch between `dsq`
 and `dsq-og` in one power-on (put one back, or cold boot, first), and put back with the same `--no-real-rows` choice as the apply.
-Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned as a separate step). Sources:
+Sony's XML metadata of these clips still says 3840x2160 / 16:9 unless `--xmlmeta` is added ([below](#clip-xml-metadata-optional---xmlmeta)). Sources:
 `windows/tools/modding/a7r5/dsqmenu/` (README there) and `windows/tools/modding/a7r5/gen_vwin_a7r5.py`; offline tests in `tests/`
 (`test_dsqmenu_a7rv.py`, `test_vwin_a7rv.py`; they run the real libraries in Unicorn when the firmware files are given).
 
@@ -194,6 +196,124 @@ Sony's XML metadata of these clips still says 3840x2160 / 16:9 (a fix is planned
 **Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Built from A7R V 4.00 `appFw.so` and verified in full Unicorn emulation (AArch64 ELF helper lifecycle + real `appFw.so` execution), ported from the hardware-verified A7 IV `shutterangle3` design (`windows/tools/modding/a7r5/shutter3/`):
 
 - **`shutter_angle_apply`** / **`shutter_angle_putback`** / **`shutter_angle_check`** (`shutter` / `shutter-putback` / `shutter-check`, steps `SA37` / `SA38` / `SA36`): standalone RAM-only shutter angle mode (19 stops `360°`..`5.6°`, default `180°`) in Movie and S&Q `S` / `M` / `Flex Manual Tv`; C1 toggles ON/OFF in active Movie/S&Q modes (passes straight through in Stills); `--shutter` also rides `apply` / `putback`. Uses volatile RAM-only `.bss` state (`0x08E83800`) and a disjoint `.rela.dyn` RX cave (`0x016B0020`); zero flash/NVRAM writes, cold boot returns to stock.
+
+## Clip XML metadata (optional, `--xmlmeta`)
+
+With the open gate, Sony's clip XML (`CLIP/Cxxxx M01.XML` and the copy inside the MP4) still says `numOfVerticalLine="2160"
+aspectRatio="16:9"`. `--xmlmeta` with `apply` adds one step, **K19** (design `xmlmeta_a7r5_v1`): a 152-byte cave and two hooks in
+`libmpr.so`, in memory only. A new open-gate recording's XML then says
+`<VideoLayout pixel="3840" numOfVerticalLine="2560" aspectRatio="3:2"/>`. Nothing changes for other sizes, or without the encoder step
+L19. With `putback`, **K20** goes first. On its own: `a7r5_apply.py xmlmeta` / `xmlmeta-putback` (on top of an applied open gate).
+`--xmlmeta` does not go with `--no-meta`.
+
+- `apply --full-window --dsq --xmlmeta` = check, R5, C16, L16, L19, I19, S16, O37, K19; `putback --full-window --dsq --xmlmeta` = K20, O38, S17,
+  J20, M20, L17, C17, R6.
+- A stock camera reads `3:2` as no aspect and plays the clip.
+- Not changed: the codec name in the clip XML (`HEVC_3840_2160_…`, a fixed list in `libmpr.so` with no 2560 entry), and `MEDIAPRO.XML`'s
+  `aspectRatio` (fixed per recording mode; its `videoType` already says `3840_2560`).
+- The MP4's codec level is not changed by this step (the `hvcC` says 4.1 on open-gate clips): that is `--codeclevel`, below.
+- Status: **ran on an A7R V 4.00** (2026-12-09, these exact libraries, inside `apply/putback --full-window --dsq --xmlmeta
+  --codeclevel`, with and without `--hevc25p`): open-gate clips in XAVC HS 4K 23.98p and XAVC S 4K 25p (HEVC 4:2:2 and AVC 4:2:0)
+  say `numOfVerticalLine="2560" aspectRatio="3:2"`; every put back byte-clean. (The same header built with zig 0.17.1 ran on
+  2026-12-08; stock playback after a cold boot.)
+- Source: `windows/tools/modding/a7r5/xmlmeta/` (`gen_xmlmeta_a7r5.py` writes the header and the design; `emu_xmlmeta_a7r5.py` runs
+  `libmpr.so`'s own code stock and patched, 24 checks); tests: `tests/test_xmlmeta_a7rv.py`.
+
+## MP4 codec level (optional, `--codeclevel`)
+
+The MP4 of an open-gate clip carries the wrong codec level. Its `hvcC` says Level 4.1 (an AVC clip's `avcC` says 4.0), while the
+bitstream's own SPS says 5.0 and stock 4K clips say 5.0 in both. The cause is `CalcCodecLevel` (`libmpr.so` 0x2225b8): it knows 1080,
+2160 and 4320 rows, and any other height gets its fallback. `--codeclevel` with `apply` adds one step, **Q19** (design
+`codeclevel_a7r5_v1`, in memory only). It sends a height above 2160 (other than 4320) to the 2160 path:
+
+- AVC: one word, 0x2225f4 `b.eq` -> `b.hs`. This is the same site as the other bodies' `L2-lvl-avc` and PR #3; the A7R V has no 8K AVC.
+- HEVC: the other bodies' one-word fix at the 2160 compare would also catch 8K here. Instead, a one-word hook on the default return
+  (0x222830) jumps to a 24-byte cave in `.rela.dyn`. The cave sends the 2160 path height > 2160, and otherwise returns the stock 4.1.
+
+A 3840x2560 clip then says HEVC 5.0 (5.1 at 50/59.94p, 5.2 at 100/119.88p), matching its SPS. Long-GOP AVC says 5.1 (5.2, 6.0).
+XAVC S-I and every stock size (480 through 4320) keep their levels. The level is a label only; the picture is not changed. Strictly,
+3840x2560 is above Level 5.x's picture-size limit, and the standard's answer would be 6.0. The step copies Sony's own 4K levels so that the
+MP4 header and the bitstream agree.
+
+- With `putback`, **Q20** goes first (after G38). On its own: `a7r5_apply.py codeclevel` / `codeclevel-putback`. It does not go with
+  `--no-meta`.
+- `apply --full-window --dsq --xmlmeta --codeclevel` = check, R5, C16, L16, L19, I19, S16, O37, K19, Q19.
+- Both words that change behaviour are single aligned words, and the cave is written before the hook. The emulation checks every state the
+  apply and the put back pass through: no stock size changes level at any point.
+- Status: emulated on `libmpr.so`'s own code (24 checks), and **ran on an A7R V 4.00** (2026-12-09, inside the same runs as
+  `--xmlmeta`): an open-gate XAVC HS 4K 23.98p clip's `hvcC` says 5.0 (was 4.1; the only byte of the box that changed), an XAVC S 4K
+  25p 4:2:0 clip's `avcC` 5.1, an XAVC S 4K 25p 4:2:2 clip with `--hevc25p` `hvcC` 5.0; every put back byte-clean. That stock sizes
+  keep their levels is checked in emulation only.
+- Source: `windows/tools/modding/a7r5/codeclevel/` (`gen_codeclevel_a7r5.py`, `emu_codeclevel_a7r5.py`); tests:
+  `tests/test_codeclevel_a7rv.py`.
+
+## HEVC at 25p (optional, `--hevc25p`)
+
+On a camera set to PAL, Sony offers **XAVC HS 4K at 50p only**, so there is no HEVC at 25p (and no HEVC open gate on PAL: the
+open gate's full-sensor read does not fit a 50p frame). XAVC S 4K offers 25p. This step, **H37** (design `hevc25p_a7r5_v1`, the FX2
+kit's `s4khevc` ported to the A7R V), makes the **XAVC S 4K 4:2:2 10-bit** setting record **HEVC** (the XAVC HS 4K stream) instead of AVC.
+
+- What changes: two code words of the camera application (`appFw.so`), `mov w0,#2` -> `mov w0,#7`. That value is the VideoParamComb
+  the camera picks for the file format: 2 is AVC 3840x2160 4:2:2 10-bit, 7 is the same with HEVC (XAVC HS 4K 4:2:2). One word is
+  in the record path (0x358a880, the parameters every recording is opened with) and one in the status path (0x3584d50, what the
+  REC status and remaining-time code ask for). The FX2 needed both: with the record path alone REC took several presses to stop.
+- Frame rates and bit rates: the encoder needs an HEVC 4:2:2 3840x2160 descriptor at the menu's frame rate and bit-rate class. Sony's
+  XAVC S 4K 4:2:2 rates all have one: 25p 140M (descriptor 428), 23.98p 100M, 29.97p 140M, 50p / 59.94p 200M. On NTSC this also
+  gives HEVC at 29.97p, which XAVC HS 4K does not offer there.
+- With the open gate (`apply ... --hevc25p`, or H37 on top of an applied open gate), PAL 25p 140M records **3840x2560 HEVC**:
+  descriptor 428 is one of L19's, and L19 gives VideoParamComb 7 the same 2560 rows as 2. `--xmlmeta` and `--codeclevel` work on it
+  as on XAVC HS (HEVC level 5.0).
+- XAVC S 4K 4:2:0 8-bit and every other format are not changed. A cold boot (battery out for 10 seconds) undoes it.
+- **Card speed:** the camera does not check the card's speed for this HEVC recording (Sony's HEVC 4K rate table,
+  `libmpr.so` 0x30d9f0, has no 25p rows), so it will not warn about a slow card. Use a card rated for 140 Mb/s (V60 or faster).
+- **`hevc25p_apply`** (`a7r5_apply.py hevc25p`): the step alone, from stock or on top of an applied open gate; no open-gate check
+  first (the program checks its two words and nine guard runs around them and writes nothing unless they are as in the 4.00
+  firmware). **`hevc25p_putback`** (`hevc25p-putback`): XAVC S 4K records AVC again. `hevc25p-check` only reads. `--hevc25p` with
+  `apply` adds H37 after the other steps (before G37); with `putback` H38 goes first (after G38).
+- Status: emulated on the A7R V's own `appFw.so` (both switches, in every state the apply and the put back pass through),
+  `libmpr.so` (VideoParamComb 7 = 2 with HEVC for AVC) and `av-cam.bin` (the descriptor match), 23 checks, and **ran on an A7R V
+  4.00 set to PAL** (2026-12-09): on its own (stock gate), XAVC S 4K 25p 4:2:2 recorded HEVC Rext 4:2:2 10-bit 3840x2160 25p
+  (~142 Mb/s); with `apply --full-window --dsq --xmlmeta --codeclevel --hevc25p`, 3840x2560 HEVC 25p (~152 Mb/s, every frame
+  decodes, `hvcC` 5.0, clip XML 2560 / 3:2). Check, apply, put back and check again: READY, DONE, DONE, READY; every put back
+  byte-clean. A 3-minute take with the same package (2026-12-11): 4572 of 4572 frames, 138-148 Mb/s in every second, a keyframe
+  every 24 frames throughout, no restart. Not run: NTSC (HEVC 29.97p), 23.98p, 50p / 59.94p. The same change records HEVC on an
+  FX2 set to PAL.
+- Source: `windows/tools/modding/a7r5/hevc25p/` (`gen_hevc25p_a7r5.py`, `emu_hevc25p_a7r5.py`); tests: `tests/test_hevc25p_a7rv.py`.
+
+## 4K 59.94p open gate (optional, `--og60`, `--hs422`)
+
+The open gate above is 23.98p / 25p (and 29.97p with `--rate30`). These steps give **4K 59.94p (50p on PAL) from the whole 3:2
+sensor**: the drive mode of 4K 59.94p / 50p (0x820) reads the sensor as FF HD does, 3x3-binned, opened to the full height, 3168x2112,
+and the camera scales it to **3840x2560** (1.21x up, so softer than the 24p open gate).
+
+- **m5** (design `og60_a7r5_v6`, image coprocessor, levels 5/6): mode 0x820 on FF HD's movie read (sensor mode 0x47) with the fine
+  vertical window at full height (six register-matrix words); its table rows are FF HD's (0xb20) at the full height, its two
+  sensor-class rows the 3x3 class, and its 60 Hz timing row 513 1/3 x 2340: FF HD's frame time (525 x 2288) with 52 more rows, which
+  the 2,302-row picture records need (2,288 restarted the camera on REC). 21 table spans and the stored record of 0x820.
+- **o19** (`ogfile2560_60p_a7r5_v1`, av-cam, levels 19/20): the 26 XAVC HS 4K / XAVC S 4K 59.94p / 50p file descriptors and their
+  profiles at 2560 rows (90 sites). It needs an encoder step (L19, N19 or M19) and goes after it; o20 goes before M20 in a put back.
+- **h19** (`encmem_a7r5_v1`, `--hs422`, av-cam): XAVC HS 4K 4:2:2 10-bit at 59.94p / 50p needs 59.0 MB of encoder memory and the
+  camera gives it 50.8 MB, so without this step REC restarts the camera. One word (unit-type row 3, block 0x474 -> 0x486) gives it a
+  100.8 MB block that no other open-gate format uses.
+- **`open_gate_60p_apply`** (`apply --full-window --dsq --xmlmeta --codeclevel --og60 --hs422`): the read-only check, then R5, C16,
+  m5, L16, L19, o19, h19, I19, S16, O37, K19, Q19 in one session. **`open_gate_60p_putback`**: Q20, K20, O38, S17, J20, h20, o20,
+  M20, L17, m6, C17, R6. `og60` / `og60-putback` and `hs422` / `hs422-putback` are the steps alone, on top of an applied open gate
+  (they check their own sites and write nothing unless they find what they expect); alone they have not run on an A7R V.
+- **Before the apply**, in Movie: XAVC HS 4K, 59.94p, 4:2:2 10-bit, full frame (APS-C S35 Shooting Off), SteadyShot Off, Proxy Off;
+  then the dial on Still, a cold boot, and the apply. Afterwards switch to Movie and **change no setting there** (a 29.97p -> 59.94p
+  change with the step applied restarted the camera core once). Check the framing before you record: the whole 3:2 sensor (taller
+  than 16:9) = applied; the stock 16:9 framing = the camera already restarted (harmless, it is stock again).
+- **While it is applied**: only those 4K settings and the open gate's own. Not XAVC S-I 4K at 59.94p / 50p (no encoder step covers
+  it: REC restarts the camera), not XAVC HS 4K 4:2:2 10-bit without `--hs422`; no 8K, 100p / 120p, S&Q, S35 / APS-C or Proxy, and no
+  XAVC S HD 59.94p / 50p / 23.98p (FF HD shares the sensor read).
+- **Status**: built from the A7R V's own 4.00 files; `emu_og60_libs.py` runs the six libraries on the camera's own `cpapp-b.bin`,
+  `av-cam.bin` and `libmpr.so` (89 checks: m5/m6 32, o19/o20 17, h19/h20 40). **Ran on an A7R V 4.00 set to NTSC** (2026-12-16 / 17)
+  with `open_gate_60p_apply`: XAVC HS 4K 4:2:2 10-bit 59.94p 200M recorded 3840x2560, a 6 min 20 s take among the clips (22,800
+  frames, no restart, no heat warning). Not run: 50p (PAL), other formats and bit rates, scenes with fast motion or bright highlights,
+  longer takes, and the put back (the body was returned to stock by a cold boot; the put back is emulated only).
+- **Known**: playing these clips in the camera stops with "Movie file error"; the files are whole and play on a computer.
+- Source: `windows/tools/modding/a7r5/og60/` (`gen_og60_a7r5.py`, `emu_og60_libs.py`, `emu_cp_a7r5.py`); designs
+  `og60_a7r5_v6`, `ogfile2560_60p_a7r5_v1`, `encmem_a7r5_v1`; tests: `tests/test_og60_a7rv.py`.
 
 ## What to send back
 
@@ -205,7 +325,7 @@ Zip `windows/camera_private` (every OS writes there; the Android app has an Expo
 
 ## What is inside
 
-`windows/tools` holds everything every OS runs: the session scripts, 34 pinned helper libraries with their C source and build scripts,
+`windows/tools` holds everything every OS runs: the session scripts, 47 pinned helper libraries with their C source and build scripts,
 the designs (JSON: every byte each step changes, with the stock bytes it must find first), the builders and emulations that produced
 them, and a pinned copy of Sony-PMCA-RE for the USB service login. `PORT_NOTES.md` has the technical summary.
 

@@ -1,0 +1,31 @@
+{
+ "design": "encmem_a7r5_v1",
+ "title": "Encoder memory for a 3840 x 2560 long-GOP stream: unit-type row 3's LD block id 0x474 (50,790,400 bytes) -> 0x486 (100,794,368 bytes)",
+ "generated_by": "by hand; checked by running the encoder core's own memory calculation (av-cam.bin, emulated) for every 59.94p / 50p format the encoder steps patch",
+ "status": "Ran on an A7R V 4.00 (2026-12-16 / 17, NTSC, 59.94p), applied with og60_a7r5_v6, ogfile2560_60p_a7r5_v1 and encmem_a7r5_v1: XAVC HS 4K 4:2:2 10-bit 200M recorded 3840 x 2560, a 6 min 20 s take among them, with no restart. Built and emulated offline first.",
+ "build": "a7r5_400",
+ "artifact_sha256": {
+  "libmpr.so": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af",
+  "av-cam.bin": "640740f3bbd7e20cf49be3288f496415b1d045020c5b9a46ea77fb187699ab04"
+ },
+ "apply_after": "ogfile2560_60p_a7r5_v1",
+ "requires": "the A0-unit sites of an encoder step (ogfile2560_hs_s_a7r5_v1 / v2 / v3: N19 / L19 / M19): 'old' is the byte string such a step leaves there, not the firmware file's",
+ "why": "XAVC HS 4K 4:2:2 10-bit at 3840 x 2560, 59.94p / 50p needs 59,015,168 bytes of LD memory; the block is 50,790,400. The encoder refuses the channel (0xff) and the main processor restarts on REC (A7R V 4.00, 2026-12-16).",
+ "blocks": {
+  "0x474": 50790400,
+  "0x486": 100794368,
+  "note": "same parent (0x668), group (0x78) and attribute (0xf). Row 3's CD id is 0x486 too, but every 3840 x 2160 long-GOP descriptor has the one-core flag (+0x7a = 1) and takes its CD from the table at 0x326020 (id 0x470), so 0x486 is free while they record"
+ },
+ "patches": [
+  {
+   "binary": "av-cam.bin",
+   "kind": "A0-unit-ld",
+   "file_off": "0x38cee8",
+   "va": "0xffffffc00138cee8",
+   "old": "74040000",
+   "new": "86040000",
+   "note": "unit-type row 3, LD block id",
+   "code": false
+  }
+ ]
+}

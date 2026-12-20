@@ -4,7 +4,7 @@
 # A cold boot (battery out for 10 seconds) does the same.
 VERSION="0.3"
 printf '\033]0;%s\007' "A7R V open gate full put back - kit $VERSION"
-echo "==== A7R V open gate full put back, kit $VERSION: a7r5_apply.py putback --full-window --dsq (2465491ef52c); O38 0e3100a1 S17 447c7cb9 J20 0d081f79 M20 9b1be301 L17 0ba305d0 C17 beb98619 R6 465bfdfa ===="
+echo "==== A7R V open gate full put back, kit $VERSION: a7r5_apply.py putback --full-window --dsq (d6073c00a612); O38 0e3100a1 S17 447c7cb9 J20 0d081f79 M20 9b1be301 L17 0ba305d0 C17 beb98619 R6 465bfdfa ===="
 echo "A7R V open gate test kit $VERSION (build 66325139acca2235db994f40a9a5ba96) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"
 echo "GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk."
 cd "$(dirname "$0")" || exit 1

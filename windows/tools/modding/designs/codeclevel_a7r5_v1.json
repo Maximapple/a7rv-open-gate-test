@@ -1,0 +1,62 @@
+{
+ "design": "codeclevel_a7r5_v1",
+ "build": "a7r5_400",
+ "camera": "A7R V (ILCE-7RM5), firmware 4.00",
+ "status": "Ran on an A7R V 4.00 (2026-12-09); built and emulated offline first",
+ "title": "MP4 codec level (avcC / hvcC) of a 3840x2560 clip: the 4K (2160) levels instead of the fallback 4.1 / 4.0",
+ "credit": "Based on Arcane Lantern's kit (https://github.com/ArcaneLantern, GPL-3.0-only); AVC site as the L2-lvl-avc sites of the FX30 / ZV-E1 contributions and the third-party PR #3",
+ "artifact_sha256": {
+  "libmpr.so": "ba1aa289a142c2d0b41d0864a57a0d72a2c796de89c5caf215ebaf124143e9af",
+  "av-cam.bin": "640740f3bbd7e20cf49be3288f496415b1d045020c5b9a46ea77fb187699ab04"
+ },
+ "function": "CalcCodecLevel 0x2225b8..0x222838",
+ "avc_site": {
+  "off": "0x2225f4",
+  "old": "20040054",
+  "new": "22040054",
+  "asm": "b.eq -> b.hs 0x222678"
+ },
+ "hevc_hook": {
+  "off": "0x222830",
+  "old": "600f8052",
+  "new": "7422f917",
+  "asm": "mov w0, #0x7b -> b 0x6b200"
+ },
+ "cave": {
+  "off": "0x6b200",
+  "len": 24,
+  "old": "28f52f000000000001040000070800000000000000000000",
+  "new": "225040795fc02171490000546fdd0614600f8052c0035fd6",
+  "asm": [
+   "ldrh w2, [x1, #0x28]",
+   "cmp w2, #0x870",
+   "b.ls #0x6b210",
+   "b #0x2227c8",
+   "mov w0, #0x7b",
+   "ret"
+  ]
+ },
+ "levels_3840x2560": {
+  "hevc": "5.0 (150) at <= 30p, 5.1 (153) at 50/59.94p, 5.2 (156) at 100/119.88p; stock 4.1 (123)",
+  "avc_long_gop": "5.1 (51) at <= 30p, 5.2 (52) at 50/59.94p, 6.0 (60) at 100/119.88p; stock 4.0 (40)"
+ },
+ "unchanged": "every stock height (480, 720, 1080, 2160, 4320), XAVC S-I (its level is by bit rate), the encoder and the bitstream",
+ "guards": {
+  "libmpr.so": [
+   "0x0",
+   "0x6b1f0",
+   "0x6b220",
+   "0x2225e4",
+   "0x2225f8",
+   "0x222820",
+   "0x222834",
+   "0x222748",
+   "0x2227c8"
+  ],
+  "av-cam.bin": [
+   "0x38ae28",
+   "0x38ced4"
+  ]
+ },
+ "restore": "Q20 puts back (hook first, cave last) or a cold boot"
+}
