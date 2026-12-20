@@ -118,6 +118,8 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          # the De-Squeeze Display step: stock gate (A) and open gate (O, the open-gate 3:2 preview rectangles)
          "dsq": ("A37",), "dsq-putback": ("A38",), "dsq-check": ("A36",),
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
+         # Cine EI / Base ISO (bkclamp3_a7r5_v1 + ceiiso_a7r5_v1 + cineei2_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+         "cineei": ("BK37", "CB37", "CE37"), "cineei-putback": ("CE38", "CB38", "BK38"), "cineei-check": ("BK36", "CB36", "CE36"),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
          # Shutter Angle (shutterangle3_a7r5_v1): OFFLINE-EMULATED ONLY — not yet tested on physical hardware
@@ -125,9 +127,10 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
 BIG6 = ("big6", "big6-putback", "big6-check")
 DSQ = ("dsq", "dsq-putback", "dsq-check", "dsq-og", "dsq-og-putback", "dsq-og-check")
 SHUTTER = ("shutter", "shutter-putback", "shutter-check")
-PB_ALONE = BIG6 + DSQ + SHUTTER                  # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
-PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check")
-PB_APPLY = ("big6", "dsq", "dsq-og", "shutter")
+CINEEI = ("cineei", "cineei-putback", "cineei-check")
+PB_ALONE = BIG6 + DSQ + SHUTTER + CINEEI           # level 36/37/38 steps alone: no open-gate read-only check first (the library guards itself)
+PB_CHECKS = ("big6-check", "dsq-check", "dsq-og-check", "shutter-check", "cineei-check")
+PB_APPLY = ("big6", "dsq", "dsq-og", "shutter", "cineei")
 SHUTTER_STATUS = ("OFFLINE-EMULATED ONLY — not yet tested on physical hardware (full ELF lifecycle and real A7R V 4.00 "
                   "appFw.so Unicorn emulation passed).")
 SHUTTER_NOTES = [
@@ -343,6 +346,8 @@ def plan(a):
         steps = steps + STEPS["big6"] if a.what == "apply" else STEPS["big6-putback"] + steps
     if getattr(a, "shutter", False) and a.what in WHOLE:
         steps = steps + STEPS["shutter"] if a.what == "apply" else STEPS["shutter-putback"] + steps
+    if getattr(a, "cineei", False) and a.what in WHOLE:
+        steps = steps + STEPS["cineei"] if a.what == "apply" else STEPS["cineei-putback"] + steps
     return steps
 
 
@@ -490,6 +495,7 @@ def main():
     ap.add_argument("--no-real-rows", action="store_true", help="with --full-window: L5 / L6 instead of the default R5 / R6")
     ap.add_argument("--dsq", action="store_true", help="with apply: one more step after the screen step, the open-gate De-Squeeze Display "
                                                        "(O37, dsqmenu_v7_a7r5_v3og); with putback: its put back first (O38)")
+    ap.add_argument("--cineei", action="store_true", help="also apply/put back Cine EI + Base ISO (bkclamp3 + ceiiso + cineei2)")
     ap.add_argument("--rate30", action="store_true", help="with apply: the encoder steps with 29.97p as well (M19 for L19, J19 for I19); the put back is the same either way")
     ap.add_argument("--big6", action="store_true", help="with apply: one more step at the end, Sony's HOME function on the movie custom keys (MENU > Setup > "
                                                         "Custom Key, movie), which opens the FX2's Big 6 Home Screen (G37, big6_a7r5_v1); with putback: its put back first (G38)")
@@ -499,6 +505,8 @@ def main():
                                                            "with putback: its put back first (SA38)")
     ap.add_argument("--shutter-only", action="store_true", help="apply only the Shutter Angle step (SA37, OFFLINE-EMULATED ONLY)")
     ap.add_argument("--shutter-putback", action="store_true", help="put back only the Shutter Angle step (SA38)")
+    ap.add_argument("--cineei-only", action="store_true", help="apply Cine EI + Base ISO only (same as cineei)")
+    ap.add_argument("--cineei-putback", action="store_true", help="put back Cine EI + Base ISO only (same as cineei-putback)")
     a = ap.parse_args()
     say("A7R V open gate kit %s (firmware %s): a7r5_apply.py %s" % (KIT_VERSION, FIRMWARE, " ".join(sys.argv[1:])))
     for line in CREDIT:                                 # Appropriate Legal Notices (GPL-3.0 section 0; NOTICE term 1b)
@@ -507,6 +515,10 @@ def main():
         raise SystemExit("--big6-only and --big6-putback do not go together. Nothing was sent.")
     if a.shutter_only and a.shutter_putback:
         raise SystemExit("--shutter-only and --shutter-putback do not go together. Nothing was sent.")
+    if a.cineei_only:
+        a.what = "cineei"
+    if a.cineei_putback:
+        a.what = "cineei-putback"
     if a.big6_only or a.big6_putback:
         alone = "big6" if a.big6_only else "big6-putback"
         if a.what not in (None, alone):

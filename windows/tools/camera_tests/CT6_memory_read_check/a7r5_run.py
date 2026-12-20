@@ -137,6 +137,25 @@ WRITE_STEPS = {
              "apply Shutter Angle shutterangle3_a7r5_v1 in Movie/S&Q S/M/Flex (OFFLINE-EMULATED ONLY)"),
     "SA38": ("libJit_a7r5_SA38.so", "7f3c1e6ea89e4dbf36c1b182ccfbcc8b742f75bbab7771bcfdac041dc446e4bc",
              "put back Shutter Angle shutterangle3_a7r5_v1"),
+    # Disjoint Part 3 RX cave at 0x016BC020..0x016C2020 + RW .bss at 0x08E83C00..0x08E83D00 (source: modding/a7r5/cineei/build_cineei_a7r5.py).
+    "BK36": ("libJit_a7r5_BK36.so", "36b6d6e9d6819d60bb35910500b6544b2a09fdbc008abb1768f24b631873b075",
+             "check (read-only) Cine EI Backup_write clamp bkclamp3_a7r5_v1: STUB+4 hook & cave; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "BK37": ("libJit_a7r5_BK37.so", "21d947c1496c4814f3862a7aa4c10cf12eac92a5da38849c616550fad265b02e",
+             "apply Cine EI Backup_write clamp bkclamp3_a7r5_v1 before CB37/CE37 (chains at STUB+4 after CK37; OFFLINE-EMULATED ONLY)"),
+    "BK38": ("libJit_a7r5_BK38.so", "36137fed1a8fc9f82adaad26a7e4fe27a6e2ee9afc455860c942a0653a0a3e92",
+             "put back Cine EI Backup_write clamp bkclamp3_a7r5_v1 (after CE38/CB38)"),
+    "CB36": ("libJit_a7r5_CB36.so", "d3c50ab700804c0fd864dffe360297b7b63bc8fe160c9387b9bd8add838a9d72",
+             "check (read-only) Cine EI ISO unblock ceiiso_a7r5_v1: HAITA rule 0x053ca630 slot[1]; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CB37": ("libJit_a7r5_CB37.so", "525a1ed001bc7dd99ca0ba9a3a8dbec159f7d9b389cebe1fa127d93bfa75e0fc",
+             "apply Cine EI ISO unblock ceiiso_a7r5_v1 (clears HAITA rule 0x053ca630 slot[1]; OFFLINE-EMULATED ONLY)"),
+    "CB38": ("libJit_a7r5_CB38.so", "e5045208e00c8a5b5c4608794b35759375f0cc23a9a4a20baee0563e21a2d62c",
+             "put back Cine EI ISO unblock ceiiso_a7r5_v1"),
+    "CE36": ("libJit_a7r5_CE36.so", "e5de11f29f058b49271f2cb6c4b5d9695efa9506692a933d5f61418df257c94a",
+             "check (read-only) Cine EI + Base ISO cineei2_a7r5_v1: RX cave, hooks, col-16 menu/PRED bytes, counters & undo; nothing is written (OFFLINE-EMULATED ONLY)"),
+    "CE37": ("libJit_a7r5_CE37.so", "a6fb076d2550fd51eab628c9aa6046154c0bb062d1f958351b6e3f66b94b7398",
+             "apply Cine EI / Cine EI Quick / Base ISO (800 / 2500) cineei2_a7r5_v1 in appFw.so RAM (after BK37 & CB37; OFFLINE-EMULATED ONLY)"),
+    "CE38": ("libJit_a7r5_CE38.so", "af67f143152128f4da9dc029c4eeb90cbc54e74309584cc253a3647afe47f9e8",
+             "put back Cine EI + Base ISO cineei2_a7r5_v1 (clamps Log Shooting <= 1 & Base ISO -> 0 before restoring hooks/counters)"),
 }
 # The build id each level 36/37/38 library prints after its first lines. A library that ran and printed another id, or none, is not the one
 # this kit pins: its result counts as not done (ct6_level1_run.DESIGN_BUILD has the same id under the design's name).
@@ -144,11 +163,15 @@ DESIGN_BUILD = {"G36": "85df5c95d7bd6633f4fa3a799930af76", "G37": "85df5c95d7bd6
 DESIGN_BUILD.update({"A%d" % n: "07f637c2699cae139986aab817b05265" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3
 DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36, 37, 38)})    # dsqmenu_v7_a7r5_v3og
 DESIGN_BUILD.update({"SA%d" % n: "ac4bc091cad1f1c035b8bd03d34a1a58" for n in (36, 37, 38)})   # shutterangle3_a7r5_v1
-DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "SA": "shutterangle3_a7r5_v1"}
-READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
+DESIGN_BUILD.update({"CE%d" % n: "50ef69ea3b78f234a4caa0c85a902f06" for n in (36, 37, 38)})   # cineei2_a7r5_v1
+DESIGN_BUILD.update({"CB%d" % n: "b20e710ed963c7391ab9b9c9e3c4f3bb" for n in (36, 37, 38)})   # ceiiso_a7r5_v1
+DESIGN_BUILD.update({"BK%d" % n: "ee15934e141dfae8e2ddae8e006c41bc" for n in (36, 37, 38)})   # bkclamp3_a7r5_v1
+DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og", "SA": "shutterangle3_a7r5_v1",
+               "CE": "cineei2_a7r5_v1", "CB": "ceiiso_a7r5_v1", "BK": "bkclamp3_a7r5_v1"}    # the level 36/37/38 designs (by step letter)
+READ_ONLY_STEPS = ("G36", "A36", "O36", "SA36", "CE36", "CB36", "BK36")  # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-
-
+# G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
+# this runner reads the result itself
 def _step_split(k):
     for i, ch in enumerate(k):
         if ch.isdigit():
@@ -156,9 +179,9 @@ def _step_split(k):
     raise ValueError(k)
 
 
-# Disjoint level bases: 5100+ keeps Part 1 (SA) and reserved Part 2/3 disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
+# Disjoint level bases: 5100+ keeps Part 1 (SA) and Cine EI (CE/CB/BK) disjoint from origin/master, origin/pr9, and all fork/feat/* branches.
 PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100}
+                "G": 1200, "A": 2900, "C": 3000, "O": 3100, "SA": 5100, "CE": 5400, "CB": 5500, "BK": 5600}
 LEVELS.update({k: PREFIX_BASES[_step_split(k)[0]] + int(_step_split(k)[1]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")

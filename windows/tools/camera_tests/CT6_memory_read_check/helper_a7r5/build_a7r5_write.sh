@@ -53,6 +53,9 @@ for L in 36 37 38; do
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3.h"' readcheck.c -o "$H/libJit_a7r5_A$L.so"
   "${CC[@]}" -DLEVEL=$L '-DPB_H="expected_pb_dsqmenu_v7_a7r5_v3og.h"' readcheck.c -o "$H/libJit_a7r5_O$L.so"
   "${CC[@]}" -DLEVEL=$L -DPB_MAX=256 '-DPB_H="expected_pb_shutterangle3_a7r5_v1.h"' readcheck.c -o "$H/libJit_a7r5_SA$L.so"
+  "${CC[@]}" -DLEVEL=$L -DPB_MAX=256 '-DPB_H="expected_pb_bkclamp3_a7r5_v1.h"' readcheck.c -o "$H/libJit_a7r5_BK$L.so"
+  "${CC[@]}" -DLEVEL=$L -Wl,--build-id=none '-DPB_H="expected_ce_ceiiso_a7r5_v1.h"' a7r5_ceiiso.c -o "$H/libJit_a7r5_CB$L.so"
+  "${CC[@]}" -DLEVEL=$L -Wl,--build-id=none '-DPB_H="expected_ci_cineei2_a7r5_v1.h"' a7r5_cineei2.c -o "$H/libJit_a7r5_CE$L.so"
 done
 cd "$H"
-for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38 A36 A37 A38 O36 O37 O38 SA36 SA37 SA38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done
+for N in L5 L6 R5 R6 B5 B6 T5 T6 L16 L17 S16 S17 C16 C17 L19 L20 N19 I19 I20 M19 M20 J19 J20 G36 G37 G38 A36 A37 A38 O36 O37 O38 SA36 SA37 SA38 BK36 BK37 BK38 CB36 CB37 CB38 CE36 CE37 CE38; do echo "$(sha256sum libJit_a7r5_$N.so | cut -d' ' -f1) $(stat -c %s libJit_a7r5_$N.so) $N"; done

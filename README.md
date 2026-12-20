@@ -236,3 +236,11 @@ The USB service login uses a pinned copy of Sony-PMCA-RE by ma1co (MIT licence, 
 > **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
 
 Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILCE-7RM5 4.00, site `0xa6bce8` (getter `0xa6bce2+6`), `9c100078` -> `9c100020`, 12 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/a7r5/lensaf/README.md`](contrib/a7r5/lensaf/README.md).
+
+## Cine EI / Cine EI Quick / Dual Base ISO (OFFLINE-EMULATED ONLY)
+
+**Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Built from A7R V 4.00 `appFw.so` and verified in full Unicorn emulation (AArch64 ELF helper lifecycles + real `appFw.so` execution, including live `Backup_write` clamp across all 6 callers and all 11 Cine EI / Base ISO BKIDs chained cleanly after `CK37`), in `windows/tools/modding/a7r5/cineei/`:
+
+- **`cineei_apply`** / **`cineei_putback`** / **`cineei_check`** (`cineei` / `cineei-putback` / `cineei-check`, steps `BK37` + `CB37` + `CE37` / `CE38` + `CB38` + `BK38` / `BK36` + `CB36` + `CE36`): **`ceiiso_a7r5_v1`** (`CB37`) clears HAITA rule `0x053CA630` `slot[1]` (`0x05AE9598 := 0`); **`cineei2_a7r5_v1`** (`CE37`) unlocks `Log Shooting` (`Cine EI Quick` / `Cine EI`), `Base ISO` (`800` / `2500`, `0x0E` / `0x13`), `Switch EI`, lowers 76 inhibit counters, and hooks `bk4_clamp_1`/`2` and `step8_seq_1`/`2` in disjoint Part 3 RX cave `0x016BC020..0x016C2020` + RW `.bss` `0x08E83C00..0x08E83D00`. `--cineei` also rides `apply` / `putback`.
+- **`bkclamp3_a7r5_v1`** (`BK37`) hooks `Backup_write` at `STUB+4` (`0x016DB044`, chaining cleanly after `CK37` at `STUB+0` `0x016DB040`) so all 11 Cine EI / Base ISO BKIDs are clamped back to stock before flash save without mutating live RAM. If combining with `camid`, apply `camid` (`CK37`) before `cineei` (`BK37`), and put back `cineei` (`BK38`) before `camid` (`CK38`); cold boot returns to stock.
+

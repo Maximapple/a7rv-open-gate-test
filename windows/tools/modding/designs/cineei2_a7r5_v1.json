@@ -1,0 +1,1137 @@
+{
+  "design": "cineei2_a7r5_v1",
+  "build": "a7r5_400",
+  "camera": "ILCE-7RM5 (A7R V), firmware 4.00",
+  "levels": [
+    "CE36",
+    "CE37",
+    "CE38"
+  ],
+  "level_base": 5400,
+  "persistent_writes": false,
+  "generated_by": "windows/tools/modding/a7r5/cineei/build_cineei_a7r5.py",
+  "title": "Cine EI / Cine EI Quick / Base ISO (800 / 2500) in appFw.so RAM (OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware)",
+  "artifact_sha256": {
+    "appFw.so": "41bd8f4cda1f44c7038912837737e1ce6a650065f2108061ada30e5c7f9ce7c7"
+  },
+  "counts": {
+    "cave_bytes": 240,
+    "hooks": 4,
+    "ui_pred_bytes": 25,
+    "counters": 76,
+    "undo_bytes": 128,
+    "guards": 13
+  },
+  "cave": [
+    "0x16bc020",
+    "0x16bc110"
+  ],
+  "undo": [
+    "0x8e83c00",
+    "0x8e83c80"
+  ],
+  "not_checked": [
+    "on a physical A7R V camera (OFFLINE-EMULATED ONLY)"
+  ],
+  "patches": [
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc020",
+      "old": "7033780500000000010100001a020000",
+      "new": "200340b9ff262171810000541f040071",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc030",
+      "old": "00000000000000004035780500000000",
+      "new": "300080520090901aba5e7f14230340b9",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc040",
+      "old": "010100001a0200000000000000000000",
+      "new": "ff262171810000547f04007130008052",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc050",
+      "old": "1837780500000000010100001a020000",
+      "new": "6390901adb5e7f14304303f010ea4db9",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc060",
+      "old": "0000000000000000e838780500000000",
+      "new": "1f060071e9000054304303b0102a45b9",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc070",
+      "old": "010100001a0200000000000000000000",
+      "new": "1f020071d0018052710280520002911a",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc080",
+      "old": "c03a780500000000010100001a020000",
+      "new": "602e01b95ffb4214304303f010ea4db9",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc090",
+      "old": "0000000000000000903c780500000000",
+      "new": "1f060071e9000054304303b0102a45b9",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0a0",
+      "old": "010100001a0200000000000000000000",
+      "new": "1f020071d0018052710280520002911a",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0b0",
+      "old": "603e780500000000010100001a020000",
+      "new": "602e01b9410943141f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0c0",
+      "old": "00000000000000003040780500000000",
+      "new": "1f2003d51f2003d51f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0d0",
+      "old": "010100001a0200000000000000000000",
+      "new": "1f2003d51f2003d51f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0e0",
+      "old": "0042780500000000010100001a020000",
+      "new": "1f2003d51f2003d51f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc0f0",
+      "old": "0000000000000000d043780500000000",
+      "new": "1f2003d51f2003d51f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-cave",
+      "va": "0x16bc100",
+      "old": "010100001a0200000000000000000000",
+      "new": "1f2003d51f2003d51f2003d51f2003d5",
+      "code": true
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-hook",
+      "va": "0x3693b1c",
+      "old": "200340b9",
+      "new": "41a18017",
+      "code": true,
+      "note": "bk4_clamp_1"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-hook",
+      "va": "0x3693bbc",
+      "old": "230340b9",
+      "new": "20a18017",
+      "code": true,
+      "note": "bk4_clamp_2"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-hook",
+      "va": "0x277adfc",
+      "old": "602e01b9",
+      "new": "9704bd17",
+      "code": true,
+      "note": "step8_seq_1"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "S-hook",
+      "va": "0x277e5b4",
+      "old": "602e01b9",
+      "new": "b5f6bc17",
+      "code": true,
+      "note": "step8_seq_2"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x5869572",
+      "va": "0x5879572",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Leaf 0x269 Base ISO submenu col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x589243c",
+      "va": "0x58a243c",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26a Base ISO col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fe6964",
+      "va": "0x3fe6964",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26a choice[0] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fe69e4",
+      "va": "0x3fe69e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26a choice[1] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x58924fc",
+      "va": "0x58a24fc",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b Switch EI col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde4e4",
+      "va": "0x3fde4e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[0] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde564",
+      "va": "0x3fde564",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[1] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde5e4",
+      "va": "0x3fde5e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[2] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde664",
+      "va": "0x3fde664",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[3] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde6e4",
+      "va": "0x3fde6e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[4] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde764",
+      "va": "0x3fde764",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[5] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde7e4",
+      "va": "0x3fde7e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[6] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde864",
+      "va": "0x3fde864",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[7] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde8e4",
+      "va": "0x3fde8e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[8] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde964",
+      "va": "0x3fde964",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[9] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fde9e4",
+      "va": "0x3fde9e4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[10] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fdea64",
+      "va": "0x3fdea64",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[11] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fdeae4",
+      "va": "0x3fdeae4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[12] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fdeb64",
+      "va": "0x3fdeb64",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[13] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fdebe4",
+      "va": "0x3fdebe4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[14] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fdec64",
+      "va": "0x3fdec64",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x26b choice[15] col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fd8e64",
+      "va": "0x3fd8e64",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x49d Log Shooting choice[2] (Cine EI Quick) col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x3fd8ee4",
+      "va": "0x3fd8ee4",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "Item 0x49d Log Shooting choice[3] (Cine EI) col 16"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x4a2915a",
+      "va": "0x4a2915a",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "PRED[0x849][2] Cine EI Quick 0 -> 1"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "D-ui",
+      "file_off": "0x4a2915b",
+      "va": "0x4a2915b",
+      "old": "00",
+      "new": "01",
+      "code": false,
+      "note": "PRED[0x849][3] Cine EI 0 -> 1"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ec4bb4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "PRM_setting_base_iso"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ec4cd8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "PRM_setting_exposure_index_base_iso_auto"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ec4cdc",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "PRM_setting_exposure_index_base_iso_low"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ec4ce0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "PRM_setting_exposure_index_base_iso_high"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ec4ce4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "PRM_setting_base_iso_switch_ei"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ecda88",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_log_shooting_LOG_SHOOTING_CINE_EI_QUICK"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ecda8c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_log_shooting_LOG_SHOOTING_CINE_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9004",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_BASE_ISO_LOW"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9008",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_BASE_ISO_HIGH"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96a0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_160_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96a4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96a8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96ac",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_320_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96b0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_400_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96b4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96b8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_640_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96bc",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_800_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96c0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96c4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96c8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_1600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96cc",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_2000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96d0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_2500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96d4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_3200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96d8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_4000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96dc",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_5000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96e0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_6400_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96e4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_8000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96e8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_10000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96ec",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_12800_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96f0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_16000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96f4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_20000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96f8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_25600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed96fc",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_32000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9700",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_40000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9704",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_auto_EXPOSURE_INDEX_BASE_ISO_51200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed970c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_160_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9710",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9714",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9718",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_320_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed971c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_400_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9720",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9724",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_640_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9728",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_800_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed972c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9730",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9734",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_1600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9738",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_2000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed973c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_2500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9740",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_low_EXPOSURE_INDEX_BASE_ISO_3200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9748",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_640_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed974c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_800_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9750",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9754",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9758",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_1600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed975c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_2000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9760",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_2500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9764",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_3200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9768",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_4000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed976c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_5000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9770",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_6400_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9774",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_8000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9778",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_10000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed977c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_12800_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9780",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_16000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9784",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_20000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9788",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_25600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed978c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_32000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9790",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_40000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed9794",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_exposure_index_base_iso_high_EXPOSURE_INDEX_BASE_ISO_51200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed979c",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97a0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1250_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97a4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_1600_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97a8",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_2000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97ac",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_2500_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97b0",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_3200_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-ctr",
+      "va": "0x7ed97b4",
+      "old": "1..3",
+      "new": "old-1",
+      "code": false,
+      "note": "VAL_setting_base_iso_switch_ei_EXPOSURE_INDEX_BASE_ISO_4000_EI"
+    },
+    {
+      "binary": "appFw.so",
+      "kind": "B-undo",
+      "va": "0x8e83c00",
+      "len": 128,
+      "code": false,
+      "note": "cineei2 undo record"
+    }
+  ],
+  "ci_build": "50ef69ea3b78f234a4caa0c85a902f06"
+}
