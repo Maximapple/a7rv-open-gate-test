@@ -43,17 +43,8 @@ def _find_fw():
         lm_cands.append(Path(os.environ["A7RV_LIBMPR"]))
     if os.environ.get("A7RV_AVCAM"):
         av_cands.append(Path(os.environ["A7RV_AVCAM"]))
-    fw = Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev"
-    lm_cands.extend([
-        fw / "nflasha15_unpacked/lib/libmpr.so",
-        fw / "nflasha15/lib/libmpr.so",
-        ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libmpr.so",
-    ])
-    av_cands.extend([
-        fw / "nflasha3_unpacked/av-cam.bin",
-        fw / "nflasha3/av-cam.bin",
-        ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha3/av-cam.bin",
-    ])
+    lm_cands.append(ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libmpr.so")
+    av_cands.append(ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha3/av-cam.bin")
     return (
         next((p for p in lm_cands if p.is_file()), None),
         next((p for p in av_cands if p.is_file()), None),

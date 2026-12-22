@@ -53,17 +53,8 @@ def resolve_fw():
         cp_cands.append(Path(os.environ["A7RV_CPAPP_B"]))
     if os.environ.get("A7RV_LIBSENCORE"):
         sen_cands.append(Path(os.environ["A7RV_LIBSENCORE"]))
-    fw_dev = Path.home() / ".paradev/a7rvfw/out/firmware.tar_unpacked/0700_part_image/dev"
-    cp_cands.extend([
-        fw_dev / "nflasha8_unpacked/cpapp-b.bin",
-        fw_dev / "nflasha8/cpapp-b.bin",
-        ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha8/cpapp-b.bin",
-    ])
-    sen_cands.extend([
-        fw_dev / "nflasha15_unpacked/lib/libsencore.so",
-        fw_dev / "nflasha15/lib/libsencore.so",
-        ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libsencore.so",
-    ])
+    cp_cands.append(ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha8/cpapp-b.bin")
+    sen_cands.append(ROOT / "windows/work/extracted/a7r5_400/0700_part_image/dev/nflasha15/lib/libsencore.so")
     cp_path = next((p for p in cp_cands if p.is_file()), None)
     sen_path = next((p for p in sen_cands if p.is_file()), None)
     if cp_path is None:
