@@ -135,19 +135,19 @@ WRITE_STEPS = {
             "put back De-Squeeze dsqmenu_v7_a7r5_v3og"),
     # Non-InfoLITHIUM battery percentage + caution #0x462 bypass (battpct_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
     # 12 percentage suppression reads + 4 accepted-caution #0x462 reads in appFw.so PT_LOAD[0] (8 guards).
-    "P36": ("libJit_a7r5_P36.so", "482513483f6b2f69bdd24c95f77b1778c5e1ef97849c06b1f018d2692b9b08dc",
+    "P36": ("libJit_a7r5_P36.so", "8d17df344948b6553a67e4064989dd1ed7e1a126d2306a73fd1697671e4b0162",
             "check (read-only) battpct_a7r5_v1: 16 sites + 8 guards in appFw.so; nothing is written"),
-    "P37": ("libJit_a7r5_P37.so", "ddff7e69e0da46434520a78d52d439460a7362ddeb924cef87866376793e6d29",
+    "P37": ("libJit_a7r5_P37.so", "74de7eca3e053671942f342edac46d37c54d87e7d4adae21d7bfcc8959faf120",
             "apply battpct_a7r5_v1 (non-InfoLITHIUM battery % display + #0x462 caution bypass in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
-    "P38": ("libJit_a7r5_P38.so", "9816691426bec577be56e316a58f35d42565717db8eda0adde7e5391e0339a38",
+    "P38": ("libJit_a7r5_P38.so", "b4390f5fe29002302293611bacb607891ce38b53324555dea5f7a033ba48189d",
             "put back battpct_a7r5_v1 (restores stock battery % suppression and #0x462 caution reads in appFw.so)"),
     # Unlock Focus Magnifier during Bright Monitoring (brightmag_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
     # Clears A7R V (model_idx=2) table entry 0x37273a0 (1 -> 0) in appFw.so PT_LOAD[0] (6 guards).
-    "F36": ("libJit_a7r5_F36.so", "0d55ff6645e088306de38739fd7e33461c924234779474b44b77879a6fd28857",
+    "F36": ("libJit_a7r5_F36.so", "809c1b9bbd9390d81c2aa3756156d7e7e158aebf2722664ff9cdf315a970d1b7",
             "check (read-only) brightmag_a7r5_v1: table entry 0x37273a0 + 6 guards in appFw.so; nothing is written"),
-    "F37": ("libJit_a7r5_F37.so", "646d8e3f316af151859a999f022f98a274d48bb07d4291a1743ed0041b08861e",
+    "F37": ("libJit_a7r5_F37.so", "8507e58e7e47b2d267a0c0d6ca3e44991b7837d19b8846155cfb58f0f4c71d1f",
             "apply brightmag_a7r5_v1 (unlock Focus Magnifier during Bright Monitoring in appFw.so; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
-    "F38": ("libJit_a7r5_F38.so", "7599e25ea668c950d5668ba17373208eb5690406e3ed038fa65b50c20e50446c",
+    "F38": ("libJit_a7r5_F38.so", "8414cd8f21266463b8f685f7a2c2542bbfb795e14591b7fc57877bf9a0502b19",
             "put back brightmag_a7r5_v1 (restores stock Bright Monitoring focus-magnifier exclusion at 0x37273a0 in appFw.so)"),
     # Video Noise Reduction Off suite (nroff_a7r5_v1: all sites & guards < 0xbf0000 in cpapp-b.bin; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE):
     "W16": ("libJit_a7r5_W16.so", "9fc0db31a5c4cd3561eed0ab75aab5223edfcd82c56627df770c78122183b89e",
