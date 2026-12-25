@@ -1,11 +1,11 @@
 {
  "format": 1,
  "kit": "A7R V",
- "title": "A7R V open gate (kit 0.3)",
- "version": "0.3",
+ "title": "A7R V open gate (kit 0.4)",
+ "version": "0.4",
  "kit_name": "A7R V open gate test kit",
  "kit_build": "66325139acca2235db994f40a9a5ba96",
- "contributors": "Maximapple (device serial kept out of the session log), leogenot (macOS launchers and USB takeover, from the A7 IV kit), gsaintmartin (Linux launchers, NixOS shell and USB takeover, from the A7C II kit), lynchseattle (De-Squeeze Display and the full-height sensor window, run on an A7R V)",
+ "contributors": "Maximapple (device serial kept out of the session log), leogenot (macOS launchers and USB takeover, from the A7 IV kit), gsaintmartin (Linux launchers, NixOS shell and USB takeover, from the A7C II kit), lynchseattle (De-Squeeze Display and the full-height sensor window, run on an A7R V), jeromykovatana (how the camera's own stop reads in a crash record, from the ZV-E10 II kit)",
  "subtitle": "Firmware 4.00 · UNTESTED on an A7R V · memory only: a cold boot (battery out for 10 seconds) returns the camera to stock",
  "apply": "windows/tools/camera_tests/CT6_memory_read_check/a7r5_apply.py",
  "sessions": "windows/camera_private",
@@ -35,7 +35,7 @@
     "--movie-check"
    ],
    "default": false,
-   "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It reads the logs that show whether the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
+   "text": "After apply or screen: one more read-only session in Movie (unplug, set Movie, plug in again). It says whether the steps are still in place or the camera restarted by itself (a restart can be quick and easy to miss). The tests always end with it."
   },
   {
    "name": "Big 6 Home Screen",
@@ -74,7 +74,8 @@
  "before": [
   "Nothing of this kit has run on an A7R V. Cold boot the camera (battery out for 10 seconds), then switch it on in stills (the Still/Movie/S&Q dial on Still; P, A, S or M).",
   "SteadyShot OFF. USB Connection Mode: Mass Storage (MSC). Keep the camera switched on from the first step to the last.",
-  "Run test0 first, then test5, then the open gate. Afterwards unplug the cable and set Movie; watch for a restart (a black screen for a few seconds)."
+  "Run test0 first, then test5, then the open gate. Afterwards unplug the cable and set Movie; watch for a restart (a black screen for a few seconds).",
+  "DONE holds until the camera restarts. If the camera restarts by itself: do not switch it off, leave the battery in, run dump_info and send camera_private."
  ],
  "actions": [
   {

@@ -59,4 +59,42 @@ differ between the variants (+0xec, +0xed, +0xf0, +0xf1): it checks them and wri
 5. The camera core's log areas (their addresses are inferred; on the A1 the same inference read zeros). Best effort.
 6. In-camera playback of 3840x2560 clips; 29.97p; that the open-gate live view is a 16:9 frame holding the whole 3:2 area, as on the A7 IV.
 
+## The crash record in a dump (kit 0.4, 2026-12-24)
+
+A check and a dump end with WHAT THIS SAYS (`what_it_says.py`, the same file in every kit; this body's facts are `SAYS` in
+`a7r5_run.py`): the steps in place, everything at stock after a run that ended in DONE, or a mixed state (the coprocessor at stock, the
+encoder side not). A dump also reads the crash record. Texts and report only: no step, library, design or address of the kit changed.
+Checked on the emulated results of the kit's own check and dump libraries (46 states of a model camera) and on made-up logs. The new
+report has not run on a camera.
+
+- **The log.** The coprocessor keeps its log at `0xe0000` (128 KB, `GOLK` header; the `cp_kprint_*.bin` files of a dump). It survives a
+  restart, and a crash writes a record into it first: registers, stack, task, cause. Taking the battery out clears it. On the A1, A1
+  II, A9 III and A7 IV the power switch was seen to clear it as well; on an A7R V nobody has looked. So the texts ask for both: do not
+  switch it off, and leave the battery in, until `dump_info` has run.
+- **The camera's own stop.** Task `CAM_VD_SEQUENCE`, data abort, pc `0x4a22be`, lr `0x4a22b1`. The function is at `0x4a2238`
+  (`cpapp-b.bin`, load base `0x108000`). It counts frames that did not finish, and at 11 it writes to address 0 on purpose, right after
+  the call that writes "FW: S-Ele Refresh ng force exception". Read from the firmware file; we have no crash record from an A7R V.
+  jeromykovatana worked out the same stop on the ZV-E10 II (zve10ii-open-gate-test issues 3, 4 and 6); donisioloswijk122-oss (issue 3
+  there) and preston-inter (issue 9 there) confirmed it from their own cameras' dumps.
+- **The time in the text.** On the way from the function that runs at every frame, the word at sp + 4 is the last frame's time stamp (2
+  MHz from the coprocessor's start; 32 bits, so it wraps after 35.8 minutes) and `r10` the number of frames counted since that start.
+  The report gives a time only if the stack holds that way's return address (`0x4a249f` at sp + `0x14`) and the rate comes out between
+  20 and 130 frames a second.
+- **Two logs.** The report's first lines count restarts in the main processor's log, which on the A1 and A9 III keeps them until the
+  battery is out. When this kit's values are in place, these lines say that the restart came before the steps: a restart would have
+  undone them. Otherwise they say that it can have been in an earlier run. The closing session says "after the steps" only when the
+  steps are gone and the coprocessor's own log has a crash record before each of its starts.
+- **What the block looks at.** The sensor side, the output size, the encoder side and the screen words, each with the 3840 x 2560
+  state's value. The real-rows step (R5), test5 (T5) and the full-height window (C16) write other values at some of these places: the
+  block then names the run that did it, from the saved sessions, and does not call it a fault. The XAVC S-I, Big 6 and De-Squeeze steps
+  change places that neither library reads: the block says so, and a saved run of only those does not count as the newest apply.
+- **The closing session waits for a real unplug** (25 December). When a service session ends, the camera leaves USB by itself and
+  comes back as a drive. The kernel logs in testers' dumps show how long that takes on the A1, A1 II and A9 III: 0.8 to 3.1 seconds
+  (66 session ends). We have no such log from an A7R V. Kits up to 0.3 took any moment without the camera for the unplug, so the
+  closing session could read the camera while it was still in Still. `wait_for_replug` in `a7r5_apply.py` now wants a cable that was
+  out for 8 seconds in a row (`GONE`), as in the A1 and A1 II kits. A camera that restarts by itself can be away for longer: the
+  session then goes on before anybody has unplugged the cable, and the dump says that the camera restarted. Every self-test and dry
+  run with a closing session plays the wait against a made-up USB bus (`replug_selftest`): a gap of 3 seconds does not count, a
+  longer one does. Not run on a camera.
+
 Pinned library hashes are in `windows/tools/camera_tests/CT6_memory_read_check/a7r5_run.py`.

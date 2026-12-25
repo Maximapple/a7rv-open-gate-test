@@ -31,7 +31,7 @@ PMCA_COMMIT = "a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0"
 # This kit and its build id: written into every session's manifest and transcript (and printed by a7r5_apply.py, which carries the same
 # values), so a session folder always says which kit made it.
 KIT_NAME = "A7R V open gate test kit"
-KIT_VERSION = "0.3"
+KIT_VERSION = "0.4"
 KIT_BUILD = "66325139acca2235db994f40a9a5ba96"
 KIT_CREDIT = "Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern. GPL-3.0-only with additional terms (see NOTICE)."
 BK4_DIR = CAMERA_RE / "a7iv" / "sony-a7iv-feature-research" / "scripts"

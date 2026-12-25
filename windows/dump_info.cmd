@@ -1,6 +1,6 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=0.3"
+set "VERSION=0.4"
 title A7R V open gate dump info - kit %VERSION%
 rem A7R V (firmware 4.00): read-only dump of facts for the port (the logs that show a restart, tables, memory map).
 rem READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest

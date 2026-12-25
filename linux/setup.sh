@@ -2,7 +2,7 @@
 # Creates linux/.venv with the two packages the launchers need (pyusb, pycryptodomex). Needs
 # Python 3.9 or later, and the distribution's own libusb (pyusb loads it; no wheel carries it on
 # Linux, as libusb-package does on macOS and Windows).
-VERSION="0.3"
+VERSION="0.4"
 printf '\033]0;%s\007' "A7R V setup - kit $VERSION"
 echo "==== A7R V setup, kit $VERSION ===="
 echo "A7R V open gate test kit $VERSION (build 66325139acca2235db994f40a9a5ba96) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"

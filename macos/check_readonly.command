@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # A7R V (firmware 4.00): read-only check of the open-gate sites and the panel types. Verdict READY / NOT READY.
 # READ-ONLY: nothing in the camera's memory or settings is changed. Extra options are passed on, e.g.  --dry-run  --selftest
-VERSION="0.3"
+VERSION="0.4"
 printf '\033]0;%s\007' "A7R V open gate check readonly - kit $VERSION"
 echo "==== A7R V open gate check readonly, kit $VERSION: a7r5_run.py check; check d6750d80 ===="
 echo "A7R V open gate test kit $VERSION (build 66325139acca2235db994f40a9a5ba96) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"

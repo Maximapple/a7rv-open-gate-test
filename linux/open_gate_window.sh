@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
 # The desktop window of this kit: the launchers' applies with buttons and boxes (desktop/README.md). Run setup.sh first.
 # Needs tkinter: Debian/Ubuntu python3-tk, Fedora python3-tkinter, Arch tk.
-VERSION="0.3"
+VERSION="0.4"
 printf '\033]0;%s\007' "A7R V window - kit $VERSION"
 echo "==== A7R V window, kit $VERSION ===="
 echo "A7R V open gate test kit $VERSION (build 66325139acca2235db994f40a9a5ba96) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern"

@@ -92,6 +92,12 @@ additional terms above cover Arcane Lantern's material. Thank you to:
                           modding/a7r5/dsqmenu/) and the full-height fine
                           sensor window (vwin_a7r5_v2, C16/C17), both run
                           on an A7R V 4.00
+  jeromykovatana          the reading of the camera's own stop in
+                          CAM_VD_SEQUENCE that dump_info names
+                          (zve10ii-open-gate-test issues 3, 4 and 6)
+  donisioloswijk122-oss, preston-inter
+                          the same stop, read from their own cameras'
+                          dumps (zve10ii-open-gate-test issues 3 and 9)
 
 Their work is credited in the git history and in the files they wrote.
 

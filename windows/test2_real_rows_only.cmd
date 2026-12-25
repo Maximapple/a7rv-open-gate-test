@@ -1,11 +1,11 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-only. Copyright (C) 2026 Arcane Lantern <https://github.com/ArcaneLantern>
-set "VERSION=0.3"
+set "VERSION=0.4"
 title A7R V open gate test2 real rows only - kit %VERSION%
 rem A7R V (firmware 4.00): TEST 2 (optional; cold boot, SteadyShot OFF): only the real-rows sensor step R5. In Movie: a 16:9 picture, no purple/black band, no restart? Then one read-only session. Put back with open_gate_putback_real_rows.
 rem UNTESTED ON AN A7R V. WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock; so does a restart of the camera core. Whether the power switch alone does on the A7R V is not known.
 cd /d "%~dp0"
-echo ==== A7R V open gate test2 real rows only, kit %VERSION%: a7r5_apply.py test2 --movie-check (2465491ef52c); check d6750d80 R5 de14e987 ====
+echo ==== A7R V open gate test2 real rows only, kit %VERSION%: a7r5_apply.py test2 --movie-check (42885d9cbc4b); check d6750d80 R5 de14e987 ====
 echo A7R V open gate test kit %VERSION% (build 66325139acca2235db994f40a9a5ba96) - Copyright (C) 2026 Arcane Lantern, https://github.com/ArcaneLantern
 echo GPL-3.0-only with additional terms (see NOTICE). No warranty: patching a camera is at your own risk.
 if not exist ".venv\Scripts\python.exe" (

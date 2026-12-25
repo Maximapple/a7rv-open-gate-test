@@ -1,7 +1,10 @@
 # Sony A7R V (ILCE-7RM5) open gate test kit — firmware 4.00
 
 **PARTLY TESTED. What has run on an A7R V 4.00 (it works): `open_gate_full` (the open gate with the full-height window and De-Squeeze, and its put back; XAVC HS 4K at 23.98p), De-Squeeze on its own and the Big 6 Home Screen key. Everything else (the plain `open_gate_apply`, its other options and frame rates, XAVC S and S-I, the tests) has not run on an A7R V:** it was built from the A7R V's own firmware 4.00 files and checked in
-emulation only, and the script names those steps before it writes. It is a test kit for people who accept that. This is kit 0.3; every launcher shows the kit version and build id when it starts.
+emulation only, and the script names those steps before it writes. It is a test kit for people who accept that. This is kit 0.4; every launcher shows the kit version and build id when it starts.
+Kit 0.4 changes no step: a check and a dump now end with plain words on whether the steps are still in place, or whether the camera
+restarted by itself ([below](#the-steps-said-done-but-the-clip-is-3840-x-2160-and-dump_info-reads-stock)). And the closing session of
+`--movie-check` now waits until you have really unplugged the cable.
 
 **Tested on an A7R V body:** the full-height window and De-Squeeze Display additions ([below](#full-height-window-and-de-squeeze-display-optional-tested-on-an-a7r-v-400-body))
 were run on a physical A7R V 4.00, together with the open-gate steps they ride on (check, R5, L16, L19, I19, S16).
@@ -30,7 +33,7 @@ the camera keeps asking for its usual rows.
 
 **A restart is easy to miss.** Watch the screen when you set Movie (an odd or black picture for a few seconds, then a normal one). The
 tests end with a read-only session that reads the camera's logs and prints `THE CAMERA RESTARTED BY ITSELF` with the reason when that
-happened. After a restart the camera is stock again; nothing needs putting back.
+happened. After a restart the camera is stock again, also when every step had said DONE; nothing needs putting back.
 
 ## Requirements
 
@@ -52,7 +55,7 @@ happened. After a restart the camera is stock again; nothing needs putting back.
 
 **App 0.3 (2026-12-06): kit 0.3.** The Big 6 Home Screen step (an option for the open gate, *Apply Big 6 only*, *Put back Big 6* and *Big 6 check*; see below) and an About section. Not run on a phone yet.
 
-**App 0.4 (2026-12-09): PR 6 on the phone.** *Open gate full apply* / *Open gate full put back* (the `open_gate_full` launchers: the run that has run on an A7R V), a *De-Squeeze Display* section (stock gate and open gate: apply, put back, check) and *Dry run (Open gate full)*. The plain apply stays under *Camera*. Same kit files as the PC; checked on a PC with the app's own payload (74/74). Not run on a phone yet.
+**App 0.4 (2026-12-09): PR 6 on the phone.** *Open gate full apply* / *Open gate full put back* (the `open_gate_full` launchers: the run that has run on an A7R V), a *De-Squeeze Display* section (stock gate and open gate: apply, put back, check) and *Dry run (Open gate full)*. The plain apply stays under *Camera*. Same kit files as the PC had then (kit 0.3); checked on a PC with the app's own payload (74/74). Not run on a phone yet.
 
 Every launcher accepts `--dry-run` (shows what would be sent; sends nothing) and `--selftest`.
 
@@ -77,15 +80,17 @@ broke half-way: replug and run the same step with `--remove-only`).
 Every write launcher sends all its steps in **one** USB connection: plug in once and leave the cable in until the script says it is
 finished. It starts with this kit's read-only check (the program `check_readonly` runs) in that connection and writes nothing unless it
 says `VERDICT READY`. Each step is one pinned program, checked against its hash before it is sent, and the run stops at the first step
-that does not end in DONE or NOTHING TO DO. If a run stops at its second step saying the camera may not take a second program in one
+that does not end in DONE or NOTHING TO DO. DONE holds until the camera restarts ([below](#the-steps-said-done-but-the-clip-is-3840-x-2160-and-dump_info-reads-stock)). If a run stops at its second step saying the camera may not take a second program in one
 session, cold boot and run it again with `--replug` added (one connection per step, with an unplug and replug between, after a saved
 READY check).
 
 ## Order of work
 
-1. **`check_readonly`**: reads only. It must end in `VERDICT READY`. It also prints `panel types: rear N (...), viewfinder N (...)`;
+1. **`check_readonly`**: reads only. It must say `VERDICT READY`. It also prints `panel types: rear N (...), viewfinder N (...)`;
    expected is `rear 3 (3:2), viewfinder 2 (4:3)`.
-2. **`dump_info`**: reads only. It saves the camera's logs and some tables: the stock state, to compare later dumps with.
+   Its last lines, **WHAT THIS SAYS**, say in plain words what is in place.
+2. **`dump_info`**: reads only. It saves the camera's logs and some tables: the stock state, to compare later dumps with. After an
+   apply its last lines, **WHAT THIS SAYS**, say whether the steps are still in place or the camera restarted by itself.
 3. **`test0_sensor_band`** (run this first of the tests). In Movie (XAVC HS 4K or XAVC S 4K at 24p, or 25p on PAL; full frame), on a
    tripod, compare the framing with the stock view of the same scene:
    - **Expected:** a normal 16:9 picture framed about 9% **higher** than stock (more visible above, less below): the sensor reads its
@@ -105,7 +110,10 @@ READY check).
    Optional: `test1_sensor_only` (the open gate's sensor step alone: the whole 3:2 picture squeezed into the 16:9 view) and
    `test2_real_rows_only`.
 5. **`open_gate_apply`**: the full state: the read-only check and five steps in ONE USB connection (leave the cable in); with
-   `--movie-check` (or the window's box) then one closing read-only session in Movie. Variants: `open_gate_apply_rate30` (29.97p as
+   `--movie-check` (or the window's box) then one closing read-only session in Movie: are the steps still in place? For that one, unplug
+   the cable, set Movie, look at the screen for ten seconds, and plug in again. The script counts only a cable that has been out for 8
+   seconds, because the camera can also leave USB by itself for a moment when a session ends. Without `--movie-check`, run
+   `dump_info` yourself in Movie, before you switch the camera off or take the battery out. Variants: `open_gate_apply_rate30` (29.97p as
    well), `open_gate_apply_no_screen`, `open_gate_apply_real_rows` (the first scaler makes a 4336 x 2560 picture; only after the default
    has worked), `open_gate_apply_no_meta` (MP4 headers left at 3840x2160).
 6. **`open_gate_putback`** (or a cold boot) returns to stock.
@@ -113,8 +121,26 @@ READY check).
 The screen step is sent only if the check reads **rear panel type 3** (3:2). If it reads anything else the run stops before writing
 anything and tells you to use `open_gate_apply_no_screen`; please report the panel line.
 
-If the camera restarts or freezes: do **not** pull the battery or switch it off (that wipes the logs). Replug USB and run `dump_info`,
-then send the folder (see below). The dump copies the camera's own logs, which name the cause and show whether a restart happened.
+If the camera restarts: do **not** pull the battery or switch it off (that can wipe the log that names the cause). Replug USB and run
+`dump_info`, then send the folder (see below). Its last lines say whether the camera restarted by itself, and which task stopped. If the
+camera freezes and does not answer, take the battery out: there is no other way.
+
+### The steps said DONE, but the clip is 3840 x 2160 and `dump_info` reads stock
+
+Both are right. DONE means that every place was written, and read back from the camera, in that USB session. It holds until the camera
+restarts. A camera that restarts by itself is back at stock: its next clip is an ordinary 3840 x 2160 one, and `dump_info` finds the
+camera's own values. The restart is easy to miss: the screen goes dark for a moment, and the camera is on again. A tester of our ZV-E10
+II kit ran into this ([issue 17](https://github.com/ArcaneLantern/zve10ii-open-gate-test/issues/17) there).
+
+Since kit 0.4 `dump_info` says so itself. Its last lines, **WHAT THIS SAYS**, compare the camera with your newest apply and read the
+crash record in the camera's own log: which task stopped, and where. The camera keeps that log over a restart. Taking the battery out
+clears it, and switching the camera off can clear it too. So run `dump_info` **before** you switch the camera off or take the battery
+out. The Android app does not print these lines yet.
+
+If the crash record names the task `CAM_VD_SEQUENCE` and pc `0x004a22be`, the restart is the camera's own doing: after 11 frames that
+did not finish, its software stops on purpose and starts again. We have not seen such a record from an A7R V yet.
+[jeromykovatana](https://github.com/jeromykovatana) worked this out on the ZV-E10 II. If yours shows a crash record, please send the
+folder. `PORT_NOTES.md` has the technical side.
 
 ## While it is applied
 

@@ -23,6 +23,9 @@ The A7R V counterpart of a1_run.py (A7R V port, 2026-11-29): this camera's libra
 A7R V. The A7R V's main-processor software is the A7 IV's family; its image processor has the A7 IV's picture pipeline and display code
 on the FX30 generation's control object. Its sensor sets the vertical window of the 2x2-binned 4K mode by three register-matrix cells
 (flags, start block, half height), which the open gate sets to the full height in that mode's own column (modding/A7R5_PORT.md).
+
+Kit 0.4 (2026-12-24): a check and a dump end with WHAT THIS SAYS (what_it_says.py): whether the steps are in place, everything is at stock after a run
+that ended in DONE, or the state is a mixed one. A dump also reads the crash record in the camera core's kept log. Report only: no step changed.
 """
 import argparse
 import hashlib
@@ -41,6 +44,7 @@ sys.path.insert(0, str(HERE / "helper"))
 sys.path.insert(0, str(HERE / "helper_a7r5"))
 import ct1_common as c  # noqa: E402
 import ct6_level1_run as R  # noqa: E402
+import what_it_says  # noqa: E402
 
 FIRMWARE, MODEL, BUILD = "4.00", "ILCE-7RM5", "a7r5_400"
 S3 = HERE / "helper_a7r5"                      # this kit's folder (the name S3 is kept from s3_run.py)
@@ -138,6 +142,12 @@ DESIGN_BUILD.update({"O%d" % n: "136a316df8588a1ae3a1d97bd1019c4d" for n in (36,
 DESIGN_NAME = {"G": "big6_a7r5_v1", "A": "dsqmenu_v7_a7r5_v3", "O": "dsqmenu_v7_a7r5_v3og"}    # the level 36/37/38 designs (by step letter)
 READ_ONLY_STEPS = ("G36", "A36", "O36")         # in WRITE_STEPS for the pins and the session flow, but they write nothing
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
+# This body's facts for WHAT THIS SAYS, the last lines of a check and a dump (what_it_says.py). The camera's own stop ("FW: S-Ele Refresh ng force
+# exception") is the function at 0x4a2238 of this firmware's cpapp-b.bin: read from the file only, no A7R V's crash record has been seen yet.
+SAYS = what_it_says.camera(
+    WRITE_STEPS, elsewhere=("I19", "I20", "J19", "J20", "G36", "G37", "G38", "A36", "A37", "A38", "O36", "O37", "O38"),
+    elsewhere_words="XAVC S-I, Big 6 and the De-Squeeze menu", others=("R5", "T5", "C16"),
+    own_stop=(0x4a22be, 0x4a22b1), own_stop_from=0x4a249f, frames="r10", stamp=4)
 # G (Big 6) runs as 1236/1237/1238, A and O (De-Squeeze) as 2936-2938 and 3136-3138: the A7 IV runner has level-specific code for 36-38,
 # this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
@@ -286,8 +296,9 @@ def restart_evidence(logs, pages):
     return out
 
 
-def restart_lines(r):
-    """The report's lines about a restart, printed first: a dump after a restart shows the camera's stock state."""
+def restart_lines(r, in_place=False):
+    """The report's lines about a restart, printed first. in_place: this kit's values are in place now, so the restart came before them. Otherwise these
+    lines cannot tell in which run it was: the kernel log keeps a restart until the battery is out."""
     if r["state"] == "not known":
         if r.get("kernel_log_read"):                 # the log's form was seen on the A1 only: say so, do not guess
             return ["restart since the last cold boot: not known (the kernel log was copied, but it has no boot line in the form this kit knows",
@@ -295,8 +306,12 @@ def restart_lines(r):
         return ["restart since the last cold boot: not known (only dump_info copies the logs that tell)"]
     if r["state"] == "no restart":
         return ["restart since the last cold boot: none (the kernel log has one boot, started anew; no coprocessor exception record)"]
-    lines = ["!! THE CAMERA RESTARTED BY ITSELF since its last cold boot (%d restart(s) in the kernel log). A restart returns the camera to stock:" % max(1, r["restarts"]),
-             "!!   this dump shows the state AFTER the restart, not the patched state. A restart can be quick (about 3 seconds on the A1) and easy to miss."]
+    itself = " BY ITSELF" if r["crash_lines"] or (r["coprocessor"] or {}).get("records") else ""
+    lines = ["!! THE CAMERA RESTARTED%s since its last cold boot (%d restart(s) in its logs). A restart returns the camera to stock, and is easy to miss" % (itself, max(1, r["restarts"])),
+             "!!   (about 3 seconds on the A1). It can have been in an earlier run, before your newest apply: read WHAT THIS SAYS as well. The logs say:"]
+    if in_place:
+        lines = ["restarts since the last cold boot: %d, all of them BEFORE the steps that are in place now were applied (a restart returns the camera to stock)." % max(1, r["restarts"]),
+                 "  What the logs say about them:"]
     lines += ["  kernel log: " + e for e in r["events"]]
     for rec in (r["coprocessor"] or {}).get("records", []):
         lines.append("  coprocessor exception: task %s, %s, pc %s (lr %s, fault address %s)" % (rec["task"], (rec["cause"] or "?").strip(), rec["pc"], rec["lr"], rec["dfar"]))
@@ -423,6 +438,9 @@ def decode_pages(pages):
             addr, n = addr + take, n - take
         return bytes(b)
 
+    kept = what_it_says.kept_log(mem(what_it_says.KEPT_LOG, what_it_says.KEPT_LOG_BYTES), SAYS)      # the camera core's own log: restarts, crash records
+    if kept:
+        out["kept_log"] = kept
     # the sensor register shadow against each column of the register matrix (20 columns; the open gate changes three cells of column 11,
     # the column of the two FF 4K modes, in place: flags 4 -> 0, start block 5 -> 0, half height 28 -> 0)
     rows = [(a, bytes.fromhex(h)) for a, h in ref["matrix"]]
@@ -615,6 +633,7 @@ def selftest(lib):
               "normal run: every coprocessor site (23), 6 libmpr (4 rows, 2 MP4 header heights) and 101 av-cam sites are reported")
         check(f.get("stored_records") == {m: "stock (NTSC)" for m in DESIGN_MODES} and f.get("sensor_state") == "stock",
               "normal run: the two stored records read as stock (NTSC), the sensor sites as stock")
+        check(what_it_says.verdict(f, SAYS) == "stock", "normal run: WHAT THIS SAYS reads the stock camera as stock")
         if WHICH == "dump":
             d = f.get("decoded", {})
             check(d.get("matrix_equals_file") and len(d.get("stored_records", {})) == 37 and d.get("size_table"), "dump: the pages decode (matrix, 37 records, size table)")
@@ -669,6 +688,13 @@ def selftest(lib):
     check(restart_evidence({"klog": crash}, {})["state"] == "restarted" and restart_evidence({}, {0xE0000: ("kprint", kp_crash)})["state"] == "restarted",
           "restart check: either log alone is enough to see the restart")
     check(restart_evidence({}, {})["state"] == "not known", "restart check: without the logs (the read-only check) it says not known")
+    older = restart_lines(r, True)
+    check("BEFORE the steps that are in place now" in older[0] and not any("earlier run" in x for x in older) and older[2:] == restart_lines(r)[2:],
+          "restart check: when the steps are in place, a restart in the logs is one from before them")
+    check("RESTARTED BY ITSELF" in restart_lines(r)[0] and "earlier run" in restart_lines(r)[1] and "BY ITSELF" not in restart_lines(dict(r, crash_lines=[], coprocessor=None))[0],
+          "restart check: otherwise it can be from an earlier run, and by itself is said only with a reason in the logs")
+    if WHICH not in WRITE_STEPS:                    # the last argument: what the registers and the stack hold where it does not matter
+        done.extend(what_it_says.selftest(SAYS, "1e4d7d097d87f576a1b5dd495c4fde49"))
     s, sim, stopped = R.simulate(lib, R.body_run, files={R.LIB_PATH.decode(): b"someone else's"})
     check(stopped and W not in R.sent(s) and D not in R.sent(s), "a foreign libJit.so on the camera: stops, nothing written, nothing deleted")
     s, sim, stopped = R.simulate(lib, R.body_run, files={"/tmp_wbshd/readcheck_result.txt": b"old"})
@@ -718,7 +744,7 @@ def report(session, facts, which):
             session.say(ln)
         return
     lines = ["A7R V 4.00 %s, %s" % (which, time.strftime("%Y-%m-%d %H:%M:%S")), f["header"], f["verdict"]]
-    rl = restart_lines(f["restart"]) if f.get("restart") else []
+    rl = restart_lines(f["restart"], what_it_says.verdict(f, SAYS) == "in place") if f.get("restart") else []
     lines += rl
     pl = panel_lines(f.get("panel"))
     lines += pl
@@ -797,9 +823,11 @@ def report(session, facts, which):
                 lines.append("  picture-ratio constants (0x1f10a0; no step of this kit writes them): %s" % dp["ratio_constants"])
             if "screen_words" in dp:
                 lines.append("  screen step words: %(stock)d stock, %(new)d applied, %(other)d other" % dp["screen_words"])
-    session.save_bytes("a7r5_report.txt", ("\n".join(lines) + "\n").encode())
+    words = what_it_says.block(session, f, SAYS, c.PRIVATE_ROOT, kernel_restarts=(f.get("restart") or {}).get("restarts"))
+    session.save_bytes("a7r5_report.txt", ("\n".join(lines + words) + "\n").encode())
     for ln in lines[:3] + rl + pl + lines[3 + len(rl) + len(pl):8 + len(rl) + len(pl) + len(f.get("log_headers", [])) + len(f.get("log_lines", []))] + lines[-6:]:
         session.say(ln)
+    return words                                    # main() prints them last, below the lines about the USB connection
 
 
 def last_saved_sha():
@@ -843,7 +871,7 @@ def main():
     selftest(lib)                                   # the flow must pass on the simulated camera on the day, before the real one
     import ct1_stage2_service as service
     R.CLEAR_SHA = a.clear_result or last_saved_sha()
-    body = R.body_remove_only if a.remove_only else R.body_run
+    body, words = R.body_remove_only if a.remove_only else R.body_run, []
     with c.Session("remove_only" if a.remove_only else "a7r5_%s" % a.which, test="CT6") as session:
         session.results.update(firmware_shown_on_camera=a.firmware_shown, model=MODEL, which=a.which, library_sha256=PINS[a.which][1],
                                kit_version=c.KIT_VERSION, kit_build=c.KIT_BUILD,
@@ -858,7 +886,7 @@ def main():
                     session.save_bytes("cp_%s_%08x.bin" % (name, addr), blob)
                 for name, blob in sorted(facts.pop("_logs", {}).items()):          # klog.bin, camlog_first.bin, camlog_last.bin
                     session.save_bytes("%s.bin" % name, blob)
-                report(session, facts, a.which)
+                words = report(session, facts, a.which) or []
         finally:
             time.sleep(3)
             c.print_pnp(session, "after the stop request")
@@ -867,9 +895,11 @@ def main():
                 "yes" if out.get("library_sent") else "no",
                 {False: "no (confirmed)", True: "YES", None: "not sent" if not out.get("library_sent") and not a.remove_only else "UNKNOWN"}[out.get("library_on_camera_after")]))
             if a.which in WRITE_STEPS and a.which not in READ_ONLY_STEPS:
-                print("This was a WRITE step. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does is not known on the A7R V (on the A1 it did): keep the camera on between steps.")
+                print("This was a WRITE step. What it wrote stays until the camera restarts. A cold boot (battery out for 10 seconds) undoes everything written. Whether the power switch alone does is not known on the A7R V (on the A1 it did): keep the camera on between steps.")
             else:
                 print("Nothing on the camera was changed. Unplug and replug the USB cable before another run; a cold boot (battery out) clears the result file.")
+    if words:
+        print("\n" + "\n".join(words), flush=True)
 
 
 if __name__ == "__main__":
