@@ -159,11 +159,11 @@ folder. `PORT_NOTES.md` has the technical side.
 - Playing the 3840x2560 clips in the camera is **expected** to work (the A7R V's playback code is the A7 IV's, which plays them), but it
   was never shown on an A7R V: try one clip, and if the camera says it cannot display it, check clips on a computer.
 
-## Optional: `ddxbase_a7r5_v1` (open-gate BASE defect-map redirect)
+## Optional: `ddxbase_a7r5_v1` + `ddxcopy_a7r5_v1` (open-gate BASE defect-map redirect + shifter)
 
 **Status: OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.**
 
-`ddxbase_apply` / `ddxbase_putback` (steps `D16`/`E16` apply, `E17`/`D17` putback) apply a two-step atomic Thumb-2 patch in `cpapp-b.bin` RAM (cave `0xbeff40..0xbeffdc` strictly `< 0xbf0000`, commit word `0x89d30c`) so open-gate `0x880`/`0x8c0` (`rect_h > 2692`) looks up Sony's full-sensor `0x8000` BASE defect map instead of the cropped 16:9 entry. Stock modes pass through untouched. Works standalone or on top of an open-gate state; a cold boot returns it to stock.
+`ddxbase_apply` / `ddxbase_putback` (steps `D16`/`E16`/`Y16`/`Z16` apply, `Z17`/`Y17`/`E17`/`D17` putback) apply two paired atomic Thumb-2 patches in `cpapp-b.bin` RAM (`ddxbase` cave `0xbeff40..0xbeffdc`, commit word `0x89d30c`; `ddxcopy` shifter cave `0xbefd00..0xbeff04`, commit word `0x89ca08`, both strictly `< 0xbf0000`) so open-gate `0x880`/`0x8c0` (`rect_h > 2692`) looks up Sony's full-sensor `0x8000` BASE defect map and shifts defect coordinates cleanly instead of using the cropped 16:9 entry. Stock modes pass through untouched. Works standalone or on top of an open-gate state; a cold boot returns it to stock.
 
 ## Optional: `xml3x2_a7r5_v1` (scoped 3:2 NRT XML sidecar & AVC level fix)
 

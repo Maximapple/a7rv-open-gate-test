@@ -287,14 +287,14 @@
    "args": [
     "ddxbase"
    ],
-   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Two-step atomic RAM patch (D16 cave 0xbeff40..0xbeffdc, E16 commit 0x89d30c) redirecting open-gate 0x880/0x8c0 (> 2692 rows) to Sony's 0x8000 BASE DDX table. Standalone or on top of an open-gate state."
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Four-step atomic RAM patch (D16/E16 ddxbase cave 0xbeff40..0xbeffdc + commit 0x89d30c, Y16/Z16 ddxcopy shifter cave 0xbefd00..0xbeff04 + commit 0x89ca08) redirecting open-gate 0x880/0x8c0 (> 2692 rows) to Sony's 0x8000 BASE DDX table with aligned defect coordinates."
   },
   {
    "name": "Put back BASE defect-map fix",
    "args": [
     "ddxbase-putback"
    ],
-   "text": "Puts back ddxbase_a7r5_v1 (E17 commit word FIRST, then D17 cave). A cold boot (battery out for 10 seconds) does the same."
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Puts back ddxcopy_a7r5_v1 and ddxbase_a7r5_v1 (Z17/Y17 then E17/D17). A cold boot (battery out for 10 seconds) does the same."
   },
   {
    "name": "3:2 XML sidecar & AVC level fix (offline-emulated)",

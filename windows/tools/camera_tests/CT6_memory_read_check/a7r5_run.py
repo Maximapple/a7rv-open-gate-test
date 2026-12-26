@@ -144,6 +144,14 @@ WRITE_STEPS = {
             "apply ddxbase_a7r5_v1 step 2 (atomic commit word at 0x89d30c -> 0xbeff40; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
     "E17": ("libJit_a7r5_ddxc17.so", "60e0aadf3ebb468ff7fea899191c876f230104ebed5e0d24b63adf576068a0a5",
             "put back ddxbase_a7r5_v1 step 1 (restore 0x89d30c FIRST)"),
+    "Y16": ("libJit_a7r5_ddxcopy16.so", "b8df910a7cb1f40c76c1e52ab3df41e9120a42ef311aeddaadd8db5386e01b45",
+            "apply ddxcopy_a7r5_v1 step 1 (Thumb-2 shifter cave 0xbefd00..0xbeff04 < 0xbf0000; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Y17": ("libJit_a7r5_ddxcopy17.so", "d3afe9cc240113db7d3ad5158871a5b0230afd199070755ccae4bae219b33acc",
+            "put back ddxcopy_a7r5_v1 step 2 (zero Thumb-2 shifter cave at 0xbefd00..0xbeff04)"),
+    "Z16": ("libJit_a7r5_ddxcopyc16.so", "ef980d4adb17ff6d38db830b649907332f5f531e17222f1be93459b509942c4f",
+            "apply ddxcopy_a7r5_v1 step 2 (atomic commit word at 0x89ca08 -> 0xbefd00; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)"),
+    "Z17": ("libJit_a7r5_ddxcopyc17.so", "51bc4ce5caf804dd2c0475bdd9c86b3a22d2a5bb4a4924316d2ce873b14c987e",
+            "put back ddxcopy_a7r5_v1 step 1 (restore 0x89ca08 FIRST)"),
     # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.
     # libmpr.so .rela.dyn ABS64 cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40 (MP_LM_ORDERED=1).
     "X19": ("libJit_a7r5_xml19.so", "f27fa48e58c98b0da268e7709c98ee8fde8cfb346866699851f16f5e77e6226a",
@@ -183,7 +191,7 @@ SAYS = what_it_says.camera(
 # G (Big 6) runs as 1236/1237/1238, V (IBIS Roll Lock) as 2416/2417, A/O (De-Squeeze) as 2936-2938 and 3136-3138, c (cardspeed400) as 3836-3838:
 # the A7 IV runner has level-specific code for 36-38, this runner reads the result itself
 LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "M": 600, "I": 700, "R": 800, "J": 900, "B": 1000, "T": 1100,
-                     "G": 1200, "D": 2100, "E": 2200, "X": 2300, "V": 2400, "A": 2900, "C": 3000, "O": 3100, "c": 3800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
+                     "G": 1200, "D": 2100, "E": 2200, "X": 2300, "V": 2400, "Y": 2500, "Z": 2600, "A": 2900, "C": 3000, "O": 3100, "c": 3800}[k[0]] + int(k[1:]) for k in WRITE_STEPS})
 WHICH = "check"
 DESIGN_MODES = ("0x880", "0x8c0")
 TABLE_SITES = ("crop", "window", "pdaf", "lc", "readout", "geometry", "matrix_flags", "matrix_start", "matrix_half")

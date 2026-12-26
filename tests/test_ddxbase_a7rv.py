@@ -189,7 +189,7 @@ def _run_so_in_unicorn(so_path: Path, mem: _Mem, allowed: dict, lose=None):
 
 class DdxBaseA7RVTests(unittest.TestCase):
     def test_pins_elf_and_disjoint_levels(self):
-        for step in ("D16", "D17", "E16", "E17"):
+        for step in ("D16", "D17", "E16", "E17", "Y16", "Y17", "Z16", "Z17"):
             name, sha, _ = a7r5_run.WRITE_STEPS[step]
             p = a7r5_run.S3 / name
             self.assertTrue(p.is_file(), p)
@@ -204,6 +204,7 @@ class DdxBaseA7RVTests(unittest.TestCase):
         wkeys = [k for k in levels if k in a7r5_run.WRITE_STEPS]
         self.assertEqual(len({levels[k] for k in wkeys}), len(wkeys))
         self.assertEqual((levels["D16"], levels["D17"], levels["E16"], levels["E17"]), (2116, 2117, 2216, 2217))
+        self.assertEqual((levels["Y16"], levels["Y17"], levels["Z16"], levels["Z17"]), (2516, 2517, 2616, 2617))
 
     def test_design_cave_bounds_and_cli(self):
         d = json.loads(DESIGN_PATH.read_text(encoding="utf8"))
@@ -214,8 +215,8 @@ class DdxBaseA7RVTests(unittest.TestCase):
         self.assertLessEqual(hi, RODATA_START)
         self.assertTrue(CAVE_HDR.is_file() and MAIN_HDR.is_file() and BUILDER.is_file())
 
-        self.assertEqual(a7r5_apply.STEPS["ddxbase"], ("D16", "E16"))
-        self.assertEqual(a7r5_apply.STEPS["ddxbase-putback"], ("E17", "D17"))
+        self.assertEqual(a7r5_apply.STEPS["ddxbase"], ("D16", "E16", "Y16", "Z16"))
+        self.assertEqual(a7r5_apply.STEPS["ddxbase-putback"], ("Z17", "Y17", "E17", "D17"))
         for form in ("ddxbase", "ddxbase-putback"):
             for flag in ("--selftest", "--dry-run"):
                 r = subprocess.run(
@@ -398,6 +399,130 @@ class DdxBaseA7RVTests(unittest.TestCase):
         obs, desc_p = run_case(0x08C0, 0x25, 0x00, 2672, 3168, base_attr=0x00)
         self.assertEqual(len(obs["lookup_calls"]), 1)
         self.assertEqual(obs["load_desc_ptr"], desc_p)
+
+    def test_ddxcopy_elf_and_thumb2_unicorn(self):
+        import re
+        cp_path = _find_cpapp()
+        if cp_path is None:
+            self.skipTest("A7R V cpapp-b.bin not available")
+        cp = cp_path.read_bytes()
+
+        def parse_hdr(path):
+            txt = path.read_text(encoding="utf8")
+            words = [(int(a, 16), bytes(int(x, 16) for x in s.split(",")), bytes(int(x, 16) for x in n.split(",")))
+                     for a, s, n in re.findall(r"\{\s*(0x[0-9a-fA-F]+),\s*\{([^}]+)\},\s*\{([^}]+)\}", txt)]
+            guards = [(int(a, 16), int(ln), bytes(int(x, 16) for x in bs.split(",")))
+                      for a, ln, bs in re.findall(r"\{\s*(0x[0-9a-fA-F]+),\s*(\d+),\s*\{([^}]+)\}", txt)]
+            return words, guards
+
+        c_hdr = CT6 / "helper/expected_words_ddxcopy_cave_a7r5_v1.h"
+        m_hdr = CT6 / "helper/expected_words_ddxcopy_main_a7r5_v1.h"
+        c_words, c_guards = parse_hdr(c_hdr)
+        m_words, m_guards = parse_hdr(m_hdr)
+        self.assertEqual(len(c_words), 129)
+        self.assertEqual(len(m_words), 1)
+        self.assertEqual(len({g[0] for g in c_guards + m_guards}), 5)
+        self.assertLess(max(a for a, _, _ in c_words) + 4, 0xBEFF30)
+
+        allowed = {}
+        for a, old, new in c_words + m_words:
+            for k, (o, n) in enumerate(zip(old, new)):
+                allowed[a + k] = (o, n)
+
+        mem = _Mem(cp)
+        for step in ("Y16", "Z16"):
+            bad, nw, txt = _run_so_in_unicorn(a7r5_run.S3 / a7r5_run.WRITE_STEPS[step][0], mem, allowed)
+            self.assertIsNone(bad, bad)
+            self.assertIn("DONE: every site holds the target bytes (apply)", txt)
+            bad2, nw2, txt2 = _run_so_in_unicorn(a7r5_run.S3 / a7r5_run.WRITE_STEPS[step][0], mem, allowed)
+            self.assertIsNone(bad2)
+            self.assertIn("NOTHING TO DO", txt2)
+            self.assertEqual(nw2, 0)
+
+        # Build DMA-patched image and run Thumb-2 ddxcopy shifter (col 10 and col 2258)
+        patched = bytearray(cp)
+        for a, _, new in c_words + m_words:
+            patched[a - BASE:a - BASE + 4] = new
+
+        def pack(pixels):
+            by = {}
+            for x, y in pixels:
+                by[(y, x >> 2)] = by.get((y, x >> 2), 0) | (1 << (x & 3))
+            words = [((y & 0x3FFF) << 16) | ((gx & 0xFFF) << 4) | m for (y, gx), m in sorted(by.items())]
+            words.append(0x3FFEFFE0)
+            return struct.pack(f"<{len(words)}I", *words)
+
+        def unpack(buf):
+            pts = []
+            for o in range(0, len(buf), 4):
+                w = struct.unpack_from("<I", buf, o)[0]
+                if w == 0 or w == 0x3FFEFFE0:
+                    break
+                y, x4 = (w >> 16) & 0x3FFF, (w >> 4) & 0xFFF
+                for b in range(4):
+                    if w & (1 << b):
+                        pts.append(((x4 << 2) + b, y))
+            return pts
+
+        def run_shifter(img, entry_pc, shift_flag, pixels, gated=True):
+            mu = Uc(UC_ARCH_ARM, UC_MODE_THUMB)
+            mu.mem_map(0x100000, RODATA_START - 0x100000, UC_PROT_READ | UC_PROT_EXEC)
+            mu.mem_map(RODATA_START, ((BASE + len(img) + 0xFFF) & ~0xFFF) - RODATA_START, UC_PROT_READ)
+            mu.mem_write(BASE, bytes(img[:RODATA_START - BASE]))
+            mu.mem_write(RODATA_START, bytes(img[RODATA_START - BASE:]))
+            scratch, stack, stop, sram = 0x2000000, 0x2100000, 0x2200000, 0x3000000
+            mu.mem_map(scratch, 0x10000, UC_PROT_READ | UC_PROT_WRITE)
+            mu.mem_map(stack - 0x10000, 0x20000, UC_PROT_READ | UC_PROT_WRITE)
+            mu.mem_map(stop, 0x1000, UC_PROT_READ | UC_PROT_EXEC)
+            mu.mem_map(sram, 0x100000, UC_PROT_READ | UC_PROT_WRITE)
+            sp_cur = stack - 0x50
+            entry_p, out_cnt_p, in_buf, desc_p = scratch + 0x100, scratch + 0x140, scratch + 0x200, scratch + 0x300
+            mu.mem_write(in_buf, pack(pixels))
+            mu.mem_write(entry_p, struct.pack("<II", 0, 0xF3510000))
+            mu.mem_write(desc_p, bytes(0x20))
+            mu.mem_write(desc_p + 0x14, struct.pack("<I", shift_flag))
+            sram_base = (sram - 0xFF000000) & 0xFFFFFFFF
+            mu.mem_write(sp_cur, struct.pack("<IIIIIII", (1200 << 16) | 200, 0, 0, sram_base, 0, 0, desc_p))
+            mu.mem_write(sp_cur + 0x1C, struct.pack("<I", stack if gated else stack + 0x10))
+            mu.reg_write(A32.UC_ARM_REG_SP, sp_cur)
+            mu.reg_write(A32.UC_ARM_REG_LR, stop | 1)
+            mu.reg_write(A32.UC_ARM_REG_R0, entry_p)
+            mu.reg_write(A32.UC_ARM_REG_R1, out_cnt_p)
+            mu.reg_write(A32.UC_ARM_REG_R2, in_buf)
+            mu.reg_write(A32.UC_ARM_REG_R3, sp_cur)
+            mu.emu_start(entry_pc | 1, stop, count=40000)
+            nb = mu.reg_read(A32.UC_ARM_REG_R0)
+            return unpack(bytes(mu.mem_read(sram + 0xB0000, nb)))
+
+        inp = [(10, 20), (11, 20), (2258, 20), (2258, 21)]
+        self.assertEqual(run_shifter(cp, 0x75943A, 2, inp), inp)
+        self.assertEqual(run_shifter(patched, 0xBEFD12, 0, inp), [(4, 10), (5, 10), (1128, 10), (1128, 11)])
+        self.assertEqual(run_shifter(patched, 0xBEFD12, 2, inp), [(2, 10), (3, 10), (1126, 10), (1126, 11)])
+        self.assertEqual(run_shifter(patched, 0xBEFD12, 2, inp, gated=False), inp)
+
+        # Putback Z17 -> Y17 restores bit-exact stock
+        for step in ("Z17", "Y17"):
+            bad, nw, txt = _run_so_in_unicorn(a7r5_run.S3 / a7r5_run.WRITE_STEPS[step][0], mem, allowed)
+            self.assertIsNone(bad, bad)
+            self.assertIn("DONE: every site holds the target bytes (put back)", txt)
+        for a, old, _ in c_words + m_words:
+            self.assertEqual(mem.read(a, 4), old)
+
+        # Guard mismatch refused + lost write rollback on Y16
+        g0 = m_guards[0][0]
+        orig_b = mem.read(g0, 1)
+        mem.write(g0, bytes([orig_b[0] ^ 0xFF]))
+        bad, nw, txt = _run_so_in_unicorn(a7r5_run.S3 / a7r5_run.WRITE_STEPS["Z16"][0], mem, allowed)
+        self.assertIsNone(bad)
+        self.assertEqual(nw, 0)
+        self.assertIn("nothing is written", txt)
+        mem.write(g0, orig_b)
+
+        bad, nw, txt = _run_so_in_unicorn(a7r5_run.S3 / a7r5_run.WRITE_STEPS["Y16"][0], mem, allowed, lose=10)
+        self.assertIsNone(bad)
+        self.assertIn("NOT DONE: a step failed; every site this run touched was put back", txt)
+        for a, old, _ in c_words:
+            self.assertEqual(mem.read(a, 4), old)
 
 
 if __name__ == "__main__":

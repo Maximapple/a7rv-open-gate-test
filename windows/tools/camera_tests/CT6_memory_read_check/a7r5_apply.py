@@ -127,8 +127,8 @@ STEPS = {"apply": ("L5", "L16", "L19", "I19"), "putback": ("J20", "M20", "L17", 
          "dsq-og": ("O37",), "dsq-og-putback": ("O38",), "dsq-og-check": ("O36",),
          # the full-height fine window alone (on top of an applied open gate; it rides apply/putback as --full-window)
          "fullwin": ("C16",), "fullwin-putback": ("C17",),
-         # Open-gate BASE defect-map redirect (ddxbase_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
-         "ddxbase": ("D16", "E16"), "ddxbase-putback": ("E17", "D17"),
+         # Open-gate BASE defect-map redirect + ddxcopy shifter (ddxbase_a7r5_v1 + ddxcopy_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+         "ddxbase": ("D16", "E16", "Y16", "Z16"), "ddxbase-putback": ("Z17", "Y17", "E17", "D17"),
          # Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
          "xml3x2": ("X19",), "xml3x2-putback": ("X20",),
          # V30/V60 <= 400 Mbps card-speed step (cardspeed400_a7r5_v1)
@@ -848,9 +848,9 @@ def main():
         say("In-camera playback of the 3840x2560 clips is EXPECTED to work (the A7R V's playback code is the A7 IV's, which plays them), but")
         say("  it was never shown on an A7R V: try ONE clip, and if the camera says it cannot display it, do not retry; check clips on a computer.")
     if a.what in DDXBASE:
-        say("Open-gate BASE defect-map redirect (ddxbase_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
-        say("  2-step atomic RAM patch in cpapp-b.bin: cave D16 (0xbeff40..0xbeffdc < 0xbf0000) then commit E16 (0x89d30c).")
-        say("  Put back restores 0x89d30c FIRST (E17), then zeroes the cave (D17). A cold boot (battery out for 10 seconds) also restores stock.")
+        say("Open-gate BASE defect-map redirect + ddxcopy shifter (ddxbase_a7r5_v1 + ddxcopy_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  4-step atomic RAM patch in cpapp-b.bin: ddxbase cave D16 + commit E16 (0x89d30c), then ddxcopy cave Y16 + commit Z16 (0x89ca08).")
+        say("  Put back reverses in order: Z17, Y17, E17, D17. A cold boot (battery out for 10 seconds) also restores stock.")
     if a.what in XML3X2:
         say("Scoped 3:2 NRT XML sidecar + Long-GOP AVC level fix (xml3x2_a7r5_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
         say("  libmpr.so .rela.dyn cave at 0x69fb8..0x6a00c + Long-GOP AVC level at 0x2225f4 + NrtMetaWrapper::Init hook at 0x252e40.")
